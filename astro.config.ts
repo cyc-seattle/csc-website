@@ -34,5 +34,6 @@ export default defineConfig({
   trailingSlash: "never",
   build: { format: "file" },
   integrations: [sitemap({ filter: (page) => !resultPages.includes(new URL(page).pathname) }), media],
-  vite: { plugins: [tailwindcss()] },
+  // A script stays a file, which the security header allows from 'self', not inlined, which it would block.
+  vite: { plugins: [tailwindcss()], build: { assetsInlineLimit: 0 } },
 });
