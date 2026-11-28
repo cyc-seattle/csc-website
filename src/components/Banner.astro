@@ -10,6 +10,7 @@ const { title, image, tall = false } = Astro.props;
 ---
 
 <section
+  data-banner
   class:list={[
     "relative isolate flex items-center justify-center overflow-hidden bg-navy",
     tall ? "h-72 sm:h-[28rem]" : "h-44 sm:h-64",
