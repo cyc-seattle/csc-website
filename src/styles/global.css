@@ -35,6 +35,10 @@
   .button {
     @apply inline-flex items-center justify-center rounded-card bg-signal px-5 py-2 font-bold text-white transition hover:bg-red-700;
   }
+  /* Register while nothing takes registrations: the same button, greyed, and not a link. */
+  .button-off {
+    @apply inline-flex items-center justify-center rounded-card bg-slate-200 px-5 py-2 font-bold text-slate-400;
+  }
   .button-quiet {
     @apply inline-flex items-center justify-center rounded-card border border-navy bg-white px-5 py-2 font-bold text-navy transition hover:bg-navy hover:text-white;
   }
