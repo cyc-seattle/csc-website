@@ -214,6 +214,7 @@ describe("what's on sale", () => {
       ["Week 2", true, "", null],
     ]);
     expect(pastYear(clinics.dates)).toBe("2026");
+    expect(datesSummary(card(at, "performance-clinics"))).toBe("Aug 3–14, 2026 · $450");
     expect(registerHref(clinics.dates)).toBeNull();
     // Learn to Sail's 2026 week is over too, but its 2027 weeks are on sale.
     expect(program("learn-to-sail").dates.map((g) => g.form)).toEqual(["2027 Summer Sailing Camps"]);

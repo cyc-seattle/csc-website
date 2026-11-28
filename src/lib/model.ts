@@ -481,7 +481,10 @@ export const longDay = (date: string) =>
     timeZone: "UTC",
   });
 
-/** A card's line: the first and last day of what's coming, and the price, "from" the lowest when they differ. */
+/**
+ * A card's line: the first and last day of what's coming, and the price, "from" the lowest when they differ. A season
+ * that's over says its year, so it isn't read as the next one.
+ */
 export function datesSummary(program: Program): string {
   const rows = program.dates.flatMap((g) => g.rows);
   if (rows.length === 0) return "";
@@ -494,9 +497,11 @@ export function datesSummary(program: Program): string {
     .filter((d) => d !== null)
     .sort();
   const prices = [...new Set(rows.map((r) => r.priceCents).filter((c) => c !== null))].sort((a, b) => a - b);
+  const year = pastYear(program.dates);
   const span = dayRange(starts[0] ?? null, ends.at(-1) ?? null);
+  const dated = year && !span.includes(year) ? `${span}, ${year}` : span;
   const price = prices.length === 0 ? "" : prices.length === 1 ? dollars(prices[0]!) : `from ${dollars(prices[0]!)}`;
-  return [span, price].filter(Boolean).join(" · ");
+  return [dated, price].filter(Boolean).join(" · ");
 }
 
 /** A week a group's camps run in: one column of its schedule. */
