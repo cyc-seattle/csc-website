@@ -16,7 +16,8 @@ import {
   daySchedule,
   sharedSeason,
   monthName,
-  programAction,
+  pastYear,
+  registerHref,
   weekPrice,
   weekSchedule,
   type Program,
@@ -38,10 +39,9 @@ const schedule = weekSchedule(programs, weeks);
 const calendar = weeks ? undefined : classCalendar(programs);
 const days = weeks ? undefined : daySchedule(programs);
 const season = days && sharedSeason(days);
-const register = (p: Program) => {
-  const action = programAction(p);
-  return action.label === "Register" ? action.href : undefined;
-};
+const register = (p: Program) => registerHref(p.dates);
+// A last season, shown until the next is on sale, has no spots left to show.
+const year = pastYear(programs.flatMap((p) => p.dates));
 const one = programs.length === 1;
 ---
 
@@ -81,13 +81,13 @@ const one = programs.length === 1;
     })}
   </div>
   {schedule && (
-    <ScheduleBox title="Spots left by week" class="mt-5 hidden lg:block">
+    <ScheduleBox title={year ? `Weeks · ${year}` : "Spots left by week"} class="mt-5 hidden lg:block">
       <WeekSchedule schedule={schedule} detail={weekPrice} register={register} />
     </ScheduleBox>
   )}
   {calendar && (
     <ScheduleBox
-      title={`Classes · ${monthName(calendar.months[0]!)} – ${monthName(calendar.months.at(-1)!)}`}
+      title={`Classes · ${monthName(calendar.months[0]!)} – ${monthName(calendar.months.at(-1)!)}${year ? ` ${year}` : ""}`}
       class="mt-5 hidden lg:block"
     >
       <MonthCalendar calendar={calendar} detail={classPrice} register={register} />

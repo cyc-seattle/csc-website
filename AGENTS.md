@@ -10,9 +10,10 @@ Follow `cyc:conventions` (the rules shared by every cyc-seattle repo).
 ([cyc-seattle/platform#150](https://github.com/cyc-seattle/platform/issues/150)). It's a static Astro site with
 Tailwind: the build reads the `website_*` collections and the catalog's programs and program groups from the platform's Directus
 ([cyc-seattle/platform](https://github.com/cyc-seattle/platform)), resizes the pictures, and writes plain HTML that
-Firebase Hosting serves. Visitors never call Directus, and the pages run no JavaScript: the menus open with
-`<details>` and CSS. The one exception is the newsletter form's few lines, `src/scripts/join-name.js`, which the
-security header allows by its hash, and the form still works without them.
+Firebase Hosting serves. Visitors never call Directus, and the pages run next to no JavaScript: the menus open with
+`<details>` and CSS. The newsletter form's few lines, `src/scripts/join-name.js`, run inline, which the security header
+allows by their hash. The photo albums' script, `src/scripts/album.js`, is a file of its own (Astro would inline a small
+one, and the header would block it). Both are extras: the form and the albums work without them.
 
 Staff don't edit the site. Coding agents change its content in Directus and its code here.
 
@@ -89,7 +90,7 @@ Every word and picture on the site comes from Directus. Change content there, no
   `/contact-us/sent`, which search engines and the sitemap leave out. A change to `src/scripts/join-name.js` changes
   its hash in `firebase.json` too; `test/forms.test.ts` checks the two match.
 - `src/components/` holds the parts pages share, such as `Header.astro` with the menu, `Footer.astro`,
-  `SectionHeading.astro`, `Card.astro` (programs, groups and page sections), `Notice.astro` and `Person.astro`. Every page uses the same one, so a repeated piece is never drawn twice
+  `SectionHeading.astro`, `Card.astro` (programs, groups and page sections), `Notice.astro`, `Person.astro`, and `Album.astro`, the pop-up album a gallery's photos and a crew list's cards open. Every page uses the same one, so a repeated piece is never drawn twice
   ([cyc-seattle/csc-website#18](https://github.com/cyc-seattle/csc-website/issues/18)). `src/layouts/Base.astro` holds
   each page's frame and its search and link-preview tags. `src/styles/global.css` holds the colors and the card and
   button styles.

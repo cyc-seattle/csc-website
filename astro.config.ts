@@ -62,6 +62,6 @@ export default defineConfig({
   trailingSlash: "never",
   build: { format: "file" },
   integrations: [sitemap({ filter: (page) => !resultPages.includes(new URL(page).pathname) }), media, directLinks],
-  // Vite inlines small files, such as Lato's fallback .woff, as data: URLs, which the security headers block.
+  // A script or font stays a file, which the security headers allow from 'self', not inlined, which they would block.
   vite: { plugins: [tailwindcss()], build: { assetsInlineLimit: 0 } },
 });

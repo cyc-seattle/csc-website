@@ -998,6 +998,12 @@
       "name": "2027 Spring Doublehanded Race Team",
       "opens_on": "2027-01-10",
       "clubspot_camp_id": null
+    },
+    {
+      "id": "00000000-0000-4000-8009-000000000206",
+      "name": "2026 Summer Performance Clinics",
+      "opens_on": "2026-02-01",
+      "clubspot_camp_id": "clinics2026"
     }
   ],
   "clubspot_camps": [
@@ -1014,6 +1020,11 @@
     {
       "id": "adults2027",
       "registration_closed": true,
+      "hide_spots_left": false
+    },
+    {
+      "id": "clinics2026",
+      "registration_closed": false,
       "hide_spots_left": false
     }
   ],
@@ -1214,6 +1225,28 @@
       "ends_on": "2027-05-23",
       "price_cents": 72000,
       "capacity": 8,
+      "confirmed_count": 4
+    },
+    {
+      "id": "00000000-0000-4000-8009-000000000601",
+      "product_id": "00000000-0000-4000-800a-000000000010",
+      "name": "Week 1",
+      "registration_form_id": "00000000-0000-4000-8009-000000000206",
+      "starts_on": "2026-08-03",
+      "ends_on": "2026-08-07",
+      "price_cents": 45000,
+      "capacity": 10,
+      "confirmed_count": 4
+    },
+    {
+      "id": "00000000-0000-4000-8009-000000000602",
+      "product_id": "00000000-0000-4000-800a-000000000010",
+      "name": "Week 2",
+      "registration_form_id": "00000000-0000-4000-8009-000000000206",
+      "starts_on": "2026-08-10",
+      "ends_on": "2026-08-14",
+      "price_cents": 45000,
+      "capacity": 10,
       "confirmed_count": 4
     }
   ],

@@ -1,0 +1,88 @@
+---
+// The pop-up album behind a gallery or a crew list: every photo in one column you scroll down, opened at the card you
+// clicked. Escape or the close button shuts it. src/scripts/album.js opens it at that card and steps with the arrow keys.
+import Img from "./Img.astro";
+import Markdown from "./Markdown.astro";
+
+export interface AlbumItem {
+  /** A gallery photo shows with its description from Directus. */
+  photo: string | undefined;
+  /** A crew member's name, title and bio, shown beside their photo. */
+  name?: string;
+  title?: string;
+  bio?: string;
+}
+
+interface Props {
+  id: string;
+  label: string;
+  items: AlbumItem[];
+}
+const { id, label, items } = Astro.props;
+---
+
+<dialog id={id} data-album class="m-0 h-dvh max-h-none w-screen max-w-none bg-tint" aria-label={label}>
+  <div class="flex h-full flex-col">
+    <div class="flex shrink-0 items-center justify-between border-b border-line bg-white px-4 py-3">
+      <p class="text-sm font-bold text-navy">
+        <span class="mr-3 font-black">{label}</span>
+        <span data-album-count>1 / {items.length}</span>
+      </p>
+      <form method="dialog">
+        <button
+          class="grid size-10 place-items-center rounded-full border border-line bg-white text-navy shadow-card hover:bg-sea"
+          aria-label="Close"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            class="size-5"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            aria-hidden="true"
+          >
+            <path d="M6 6l12 12M18 6L6 18"></path>
+          </svg>
+        </button>
+      </form>
+    </div>
+
+    <ul data-album-track class="min-h-0 flex-1 snap-y snap-proximity overflow-y-auto overscroll-contain px-4 pb-10">
+      {items.map((item) => (
+        <li data-album-slide class="mx-auto max-w-2xl snap-start scroll-mt-4 pt-6">
+          {item.name ? (
+            <figure class="card md:grid md:grid-cols-[14rem_1fr]">
+              {item.photo ? (
+                <Img
+                  id={item.photo}
+                  alt={item.name}
+                  widths={[400, 800]}
+                  sizes="(min-width: 768px) 14rem, 100vw"
+                  class="aspect-square w-full object-cover"
+                />
+              ) : (
+                <div class="grid aspect-square w-full place-items-center bg-sea text-6xl font-black text-navy">
+                  {item.name.charAt(0)}
+                </div>
+              )}
+              <figcaption class="p-5">
+                <h3 class="text-2xl font-black text-navy">{item.name}</h3>
+                <p class="text-xs font-bold uppercase tracking-wider text-signal">{item.title}</p>
+                {item.bio && <Markdown source={item.bio} class="mt-3 prose-sm text-slate-600" />}
+              </figcaption>
+            </figure>
+          ) : (
+            <Img
+              id={item.photo}
+              widths={[800, 1600]}
+              sizes="(min-width: 768px) 42rem, 100vw"
+              class="w-full rounded-card shadow-card"
+            />
+          )}
+        </li>
+      ))}
+    </ul>
+  </div>
+</dialog>
+
+<script src="../scripts/album.js"></script>
