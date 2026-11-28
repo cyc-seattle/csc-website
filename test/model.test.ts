@@ -223,6 +223,20 @@ describe("what's on sale", () => {
     expect(pastYear(program("learn-to-sail").dates)).toBeUndefined();
   });
 
+  it("passes over an offering whose form it doesn't read, which isn't on sale", () => {
+    const week = fixtures.offerings.find((o) => o.name === "Week 2")!;
+    // The build reads a program's offerings off sale too, for the calendar (cyc-seattle/platform#124).
+    const offSale = {
+      ...fixtures,
+      offerings: [
+        ...fixtures.offerings,
+        { ...week, id: "off-sale", name: "Practice", ends_on: "2027-12-31", registration_form_id: "archived-form" },
+      ],
+    };
+    const camp = buildContent(offSale, "2027-07-05").programs.find((p) => p.slug === "learn-to-sail")!;
+    expect(camp.dates.map((g) => [g.form, g.ended])).toEqual([["2027 Summer Sailing Camps", true]]);
+  });
+
   it("shows a season that's over once nothing newer is, until its program's next is on sale", () => {
     const after = buildContent(fixtures, "2027-07-05");
     const camp = after.programs.find((p) => p.slug === "learn-to-sail")!;
