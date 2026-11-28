@@ -11,7 +11,7 @@ interface Props {
   weeks?: Week[];
   /** The red line under each camp's name, such as its price or ages. */
   detail: (program: Program) => string;
-  register?: ((program: Program) => string | undefined) | undefined;
+  register?: ((program: Program) => string | null | undefined) | undefined;
 }
 const { schedule, weeks = schedule.weeks, detail, register } = Astro.props;
 ---

@@ -8,7 +8,7 @@ import { monthName, type ClassCalendar, type Program } from "../lib/content.ts";
 interface Props {
   calendar: ClassCalendar;
   detail: (program: Program) => string;
-  register: (program: Program) => string | undefined;
+  register: (program: Program) => string | null | undefined;
 }
 const { calendar, detail, register } = Astro.props;
 const span = (p: Program) => calendar.rows.filter((r) => r.program === p).length;

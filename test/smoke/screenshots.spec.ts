@@ -7,6 +7,7 @@ const pages = [
   ["teams", "/race-teams"],
   ["race-team", "/opti-race-team"],
   ["pods", "/doublehanded-race-team"],
+  ["clinics", "/performance-clinics"],
   ["adult", "/adult-sailing"],
   ["program", "/program/learn-to-sail"],
   ["program-race", "/program/opti-race"],
