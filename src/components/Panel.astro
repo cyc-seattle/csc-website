@@ -1,0 +1,11 @@
+---
+// The white panel long text sits on.
+interface Props {
+  class?: string | undefined;
+}
+const { class: className } = Astro.props;
+---
+
+<div class:list={["panel", className]}>
+  <slot />
+</div>

@@ -8,10 +8,14 @@ import DayRows from "./DayRows.astro";
 import DaySchedule from "./DaySchedule.astro";
 import Markdown from "./Markdown.astro";
 import Img from "./Img.astro";
+import Location from "./Location.astro";
+import Panel from "./Panel.astro";
 import ProgramDates from "./ProgramDates.astro";
 import RegisterButton from "./RegisterButton.astro";
 import ScheduleBox from "./ScheduleBox.astro";
+import Scholarships from "./Scholarships.astro";
 import {
+  groupFacts,
   hasSchedule,
   looseSeasons,
   registerHref,
@@ -42,21 +46,21 @@ const mixed = days && new Set(days.map((d) => d.row.registerUrl === undefined)).
     {!schedule && <RegisterButton href={register} />}
   </div>
   {schedule ? (
-    <ScheduleBox title="Schedule" class="mb-8 max-w-xl">
+    <ScheduleBox title="Schedule" detail={groupFacts([p]).hours} class="mb-6 max-w-xl">
       <CardSchedule program={p} register={register} />
     </ScheduleBox>
   ) : (
     <>
       {days && (
         <>
-          <ScheduleBox title={season ? `Practice days · ${season}` : "Practice days"} class="mb-8 hidden lg:block">
+          <ScheduleBox title={season ? `Practice days · ${season}` : "Practice days"} class="mb-6 hidden lg:block">
             <DaySchedule
               rows={days}
               withDates={!season}
               register={(s) => (mixed ? (s.row.registerUrl ?? null) : undefined)}
             />
           </ScheduleBox>
-          <ScheduleBox title={season ? `Practice days · ${season}` : "Practice days"} class="mb-8 lg:hidden">
+          <ScheduleBox title={season ? `Practice days · ${season}` : "Practice days"} class="mb-6 lg:hidden">
             <DayRows rows={days} withDates={!season} titled />
           </ScheduleBox>
         </>
@@ -64,14 +68,20 @@ const mixed = days && new Set(days.map((d) => d.row.registerUrl === undefined)).
       <ProgramDates groups={days ? unscheduled(dates) : dates} register={register} />
     </>
   )}
-  {p.body ? (
-    <Markdown source={p.body} />
-  ) : (
-    <div class="grid items-start gap-8 md:grid-cols-2">
-      <p class="text-lg leading-relaxed">{p.summary}</p>
-      <Img id={p.cardImage} alt={p.title} class="w-full rounded-card shadow-card" />
-    </div>
-  )}
+  <p class="mb-6 text-[15px]">
+    <Location />
+  </p>
+  <Scholarships class="mb-8" />
+  <Panel>
+    {p.body ? (
+      <Markdown source={p.body} />
+    ) : (
+      <div class="grid items-start gap-8 md:grid-cols-2">
+        <p class="text-lg leading-relaxed">{p.summary}</p>
+        <Img id={p.cardImage} alt={p.title} class="w-full rounded-card" />
+      </div>
+    )}
+  </Panel>
   {register && (
     <p class="py-8 text-center">
       <RegisterButton href={register} />

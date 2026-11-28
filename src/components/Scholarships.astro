@@ -1,0 +1,17 @@
+---
+// The scholarships notice on a program's or group's page.
+import NoticeCard from "./NoticeCard.astro";
+
+interface Props {
+  class?: string | undefined;
+}
+---
+
+<NoticeCard
+  tone="navy"
+  title="Scholarships available"
+  action={{ href: "/scholarships", label: "Scholarships" }}
+  class={Astro.props.class}
+>
+  <p>Our scholarships are open to sailors of all ages and backgrounds.</p>
+</NoticeCard>

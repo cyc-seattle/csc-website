@@ -1,13 +1,12 @@
 ---
 import Base from "../layouts/Base.astro";
+import NoticeCard from "../components/NoticeCard.astro";
 ---
 
 <Base title="Page Not Found">
-  <section class="mx-auto max-w-3xl px-4 py-24 text-center">
-    <h1 class="text-4xl font-black text-navy">Page Not Found</h1>
-    <p class="mt-4 text-lg text-slate-600">We couldn't find that page. It may have moved.</p>
-    <a class="button mt-8" href="/">
-      Go to the home page
-    </a>
+  <section class="mx-auto max-w-3xl px-4 py-24">
+    <NoticeCard tone="navy" title="Page Not Found" heading="h1" action={{ href: "/", label: "Go to the home page" }}>
+      <p>We couldn't find that page. It may have moved.</p>
+    </NoticeCard>
   </section>
 </Base>
