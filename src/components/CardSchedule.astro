@@ -1,0 +1,48 @@
+---
+// One program's own schedule, as its card shows it on a phone and its page shows it at every size: its weeks for a camp
+// sold by the week, its classes by month, or its seasons' practice days. Its price or season and its one Register sit
+// on top.
+import DayRows from "./DayRows.astro";
+import MonthBoxes from "./MonthBoxes.astro";
+import RegisterButton from "./RegisterButton.astro";
+import WeekRows from "./WeekRows.astro";
+import {
+  classCalendar,
+  classPrice,
+  daySchedule,
+  sharedSeason,
+  weekPrice,
+  weekSchedule,
+  type Month,
+  type Program,
+  type Week,
+} from "../lib/content.ts";
+
+interface Props {
+  program: Program;
+  /** Where its Register goes, while it takes registrations. */
+  register: string | undefined;
+  /** Its group's weeks or months, so a card lines up with its group's schedule. Its own when left out. */
+  weeks?: Week[] | undefined;
+  months?: Month[] | undefined;
+}
+const { program, register, weeks, months } = Astro.props;
+const byWeek = weekSchedule([program], weeks);
+const week = byWeek?.rows[0];
+const classes = week ? undefined : classCalendar([program], months);
+const seasons = week || classes ? undefined : daySchedule([program]);
+const season = seasons && sharedSeason(seasons);
+const top = week ? weekPrice(program) : classes ? classPrice(program) : (season ?? "");
+---
+
+{(week || classes || seasons) && (
+  <div class="space-y-2">
+    <div class="flex items-center justify-between gap-2">
+      <p class="text-[13px] font-bold text-navy">{top}</p>
+      <RegisterButton href={register} class="px-3.5 py-1.5 text-sm" />
+    </div>
+    {week && <WeekRows weeks={byWeek!.weeks} cells={week.cells} />}
+    {classes && <MonthBoxes months={classes.months} rows={classes.rows} />}
+    {seasons && <DayRows rows={seasons.map((d) => d.row)} withDates={!season} />}
+  </div>
+)}

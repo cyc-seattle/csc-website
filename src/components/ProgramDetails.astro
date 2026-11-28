@@ -1,11 +1,14 @@
 ---
-// A program's page between its notice and its end: its ages and Register, what's on sale, and its text. A group with
-// no cards of its own, such as a race team, shows the same.
+// A program's page between its notice and its end: its ages, its schedule as its card shows it on a phone, and its
+// text. What has no such schedule, or a group with no cards of its own, such as a race team's pods, lists what's on
+// sale instead.
 import Breadcrumb from "./Breadcrumb.astro";
+import CardSchedule from "./CardSchedule.astro";
 import Markdown from "./Markdown.astro";
 import Img from "./Img.astro";
 import ProgramDates from "./ProgramDates.astro";
-import { programAction, type DateGroup, type Program } from "../lib/content.ts";
+import ScheduleBox from "./ScheduleBox.astro";
+import { hasSchedule, programAction, type DateGroup, type Program } from "../lib/content.ts";
 
 interface Props {
   program: Program;
@@ -16,19 +19,26 @@ const { program: p, dates } = Astro.props;
 const action = programAction(p);
 // On its own page, a program's button only ever signs people up. The notice links to the newsletter.
 const register = action.href.startsWith("http") ? action : undefined;
+const schedule = hasSchedule(p);
 ---
 
 <div class="mx-auto max-w-4xl px-4">
   <Breadcrumb parent={p.parent} />
   <div class="flex flex-wrap items-center justify-between gap-4 py-6">
     {p.ages && <p class="text-xl font-bold uppercase tracking-wide text-signal">{p.ages}</p>}
-    {register && (
+    {register && !schedule && (
       <a class="button" href={register.href}>
         {register.label}
       </a>
     )}
   </div>
-  <ProgramDates groups={dates} />
+  {schedule ? (
+    <ScheduleBox title="Schedule" class="mb-8 max-w-xl">
+      <CardSchedule program={p} register={register?.href} />
+    </ScheduleBox>
+  ) : (
+    <ProgramDates groups={dates} />
+  )}
   {p.body ? (
     <Markdown source={p.body} />
   ) : (

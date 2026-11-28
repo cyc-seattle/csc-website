@@ -5,19 +5,17 @@
 import Card from "./Card.astro";
 import RegisterButton from "./RegisterButton.astro";
 import ScheduleBox from "./ScheduleBox.astro";
-import DayRows from "./DayRows.astro";
+import CardSchedule from "./CardSchedule.astro";
 import DaySchedule from "./DaySchedule.astro";
-import MonthBoxes from "./MonthBoxes.astro";
 import MonthCalendar from "./MonthCalendar.astro";
-import WeekRows from "./WeekRows.astro";
 import WeekSchedule from "./WeekSchedule.astro";
 import {
   classCalendar,
+  classPrice,
   datesSummary,
   daySchedule,
   sharedSeason,
   monthName,
-  dollars,
   programAction,
   weekPrice,
   weekSchedule,
@@ -40,10 +38,6 @@ const schedule = weekSchedule(programs, weeks);
 const calendar = weeks ? undefined : classCalendar(programs);
 const days = weeks ? undefined : daySchedule(programs);
 const season = days && sharedSeason(days);
-const classPrice = (p: Program) => {
-  const prices = [...new Set(p.dates.flatMap((g) => g.rows).map((r) => r.priceCents))].filter((c) => c !== null);
-  return prices.length === 0 ? "" : `${prices.length > 1 ? "from " : ""}${dollars(Math.min(...prices))} a class`;
-};
 const register = (p: Program) => {
   const action = programAction(p);
   return action.label === "Register" ? action.href : undefined;
@@ -75,29 +69,9 @@ const one = programs.length === 1;
             <p class="font-bold text-navy">{dates}</p>
           )}
           <p class="flex-1 leading-relaxed">{p.summary}</p>
-          {row ? (
-            <div class="mt-2 space-y-2 border-t border-line pt-3 lg:hidden">
-              <div class="flex items-center justify-between gap-2">
-                <p class="text-[13px] font-bold text-navy">{weekPrice(p)}</p>
-                <RegisterButton href={register(p)} class="px-3.5 py-1.5 text-sm" />
-              </div>
-              <WeekRows weeks={schedule!.weeks} cells={row.cells} />
-            </div>
-          ) : classesOf.length > 0 ? (
-            <div class="mt-2 space-y-2 border-t border-line pt-3 lg:hidden">
-              <div class="flex items-center justify-between gap-2">
-                <p class="text-[13px] font-bold text-navy">{classPrice(p)}</p>
-                <RegisterButton href={register(p)} class="px-3.5 py-1.5 text-sm" />
-              </div>
-              <MonthBoxes months={calendar!.months} rows={classesOf} />
-            </div>
-          ) : seasonsOf.length > 0 ? (
-            <div class="mt-2 space-y-2 border-t border-line pt-3 lg:hidden">
-              <div class="flex items-center justify-between gap-2">
-                <p class="text-[13px] font-bold text-navy">{sharedSeason(seasonsOf)}</p>
-                <RegisterButton href={register(p)} class="px-3.5 py-1.5 text-sm" />
-              </div>
-              <DayRows rows={seasonsOf.map((d) => d.row)} withDates={!sharedSeason(seasonsOf)} />
+          {row || classesOf.length > 0 || seasonsOf.length > 0 ? (
+            <div class="mt-2 border-t border-line pt-3 lg:hidden">
+              <CardSchedule program={p} register={register(p)} weeks={weeks} months={calendar?.months} />
             </div>
           ) : (
             <RegisterButton href={register(p)} class="self-start" />

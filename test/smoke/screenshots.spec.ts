@@ -9,6 +9,8 @@ const pages = [
   ["pods", "/doublehanded-race-team"],
   ["adult", "/adult-sailing"],
   ["program", "/program/learn-to-sail"],
+  ["program-race", "/program/opti-race"],
+  ["program-adult", "/program/adult-learn-to-sail"],
   ["sailfest", "/summer-sailfest"],
   ["crew", "/our-crew"],
   ["donate", "/donate"],
