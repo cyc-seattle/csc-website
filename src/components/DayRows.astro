@@ -1,0 +1,25 @@
+---
+// A card's practice days, on a phone: for each season, its price and spots, then Monday to Sunday in a row.
+import ScheduleCell from "./ScheduleCell.astro";
+import { WEEKDAYS, seasonDetail, type DateRow } from "../lib/content.ts";
+
+interface Props {
+  rows: DateRow[];
+  /** Whether each season says its dates, because the line above can't say one for all. */
+  withDates: boolean;
+}
+const { rows, withDates } = Astro.props;
+---
+
+<div class="space-y-3">
+  {rows.map((row) => (
+    <div>
+      <p class="mb-1 text-[13px] font-bold text-navy">{seasonDetail(row, withDates)}</p>
+      <div class="grid grid-cols-7 gap-1 [&_.schedule-cell]:text-[11px]">
+        {WEEKDAYS.map((d, i) => (
+          <ScheduleCell meeting={row.schedule.find((m) => m.weekday === i + 1) ?? null} label={d} />
+        ))}
+      </div>
+    </div>
+  ))}
+</div>

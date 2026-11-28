@@ -1,22 +1,35 @@
 ---
 // One cell in a schedule, the same height as its schedule's other cells whatever it holds. A week's cell shows its
-// spots left, or Full; a class's cell shows its dates, time and spots; and a week or month with nothing on is striped.
-import { dayRange, meetingTimes, weekSpots, type DateRow } from "../lib/content.ts";
+// spots left, or Full; a class's cell shows its dates, time and spots; a day's cell shows its practice time; and a
+// week, month or day with nothing on is striped.
+import { dayRange, meetingTimes, weekSpots, type DateRow, type Meeting } from "../lib/content.ts";
 
 interface Props {
   /** A week's offering, or undefined in a week it doesn't run. */
   row?: DateRow | undefined;
   /** A class in a month calendar, or null in a month with no class of its kind. */
   classRow?: DateRow | null | undefined;
-  /** A label of its own, on a phone card where no column heading says it: a week's days. */
+  /** A season's practice on one weekday, or null on a day it doesn't practice. */
+  meeting?: Meeting | null | undefined;
+  /** A label of its own, on a phone card where no column heading says it: a week's days, or the weekday. */
   label?: string | undefined;
 }
-const { row, classRow, label } = Astro.props;
+const { row, classRow, meeting, label } = Astro.props;
 const course = classRow !== undefined;
+const day = meeting !== undefined;
 const offering = course ? classRow : row;
-const state = !offering ? "off" : offering.left === 0 ? "full" : "on";
-const size = course ? "schedule-cell-class" : label ? "schedule-cell-tile" : undefined;
-const times = classRow?.schedule[0] ? meetingTimes(classRow.schedule[0]) : undefined;
+const state = day ? (meeting ? "on" : "off") : !offering ? "off" : offering.left === 0 ? "full" : "on";
+const size = course
+  ? "schedule-cell-class"
+  : day
+    ? label
+      ? "schedule-cell-day-tile"
+      : "schedule-cell-day"
+    : label
+      ? "schedule-cell-tile"
+      : undefined;
+const shown = day ? meeting : classRow?.schedule[0];
+const times = shown ? meetingTimes(shown) : undefined;
 ---
 
 <span class:list={["schedule-cell", `schedule-cell-${state}`, size]}>
@@ -30,7 +43,7 @@ const times = classRow?.schedule[0] ? meetingTimes(classRow.schedule[0]) : undef
       <span class="whitespace-nowrap">{times[1]}</span>
     </span>
   ) : (
-    !offering && <span class="sr-only">{course ? "No class" : "No camp"}</span>
+    state === "off" && <span class="sr-only">{day ? "No practice" : course ? "No class" : "No camp"}</span>
   )}
-  {offering && weekSpots(offering) && <span>{weekSpots(offering)}</span>}
+  {!day && offering && weekSpots(offering) && <span>{weekSpots(offering)}</span>}
 </span>

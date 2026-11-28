@@ -97,6 +97,8 @@ export interface Program {
   slug: string;
   /** Its page: `/program/<slug>` for a program, `/<slug>` for a group. */
   href: string;
+  /** Whether it's a group's card, which stands for several programs and so has no schedule of its own. */
+  isGroup: boolean;
   title: string;
   /** Such as "Ages 6–8", from the catalog programs it covers, or empty. */
   ages: string;
@@ -576,21 +578,70 @@ export interface ClassCalendar {
 
 const monthOf = (date: string): Month => date.slice(0, 7);
 
+/** A program's dated offerings with a schedule, the ones a class calendar or practice days can show. */
+const scheduled = (program: Program) =>
+  program.isGroup
+    ? []
+    : program.dates
+        .flatMap((g) => g.rows)
+        .filter((r) => r.schedule.length > 0 && r.startsOn !== null && r.endsOn !== null);
+
+/**
+ * Whether a program's offerings are classes, as Adult Learn to Sail's are: each runs six weeks or less, and none
+ * overlaps another on the same weekdays. Otherwise each is a season, as a race team's is.
+ */
+export function sellsClasses(program: Program): boolean {
+  const rows = scheduled(program);
+  if (rows.length === 0 || rows.some((r) => days(r.startsOn!, r.endsOn!) > 42)) return false;
+  return !rows.some((a, i) =>
+    rows
+      .slice(i + 1)
+      .some(
+        (b) => classKind(a.schedule) === classKind(b.schedule) && a.startsOn! <= b.endsOn! && b.startsOn! <= a.endsOn!,
+      ),
+  );
+}
+
+/** One season's practice days, as a race team's: its program and its offering, whose schedule fills the weekdays. */
+export interface SeasonRow {
+  program: Program;
+  row: DateRow;
+}
+
+/** The programs' seasons, a row each, for practice days Monday to Sunday. None when no program sells a season. */
+export function daySchedule(programs: Program[]): SeasonRow[] | undefined {
+  const rows = programs
+    .filter((p) => !sellsClasses(p))
+    .flatMap((program) => scheduled(program).map((row) => ({ program, row })));
+  return rows.length > 0 ? rows : undefined;
+}
+
+/** The dates every season shares, such as "Mar 1 – May 23", or undefined when they differ. */
+export function sharedSeason(rows: SeasonRow[]): string | undefined {
+  const spans = new Set(rows.map(({ row }) => dayRange(row.startsOn, row.endsOn)));
+  return spans.size === 1 ? [...spans][0] : undefined;
+}
+
+/** A season's line: its price, its dates where nothing above says them, and its spots, such as "$750 · Full". */
+export function seasonDetail(row: DateRow, withDates: boolean): string {
+  return [
+    row.priceCents === null ? "" : dollars(row.priceCents),
+    withDates ? dayRange(row.startsOn, row.endsOn) : "",
+    weekSpots(row),
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
 /**
  * A group's classes as a month calendar: one row per program and kind of class, Tue & Thu (or Wednesdays) before
  * Sat & Sun, and each class in the month it starts. Every month from the first class to the last is a column, so a
- * month with no class of a kind shows as empty. None unless some program sells several classes with a schedule.
+ * month with no class of a kind shows as empty. None unless some program sells classes (`sellsClasses`).
  */
 export function classCalendar(programs: Program[]): ClassCalendar | undefined {
-  const rows = programs.flatMap((program) =>
-    program.dates
-      .flatMap((g) => g.rows)
-      .filter((row) => row.schedule.length > 0 && row.startsOn !== null)
-      .map((row) => ({ program, row })),
-  );
-  const perProduct = new Map<Id, number>();
-  for (const { row } of rows) perProduct.set(row.product, (perProduct.get(row.product) ?? 0) + 1);
-  if (![...perProduct.values()].some((n) => n > 1)) return undefined;
+  programs = programs.filter(sellsClasses);
+  const rows = programs.flatMap((program) => scheduled(program).map((row) => ({ program, row })));
+  if (rows.length === 0) return undefined;
   const starts = rows.map(({ row }) => monthOf(row.startsOn!)).sort();
   const months: Month[] = [];
   for (let m = starts[0]!; m <= starts.at(-1)!;) {
@@ -752,6 +803,7 @@ export function programPages(
     return {
       slug: row.website_slug!,
       href,
+      isGroup: !href.startsWith("/program/"),
       title: row.name,
       ages: ages(minAge, maxAge),
       minAge,

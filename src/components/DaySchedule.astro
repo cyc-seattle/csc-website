@@ -1,0 +1,46 @@
+---
+// A section's practice days, on a laptop: Monday to Sunday across, a row per season under its program's title, and
+// Register at the end.
+import RegisterButton from "./RegisterButton.astro";
+import ScheduleCell from "./ScheduleCell.astro";
+import { WEEKDAYS, seasonDetail, type Program, type SeasonRow } from "../lib/content.ts";
+
+interface Props {
+  rows: SeasonRow[];
+  /** Whether each row says its season, because the box's title can't say one for all. */
+  withDates: boolean;
+  register: (program: Program) => string | undefined;
+}
+const { rows, withDates, register } = Astro.props;
+---
+
+<table class="w-full table-fixed border-separate border-spacing-1">
+  <thead>
+    <tr>
+      <th class="w-60"></th>
+      {WEEKDAYS.map((d) => (
+        <th class="pb-1 text-xs font-bold text-slate-500">{d}</th>
+      ))}
+      <th class="w-28"></th>
+    </tr>
+  </thead>
+  <tbody>
+    {rows.map(({ program, row }) => (
+      <tr>
+        <th scope="row" class="pr-3 text-left align-middle">
+          <span class="block text-[15px] font-black text-navy">{program.title}</span>
+          <span class="text-xs font-bold text-signal">{seasonDetail(row, withDates)}</span>
+        </th>
+        {WEEKDAYS.map((_, i) => (
+          // A height lets each cell stretch to its row, so a row stays even when a name wraps.
+          <td class="h-px">
+            <ScheduleCell meeting={row.schedule.find((m) => m.weekday === i + 1) ?? null} />
+          </td>
+        ))}
+        <td class="text-right align-middle">
+          <RegisterButton href={register(program)} />
+        </td>
+      </tr>
+    ))}
+  </tbody>
+</table>

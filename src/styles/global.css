@@ -58,6 +58,13 @@
   .schedule-cell-class {
     @apply min-h-16 flex-col;
   }
+  /* A day's cell holds a time that may break after its dash onto a second line; on a phone, its weekday too. */
+  .schedule-cell-day {
+    @apply min-h-12;
+  }
+  .schedule-cell-day-tile {
+    @apply min-h-14 flex-col;
+  }
   .schedule-cell-on {
     @apply bg-navy text-white;
   }

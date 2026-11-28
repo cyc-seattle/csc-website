@@ -40,6 +40,12 @@ const schedules = [
     ".card:has(> .schedule-title):has(.schedule-cell-class)",
     ".card:has(.schedule-cell-class)",
   ],
+  [
+    "race-schedule",
+    "/opti-race-team",
+    ".card:has(> .schedule-title):has(.schedule-cell-day)",
+    ".card:has(.schedule-cell-day-tile)",
+  ],
 ] as const;
 for (const [name, path, laptop, phone] of schedules) {
   for (const [size, viewport] of Object.entries(sizes)) {
