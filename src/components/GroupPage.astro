@@ -1,0 +1,60 @@
+---
+// A program group's page, such as Summer Camps: its text, then its cards in their sections, then its end. A group with
+// no cards, such as a race team, reads like a program's page instead, listing what's on sale of its programs.
+import Base from "../layouts/Base.astro";
+import Banner from "./Banner.astro";
+import Breadcrumb from "./Breadcrumb.astro";
+import Markdown from "./Markdown.astro";
+import ProgramGroup from "./ProgramGroup.astro";
+import ProgramDates from "./ProgramDates.astro";
+import ProgramDetails from "./ProgramDetails.astro";
+import Notice from "./Notice.astro";
+import SummaryBoard from "./SummaryBoard.astro";
+import PageEnd from "./PageEnd.astro";
+import { scheduleWeeks, weekSchedule, type Group } from "../lib/content.ts";
+
+interface Props {
+  group: Group;
+}
+const { group: g } = Astro.props;
+const weeks = scheduleWeeks(g.programs);
+// The summary board puts every group's camps in one place, in the page's order, so it's for a page with several groups.
+const board =
+  g.groups.length > 1
+    ? weekSchedule(
+        g.groups.flatMap((s) => s.programs),
+        weeks,
+      )
+    : undefined;
+---
+
+<Base title={g.title} description={g.summary} shareImage={g.cardImage}>
+  <Banner title={g.title} image={g.banner ?? g.cardImage} />
+  <Notice status={g.status} opensOn={g.opensOn} />
+  {g.programs.length === 0 ? (
+    <ProgramDetails program={g} dates={g.loose} />
+  ) : (
+    <>
+      {g.parent && (
+        <div class="mx-auto max-w-6xl px-4">
+          <Breadcrumb parent={g.parent} />
+        </div>
+      )}
+      <section class="mx-auto max-w-6xl px-4 pt-8 text-center">
+        <Markdown source={g.body} class="mx-auto text-center" />
+      </section>
+      <section class="mx-auto max-w-6xl space-y-14 px-4 py-10">
+        {g.groups.map((s) => (
+          <ProgramGroup title={s.title} ages={s.ages} programs={s.programs} weeks={weeks} />
+        ))}
+      </section>
+      {board && <SummaryBoard schedule={board} />}
+      {g.loose.length > 0 && (
+        <section class="mx-auto max-w-4xl px-4">
+          <ProgramDates groups={g.loose} />
+        </section>
+      )}
+    </>
+  )}
+  <PageEnd page={g} />
+</Base>

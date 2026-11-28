@@ -3,9 +3,13 @@ import { test } from "@playwright/test";
 // For a UI PR's description (AGENTS.md): `mise run screenshots` saves each page at both review sizes to screenshots/.
 const pages = [
   ["home", "/"],
-  ["category", "/program-category/summer-camp"],
-  ["adult", "/program-category/adult-sailing-classes"],
-  ["program", "/program/opti-race-team"],
+  ["group", "/summer-camps"],
+  ["teams", "/race-teams"],
+  ["race-team", "/opti-race-team"],
+  ["pods", "/doublehanded-race-team"],
+  ["adult", "/adult-sailing"],
+  ["program", "/program/learn-to-sail"],
+  ["sailfest", "/summer-sailfest"],
   ["crew", "/our-crew"],
   ["donate", "/donate"],
   ["contact", "/contact-us"],
@@ -28,11 +32,11 @@ for (const [name, path] of pages) {
 
 // Close-ups of each schedule at twice the size, to check its gaps and stripes.
 const schedules = [
-  ["summer-schedule", "/program-category/summer-camp", ".card:has(> .schedule-title)", ".card:has(.schedule-cell)"],
-  ["summer-board", "/program-category/summer-camp", "#summary-board", "#summary-board"],
+  ["summer-schedule", "/summer-camps", ".card:has(> .schedule-title)", ".card:has(.schedule-cell)"],
+  ["summer-board", "/summer-camps", "#summary-board", "#summary-board"],
   [
     "adult-schedule",
-    "/program-category/adult-sailing-classes",
+    "/adult-sailing",
     ".card:has(> .schedule-title):has(.schedule-cell-class)",
     ".card:has(.schedule-cell-class)",
   ],

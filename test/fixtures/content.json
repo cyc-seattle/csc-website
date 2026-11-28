@@ -52,23 +52,27 @@
         "items": [
           {
             "label": "Summer Sailing Camps",
-            "href": "/program-category/summer-camp"
+            "href": "/summer-camps"
           },
           {
             "label": "Junior Race Teams",
-            "href": "/program-category/junior-race-teams"
+            "href": "/race-teams"
           },
           {
             "label": "Community Boating",
-            "href": "/program-category/community-boating"
+            "href": "/community-boating"
           },
           {
             "label": "Adventure Sailing",
-            "href": "/program-category/adventure-sailing"
+            "href": "/adventure-sailing"
           },
           {
             "label": "Opti Race Team",
-            "href": "/program/opti-race-team"
+            "href": "/opti-race-team"
+          },
+          {
+            "label": "Summer Sailfest",
+            "href": "/summer-sailfest"
           }
         ]
       },
@@ -176,7 +180,7 @@
       "description": "Event Calendar at the sailing center.",
       "banner": "00000000-0000-4000-8000-000000000003",
       "image": null,
-      "body": "Every program we run this year, by category.",
+      "body": "Every program we run this year, by group.",
       "action_label": null,
       "action_url": null
     },
@@ -190,6 +194,17 @@
       "body": "The sailing center grew out of the Corinthian Yacht Club (CYC), a club for adult racers and cruisers.",
       "action_label": "Visit CYC",
       "action_url": "https://cyc.example.org"
+    },
+    {
+      "id": "00000000-0000-4000-8001-000000000010",
+      "slug": "summer-sailfest",
+      "title": "Summer Sailfest",
+      "description": "Summer Sailfest at the sailing center.",
+      "banner": "00000000-0000-4000-8000-000000000004",
+      "image": null,
+      "body": "A made-up day of sailing and games on the dock, open to everyone.\n\n- Free boat rides\n- A barbecue on the lawn",
+      "action_label": "Get Notified",
+      "action_url": "/newsletter"
     }
   ],
   "website_page_sections": [
@@ -232,340 +247,78 @@
       "sort": 1
     }
   ],
-  "website_categories": [
-    {
-      "id": "00000000-0000-4000-8003-000000000001",
-      "slug": "summer-camp",
-      "title": "Summer Sailing Camps",
-      "summary": "Week-long camps for sailors ages 6 to 16.",
-      "status": "closed",
-      "sort": 1,
-      "image": "00000000-0000-4000-8000-000000000005",
-      "banner": "00000000-0000-4000-8000-000000000003",
-      "top": "Camps run Monday to Friday, all summer.\n\nEvery camper wears a life jacket on the dock and on the water.",
-      "bottom": "## Camp Schedule\n\n| Week | Camp |\n| --- | --- |\n| 1 | Learn to Sail |\n| 2 | Learn to Sail |\n| 3 | Adventure Camp |",
-      "testimonial": "Our kid came home every day talking about the boats.",
-      "crew_section_id": "00000000-0000-4000-8019-000000000003"
-    },
-    {
-      "id": "00000000-0000-4000-8003-000000000002",
-      "slug": "junior-race-teams",
-      "title": "Junior Race Teams",
-      "summary": "Year-round racing for sailors ages 8 to 18.",
-      "status": "open",
-      "sort": 2,
-      "image": "00000000-0000-4000-8000-000000000006",
-      "banner": "00000000-0000-4000-8000-000000000004",
-      "top": "Our teams practice after school and race on weekends.",
-      "bottom": "## Watch a Practice\n\n<video controls preload=\"none\" src=\"00000000-0000-4000-8000-000000000011\" poster=\"00000000-0000-4000-8000-000000000004\"></video>",
-      "testimonial": null,
-      "crew_section_id": "00000000-0000-4000-8019-000000000002"
-    },
-    {
-      "id": "00000000-0000-4000-8003-000000000003",
-      "slug": "community-boating",
-      "title": "Community Boating",
-      "summary": "Take a boat out on your own once you can sail.",
-      "status": "coming_soon",
-      "sort": 3,
-      "image": "00000000-0000-4000-8000-000000000007",
-      "banner": null,
-      "top": "Members check out a dinghy for the afternoon.",
-      "bottom": null,
-      "testimonial": null,
-      "crew_section_id": null
-    },
-    {
-      "id": "00000000-0000-4000-8003-000000000004",
-      "slug": "adventure-sailing",
-      "title": "Adventure Sailing",
-      "summary": "Trips along the shore for older kids.",
-      "status": "closed",
-      "sort": 4,
-      "image": "00000000-0000-4000-8000-000000000003",
-      "banner": "00000000-0000-4000-8000-000000000003",
-      "top": "Dates for next year aren't set yet.",
-      "bottom": null,
-      "testimonial": null,
-      "crew_section_id": null
-    },
-    {
-      "id": "00000000-0000-4000-8003-000000000005",
-      "slug": "adult-sailing-classes",
-      "title": "Adult Sailing Classes",
-      "summary": "Made-up classes for grown-ups who want to learn to sail.",
-      "status": "closed",
-      "sort": 5,
-      "image": "00000000-0000-4000-8000-000000000007",
-      "banner": "00000000-0000-4000-8000-000000000003",
-      "top": "Classes meet twice a week for three weeks.",
-      "bottom": "",
-      "testimonial": "",
-      "crew_section_id": null
-    }
-  ],
-  "website_categories_programs": [
-    {
-      "id": "00000000-0000-4000-800c-000000000002",
-      "category_id": "00000000-0000-4000-8003-000000000001",
-      "program_id": "00000000-0000-4000-8004-000000000001",
-      "sort": 1
-    },
-    {
-      "id": "00000000-0000-4000-800c-000000000003",
-      "category_id": "00000000-0000-4000-8003-000000000001",
-      "program_id": "00000000-0000-4000-8004-000000000002",
-      "sort": 2
-    },
-    {
-      "id": "00000000-0000-4000-800c-000000000004",
-      "category_id": "00000000-0000-4000-8003-000000000001",
-      "program_id": "00000000-0000-4000-8004-000000000006",
-      "sort": 3
-    },
-    {
-      "id": "00000000-0000-4000-800c-000000000005",
-      "category_id": "00000000-0000-4000-8003-000000000002",
-      "program_id": "00000000-0000-4000-8004-000000000003",
-      "sort": 1
-    },
-    {
-      "id": "00000000-0000-4000-800c-000000000006",
-      "category_id": "00000000-0000-4000-8003-000000000002",
-      "program_id": "00000000-0000-4000-8004-000000000004",
-      "sort": 2
-    },
-    {
-      "id": "00000000-0000-4000-800c-000000000007",
-      "category_id": "00000000-0000-4000-8003-000000000003",
-      "program_id": "00000000-0000-4000-8004-000000000005",
-      "sort": 1
-    },
-    {
-      "id": "00000000-0000-4000-800c-000000000010",
-      "category_id": "00000000-0000-4000-8003-000000000005",
-      "program_id": "00000000-0000-4000-8004-000000000007",
-      "sort": 1
-    },
-    {
-      "id": "00000000-0000-4000-800c-000000000011",
-      "category_id": "00000000-0000-4000-8003-000000000005",
-      "program_id": "00000000-0000-4000-8004-000000000008",
-      "sort": 2
-    }
-  ],
-  "website_categories_faq_topics": [
-    {
-      "id": "00000000-0000-4000-800c-000000000008",
-      "category_id": "00000000-0000-4000-8003-000000000001",
-      "topic_id": "00000000-0000-4000-8005-000000000001",
-      "sort": 1
-    },
-    {
-      "id": "00000000-0000-4000-800c-000000000009",
-      "category_id": "00000000-0000-4000-8003-000000000001",
-      "topic_id": "00000000-0000-4000-8005-000000000002",
-      "sort": 2
-    },
-    {
-      "id": "00000000-0000-4000-800c-000000000010",
-      "category_id": "00000000-0000-4000-8003-000000000001",
-      "topic_id": "00000000-0000-4000-8005-000000000004",
-      "sort": 3
-    }
-  ],
-  "website_categories_files": [
-    {
-      "id": "00000000-0000-4000-800c-000000000014",
-      "category_id": "00000000-0000-4000-8003-000000000001",
-      "file_id": "00000000-0000-4000-8000-000000000003",
-      "sort": 1
-    },
-    {
-      "id": "00000000-0000-4000-800c-000000000015",
-      "category_id": "00000000-0000-4000-8003-000000000001",
-      "file_id": "00000000-0000-4000-8000-000000000004",
-      "sort": 2
-    },
-    {
-      "id": "00000000-0000-4000-800c-000000000016",
-      "category_id": "00000000-0000-4000-8003-000000000001",
-      "file_id": "00000000-0000-4000-8000-000000000005",
-      "sort": 3
-    },
-    {
-      "id": "00000000-0000-4000-800c-000000000017",
-      "category_id": "00000000-0000-4000-8003-000000000001",
-      "file_id": "00000000-0000-4000-8000-000000000006",
-      "sort": 4
-    },
-    {
-      "id": "00000000-0000-4000-800c-000000000018",
-      "category_id": "00000000-0000-4000-8003-000000000001",
-      "file_id": "00000000-0000-4000-8000-000000000007",
-      "sort": 5
-    }
-  ],
-  "website_programs": [
-    {
-      "id": "00000000-0000-4000-8004-000000000001",
-      "slug": "learn-to-sail",
-      "title": "Learn to Sail",
-      "status": "published",
-      "sort": 1,
-      "subtitle": "Ages 6 to 9",
-      "summary": "First time on the water? Start here.",
-      "card_image": "00000000-0000-4000-8000-000000000005",
-      "card_button_label": null,
-      "card_link": null,
-      "banner": null,
-      "body": "## What to Bring\n\n- A swimsuit and a towel\n- Sunscreen\n- A lunch and a water bottle",
-      "group_id": "00000000-0000-4000-8011-000000000001"
-    },
-    {
-      "id": "00000000-0000-4000-8004-000000000002",
-      "slug": "adventure-camp",
-      "title": "Adventure Camp",
-      "status": "published",
-      "sort": 2,
-      "subtitle": "Ages 10 to 16",
-      "summary": "Longer sails and new boats for campers who know the basics.",
-      "card_image": "00000000-0000-4000-8000-000000000006",
-      "card_button_label": null,
-      "card_link": null,
-      "banner": null,
-      "body": "",
-      "group_id": "00000000-0000-4000-8011-000000000003"
-    },
-    {
-      "id": "00000000-0000-4000-8004-000000000003",
-      "slug": "opti-race-team",
-      "title": "Opti Race Team",
-      "status": "published",
-      "sort": 3,
-      "subtitle": "Ages 8 to 14",
-      "summary": "Racing in Optimist dinghies.",
-      "card_image": "00000000-0000-4000-8000-000000000007",
-      "card_button_label": null,
-      "card_link": null,
-      "banner": null,
-      "body": "Practices are twice a week. Sailors need to swim and to have sailed a full summer.",
-      "group_id": "00000000-0000-4000-8011-000000000002"
-    },
-    {
-      "id": "00000000-0000-4000-8004-000000000004",
-      "slug": "laser-race-team",
-      "title": "Laser Race Team",
-      "status": "published",
-      "sort": 4,
-      "subtitle": "Ages 13 to 18",
-      "summary": "Singlehanded racing for strong sailors.",
-      "card_image": "00000000-0000-4000-8000-000000000005",
-      "card_button_label": null,
-      "card_link": null,
-      "banner": null,
-      "body": "",
-      "group_id": "00000000-0000-4000-8011-000000000002"
-    },
-    {
-      "id": "00000000-0000-4000-8004-000000000005",
-      "slug": "community-boating-membership",
-      "title": "Community Boating Membership",
-      "status": "published",
-      "sort": 5,
-      "subtitle": "Adults",
-      "summary": "A season of afternoons on the water.",
-      "card_image": "00000000-0000-4000-8000-000000000007",
-      "card_button_label": null,
-      "card_link": null,
-      "banner": null,
-      "body": "",
-      "group_id": null
-    },
-    {
-      "id": "00000000-0000-4000-8004-000000000006",
-      "slug": "retired-program",
-      "title": "A Hidden Program",
-      "status": "hidden",
-      "sort": 6,
-      "subtitle": "Not shown",
-      "summary": "Hidden programs have no page.",
-      "card_image": "00000000-0000-4000-8000-000000000005",
-      "card_button_label": null,
-      "card_link": null,
-      "banner": null,
-      "body": "",
-      "group_id": null
-    },
-    {
-      "id": "00000000-0000-4000-8004-000000000007",
-      "slug": "adult-learn-to-sail",
-      "title": "Adult Learn to Sail",
-      "status": "published",
-      "sort": 7,
-      "subtitle": "",
-      "summary": "Six sessions in a stable dinghy. No experience needed.",
-      "card_image": "00000000-0000-4000-8000-000000000007",
-      "card_button_label": null,
-      "card_link": null,
-      "banner": null,
-      "body": null,
-      "group_id": "00000000-0000-4000-8011-000000000004"
-    },
-    {
-      "id": "00000000-0000-4000-8004-000000000008",
-      "slug": "adult-racing-clinic",
-      "title": "Adult Racing Clinic",
-      "status": "published",
-      "sort": 8,
-      "subtitle": "",
-      "summary": "A weekly evening clinic on starts and the racing rules.",
-      "card_image": "00000000-0000-4000-8000-000000000008",
-      "card_button_label": null,
-      "card_link": null,
-      "banner": null,
-      "body": null,
-      "group_id": "00000000-0000-4000-8011-000000000004"
-    }
-  ],
-  "website_program_groups": [
-    {
-      "id": "00000000-0000-4000-8011-000000000001",
-      "title": "Youth Sailing",
-      "category_id": "00000000-0000-4000-8003-000000000001",
-      "sort": 1
-    },
-    {
-      "id": "00000000-0000-4000-8011-000000000002",
-      "title": "Singlehanded",
-      "category_id": "00000000-0000-4000-8003-000000000002",
-      "sort": 1
-    },
-    {
-      "id": "00000000-0000-4000-8011-000000000003",
-      "title": "Teen Sailing",
-      "category_id": "00000000-0000-4000-8003-000000000001",
-      "sort": 2
-    },
-    {
-      "id": "00000000-0000-4000-8011-000000000004",
-      "title": "Adult Sailing",
-      "category_id": "00000000-0000-4000-8003-000000000005",
-      "sort": 1
-    }
-  ],
-  "website_programs_files": [
+  "website_program_gallery": [
     {
       "id": "00000000-0000-4000-800c-000000000019",
-      "program_id": "00000000-0000-4000-8004-000000000001",
+      "program_id": "00000000-0000-4000-8009-000000000001",
       "file_id": "00000000-0000-4000-8000-000000000005",
       "sort": 1
     },
     {
       "id": "00000000-0000-4000-800c-000000000020",
-      "program_id": "00000000-0000-4000-8004-000000000001",
+      "program_id": "00000000-0000-4000-8009-000000000001",
       "file_id": "00000000-0000-4000-8000-000000000006",
       "sort": 2
+    }
+  ],
+  "website_program_faq_topics": [
+    {
+      "id": "00000000-0000-4000-800c-000000000030",
+      "program_id": "00000000-0000-4000-8009-000000000001",
+      "topic_id": "00000000-0000-4000-8005-000000000003",
+      "sort": 1
+    }
+  ],
+  "website_program_group_gallery": [
+    {
+      "id": "00000000-0000-4000-800c-000000000014",
+      "program_group_id": "00000000-0000-4000-8003-000000000001",
+      "file_id": "00000000-0000-4000-8000-000000000003",
+      "sort": 1
+    },
+    {
+      "id": "00000000-0000-4000-800c-000000000015",
+      "program_group_id": "00000000-0000-4000-8003-000000000001",
+      "file_id": "00000000-0000-4000-8000-000000000004",
+      "sort": 2
+    },
+    {
+      "id": "00000000-0000-4000-800c-000000000016",
+      "program_group_id": "00000000-0000-4000-8003-000000000001",
+      "file_id": "00000000-0000-4000-8000-000000000005",
+      "sort": 3
+    },
+    {
+      "id": "00000000-0000-4000-800c-000000000017",
+      "program_group_id": "00000000-0000-4000-8003-000000000001",
+      "file_id": "00000000-0000-4000-8000-000000000006",
+      "sort": 4
+    },
+    {
+      "id": "00000000-0000-4000-800c-000000000018",
+      "program_group_id": "00000000-0000-4000-8003-000000000001",
+      "file_id": "00000000-0000-4000-8000-000000000007",
+      "sort": 5
+    }
+  ],
+  "website_program_group_faq_topics": [
+    {
+      "id": "00000000-0000-4000-800c-000000000008",
+      "program_group_id": "00000000-0000-4000-8003-000000000001",
+      "topic_id": "00000000-0000-4000-8005-000000000001",
+      "sort": 1
+    },
+    {
+      "id": "00000000-0000-4000-800c-000000000009",
+      "program_group_id": "00000000-0000-4000-8003-000000000001",
+      "topic_id": "00000000-0000-4000-8005-000000000002",
+      "sort": 2
+    },
+    {
+      "id": "00000000-0000-4000-800c-000000000010",
+      "program_group_id": "00000000-0000-4000-8003-000000000001",
+      "topic_id": "00000000-0000-4000-8005-000000000004",
+      "sort": 3
     }
   ],
   "website_faq_topics": [
@@ -798,93 +551,421 @@
       "product_id": "00000000-0000-4000-800a-000000000001",
       "name": "Learn to Sail",
       "min_age": 8,
-      "max_age": 12
+      "max_age": 12,
+      "sort": 1,
+      "program_group_id": "00000000-0000-4000-8011-000000000001",
+      "website_slug": "learn-to-sail",
+      "website_summary": "First time on the water? Start here.",
+      "website_card_image": "00000000-0000-4000-8000-000000000005",
+      "website_banner": null,
+      "website_body": "## What to Bring\n\n- A swimsuit and a towel\n- Sunscreen\n- A lunch and a water bottle",
+      "website_bottom": null,
+      "website_testimonial": null,
+      "website_crew_section_id": null
     },
     {
       "id": "00000000-0000-4000-8009-000000000002",
       "product_id": "00000000-0000-4000-800a-000000000002",
       "name": "Adventure Camp",
       "min_age": 12,
-      "max_age": 16
+      "max_age": 16,
+      "sort": 2,
+      "program_group_id": "00000000-0000-4000-8011-000000000003",
+      "website_slug": "adventure-camp",
+      "website_summary": "Longer sails and new boats for campers who know the basics.",
+      "website_card_image": "00000000-0000-4000-8000-000000000006",
+      "website_banner": null,
+      "website_body": "",
+      "website_bottom": null,
+      "website_testimonial": null,
+      "website_crew_section_id": null
     },
     {
       "id": "00000000-0000-4000-8009-000000000003",
       "product_id": "00000000-0000-4000-800a-000000000003",
       "name": "Opti Development Race Team",
       "min_age": 8,
-      "max_age": 13
+      "max_age": 13,
+      "sort": 1,
+      "program_group_id": "00000000-0000-4000-8012-000000000001",
+      "website_slug": null,
+      "website_summary": null,
+      "website_card_image": null,
+      "website_banner": null,
+      "website_body": null,
+      "website_bottom": null,
+      "website_testimonial": null,
+      "website_crew_section_id": null
     },
     {
       "id": "00000000-0000-4000-8009-000000000004",
       "product_id": "00000000-0000-4000-800a-000000000004",
       "name": "Opti Race Team",
       "min_age": 10,
-      "max_age": 15
+      "max_age": 15,
+      "sort": 2,
+      "program_group_id": "00000000-0000-4000-8012-000000000001",
+      "website_slug": null,
+      "website_summary": null,
+      "website_card_image": null,
+      "website_banner": null,
+      "website_body": null,
+      "website_bottom": null,
+      "website_testimonial": null,
+      "website_crew_section_id": null
     },
     {
       "id": "00000000-0000-4000-8009-000000000005",
       "product_id": "00000000-0000-4000-800a-000000000005",
       "name": "Opti Regional Race Team",
       "min_age": 10,
-      "max_age": 15
+      "max_age": 15,
+      "sort": 3,
+      "program_group_id": "00000000-0000-4000-8012-000000000001",
+      "website_slug": null,
+      "website_summary": null,
+      "website_card_image": null,
+      "website_banner": null,
+      "website_body": null,
+      "website_bottom": null,
+      "website_testimonial": null,
+      "website_crew_section_id": null
     },
     {
       "id": "00000000-0000-4000-8009-000000000006",
       "product_id": "00000000-0000-4000-800a-000000000006",
       "name": "Adult Learn to Sail",
       "min_age": 18,
-      "max_age": null
+      "max_age": null,
+      "sort": 1,
+      "program_group_id": "00000000-0000-4000-8011-000000000004",
+      "website_slug": "adult-learn-to-sail",
+      "website_summary": "Six sessions in a stable dinghy. No experience needed.",
+      "website_card_image": "00000000-0000-4000-8000-000000000007",
+      "website_banner": null,
+      "website_body": null,
+      "website_bottom": null,
+      "website_testimonial": null,
+      "website_crew_section_id": null
     },
     {
       "id": "00000000-0000-4000-8009-000000000007",
       "product_id": "00000000-0000-4000-800a-000000000007",
       "name": "Adult Racing Clinic",
       "min_age": 18,
-      "max_age": null
+      "max_age": null,
+      "sort": 2,
+      "program_group_id": "00000000-0000-4000-8011-000000000004",
+      "website_slug": "adult-racing-clinic",
+      "website_summary": "A weekly evening clinic on starts and the racing rules.",
+      "website_card_image": "00000000-0000-4000-8000-000000000008",
+      "website_banner": null,
+      "website_body": null,
+      "website_bottom": null,
+      "website_testimonial": null,
+      "website_crew_section_id": null
+    },
+    {
+      "id": "00000000-0000-4000-8009-000000000008",
+      "product_id": "00000000-0000-4000-800a-000000000008",
+      "name": "Doublehanded J Pod",
+      "min_age": 12,
+      "max_age": 15,
+      "sort": 1,
+      "program_group_id": "00000000-0000-4000-8012-000000000003",
+      "website_slug": null,
+      "website_summary": null,
+      "website_card_image": null,
+      "website_banner": null,
+      "website_body": null,
+      "website_bottom": null,
+      "website_testimonial": null,
+      "website_crew_section_id": null
+    },
+    {
+      "id": "00000000-0000-4000-8009-000000000009",
+      "product_id": "00000000-0000-4000-800a-000000000009",
+      "name": "Doublehanded K Pod",
+      "min_age": 14,
+      "max_age": 18,
+      "sort": 1,
+      "program_group_id": "00000000-0000-4000-8012-000000000004",
+      "website_slug": null,
+      "website_summary": null,
+      "website_card_image": null,
+      "website_banner": null,
+      "website_body": null,
+      "website_bottom": null,
+      "website_testimonial": null,
+      "website_crew_section_id": null
+    },
+    {
+      "id": "00000000-0000-4000-8009-000000000010",
+      "product_id": "00000000-0000-4000-800a-000000000010",
+      "name": "Opti Performance Clinics",
+      "min_age": 9,
+      "max_age": 14,
+      "sort": 1,
+      "program_group_id": "00000000-0000-4000-8012-000000000006",
+      "website_slug": "opti-clinics",
+      "website_summary": "A weekend of starts and boat handling in Optis.",
+      "website_card_image": "00000000-0000-4000-8000-000000000007",
+      "website_banner": null,
+      "website_body": null,
+      "website_bottom": null,
+      "website_testimonial": null,
+      "website_crew_section_id": null
+    },
+    {
+      "id": "00000000-0000-4000-8009-000000000011",
+      "product_id": "00000000-0000-4000-800a-000000000011",
+      "name": "A Program With No Page",
+      "min_age": null,
+      "max_age": null,
+      "sort": null,
+      "program_group_id": null,
+      "website_slug": null,
+      "website_summary": null,
+      "website_card_image": null,
+      "website_banner": null,
+      "website_body": null,
+      "website_bottom": null,
+      "website_testimonial": null,
+      "website_crew_section_id": null
     }
   ],
-  "website_programs_catalog_programs": [
+  "program_groups": [
     {
-      "id": "00000000-0000-4000-8009-000000000101",
-      "website_program_id": "00000000-0000-4000-8004-000000000001",
-      "catalog_program_id": "00000000-0000-4000-8009-000000000001",
-      "sort": 1
+      "id": "00000000-0000-4000-8003-000000000001",
+      "name": "Summer Camps",
+      "kind": "group",
+      "parent_id": null,
+      "sort": 1,
+      "website_slug": "summer-camps",
+      "website_summary": "Week-long camps for sailors ages 6 to 16.",
+      "website_card_image": "00000000-0000-4000-8000-000000000005",
+      "website_banner": "00000000-0000-4000-8000-000000000003",
+      "website_body": "Camps run Monday to Friday, all summer.\n\nEvery camper wears a life jacket on the dock and on the water.",
+      "website_bottom": "## Camp Schedule\n\n| Week | Camp |\n| --- | --- |\n| 1 | Learn to Sail |\n| 2 | Learn to Sail |\n| 3 | Adventure Camp |",
+      "website_testimonial": "Our kid came home every day talking about the boats.",
+      "website_crew_section_id": "00000000-0000-4000-8019-000000000003"
     },
     {
-      "id": "00000000-0000-4000-8009-000000000102",
-      "website_program_id": "00000000-0000-4000-8004-000000000002",
-      "catalog_program_id": "00000000-0000-4000-8009-000000000002",
-      "sort": 1
+      "id": "00000000-0000-4000-8011-000000000001",
+      "name": "Youth Sailing",
+      "kind": "group",
+      "parent_id": "00000000-0000-4000-8003-000000000001",
+      "sort": 1,
+      "website_slug": null,
+      "website_summary": null,
+      "website_card_image": null,
+      "website_banner": null,
+      "website_body": null,
+      "website_bottom": null,
+      "website_testimonial": null,
+      "website_crew_section_id": null
     },
     {
-      "id": "00000000-0000-4000-8009-000000000103",
-      "website_program_id": "00000000-0000-4000-8004-000000000003",
-      "catalog_program_id": "00000000-0000-4000-8009-000000000003",
-      "sort": 1
+      "id": "00000000-0000-4000-8011-000000000003",
+      "name": "Teen Sailing",
+      "kind": "group",
+      "parent_id": "00000000-0000-4000-8003-000000000001",
+      "sort": 2,
+      "website_slug": null,
+      "website_summary": null,
+      "website_card_image": null,
+      "website_banner": null,
+      "website_body": null,
+      "website_bottom": null,
+      "website_testimonial": null,
+      "website_crew_section_id": null
     },
     {
-      "id": "00000000-0000-4000-8009-000000000104",
-      "website_program_id": "00000000-0000-4000-8004-000000000003",
-      "catalog_program_id": "00000000-0000-4000-8009-000000000004",
-      "sort": 2
+      "id": "00000000-0000-4000-8003-000000000002",
+      "name": "Junior Race Teams",
+      "kind": "group",
+      "parent_id": null,
+      "sort": 2,
+      "website_slug": "race-teams",
+      "website_summary": "Year-round racing for sailors ages 8 to 18.",
+      "website_card_image": "00000000-0000-4000-8000-000000000006",
+      "website_banner": "00000000-0000-4000-8000-000000000004",
+      "website_body": "Our teams practice after school and race on weekends.",
+      "website_bottom": "## Watch a Practice\n\n<video controls preload=\"none\" src=\"00000000-0000-4000-8000-000000000011\" poster=\"00000000-0000-4000-8000-000000000004\"></video>",
+      "website_testimonial": null,
+      "website_crew_section_id": "00000000-0000-4000-8019-000000000002"
     },
     {
-      "id": "00000000-0000-4000-8009-000000000105",
-      "website_program_id": "00000000-0000-4000-8004-000000000003",
-      "catalog_program_id": "00000000-0000-4000-8009-000000000005",
-      "sort": 3
+      "id": "00000000-0000-4000-8012-000000000001",
+      "name": "Opti Race Team",
+      "kind": "race_team",
+      "parent_id": "00000000-0000-4000-8003-000000000002",
+      "sort": 1,
+      "website_slug": "opti-race-team",
+      "website_summary": "Racing in Optimist dinghies.",
+      "website_card_image": "00000000-0000-4000-8000-000000000007",
+      "website_banner": null,
+      "website_body": "Practices are twice a week. Sailors need to swim and to have sailed a full summer.",
+      "website_bottom": null,
+      "website_testimonial": null,
+      "website_crew_section_id": null
     },
     {
-      "id": "00000000-0000-4000-8009-000000000106",
-      "website_program_id": "00000000-0000-4000-8004-000000000007",
-      "catalog_program_id": "00000000-0000-4000-8009-000000000006",
-      "sort": 1
+      "id": "00000000-0000-4000-8012-000000000002",
+      "name": "Doublehanded Race Team",
+      "kind": "race_team",
+      "parent_id": "00000000-0000-4000-8003-000000000002",
+      "sort": 2,
+      "website_slug": "doublehanded-race-team",
+      "website_summary": "Racing two to a boat, in pods by age.",
+      "website_card_image": "00000000-0000-4000-8000-000000000006",
+      "website_banner": "00000000-0000-4000-8000-000000000004",
+      "website_body": "Each pod practices together and travels to regattas as a team.",
+      "website_bottom": null,
+      "website_testimonial": null,
+      "website_crew_section_id": null
     },
     {
-      "id": "00000000-0000-4000-8009-000000000107",
-      "website_program_id": "00000000-0000-4000-8004-000000000008",
-      "catalog_program_id": "00000000-0000-4000-8009-000000000007",
-      "sort": 1
+      "id": "00000000-0000-4000-8012-000000000003",
+      "name": "J Pod",
+      "kind": "race_team",
+      "parent_id": "00000000-0000-4000-8012-000000000002",
+      "sort": 1,
+      "website_slug": null,
+      "website_summary": null,
+      "website_card_image": null,
+      "website_banner": null,
+      "website_body": null,
+      "website_bottom": null,
+      "website_testimonial": null,
+      "website_crew_section_id": null
+    },
+    {
+      "id": "00000000-0000-4000-8012-000000000004",
+      "name": "K Pod",
+      "kind": "race_team",
+      "parent_id": "00000000-0000-4000-8012-000000000002",
+      "sort": 2,
+      "website_slug": null,
+      "website_summary": null,
+      "website_card_image": null,
+      "website_banner": null,
+      "website_body": null,
+      "website_bottom": null,
+      "website_testimonial": null,
+      "website_crew_section_id": null
+    },
+    {
+      "id": "00000000-0000-4000-8012-000000000005",
+      "name": "ILCA Race Team",
+      "kind": "race_team",
+      "parent_id": "00000000-0000-4000-8003-000000000002",
+      "sort": 3,
+      "website_slug": "ilca-race-team",
+      "website_summary": "Singlehanded racing for strong sailors.",
+      "website_card_image": "00000000-0000-4000-8000-000000000005",
+      "website_banner": null,
+      "website_body": null,
+      "website_bottom": null,
+      "website_testimonial": null,
+      "website_crew_section_id": null
+    },
+    {
+      "id": "00000000-0000-4000-8012-000000000006",
+      "name": "Performance Clinics",
+      "kind": "group",
+      "parent_id": "00000000-0000-4000-8003-000000000002",
+      "sort": 4,
+      "website_slug": "performance-clinics",
+      "website_summary": "Short clinics to sharpen racing skills.",
+      "website_card_image": "00000000-0000-4000-8000-000000000008",
+      "website_banner": "00000000-0000-4000-8000-000000000003",
+      "website_body": "Clinics run on weekends between seasons.",
+      "website_bottom": null,
+      "website_testimonial": null,
+      "website_crew_section_id": null
+    },
+    {
+      "id": "00000000-0000-4000-8003-000000000003",
+      "name": "Community Boating",
+      "kind": "group",
+      "parent_id": null,
+      "sort": 3,
+      "website_slug": "community-boating",
+      "website_summary": "Take a boat out on your own once you can sail.",
+      "website_card_image": "00000000-0000-4000-8000-000000000007",
+      "website_banner": null,
+      "website_body": "Members check out a dinghy for the afternoon.",
+      "website_bottom": null,
+      "website_testimonial": null,
+      "website_crew_section_id": null
+    },
+    {
+      "id": "00000000-0000-4000-8003-000000000004",
+      "name": "Adventure Sailing",
+      "kind": "group",
+      "parent_id": null,
+      "sort": 4,
+      "website_slug": "adventure-sailing",
+      "website_summary": "Trips along the shore for older kids.",
+      "website_card_image": "00000000-0000-4000-8000-000000000003",
+      "website_banner": "00000000-0000-4000-8000-000000000003",
+      "website_body": "Dates for next year aren't set yet.",
+      "website_bottom": null,
+      "website_testimonial": null,
+      "website_crew_section_id": null
+    },
+    {
+      "id": "00000000-0000-4000-8003-000000000005",
+      "name": "Adult Sailing Classes",
+      "kind": "group",
+      "parent_id": null,
+      "sort": 5,
+      "website_slug": "adult-sailing",
+      "website_summary": "Made-up classes for grown-ups who want to learn to sail.",
+      "website_card_image": "00000000-0000-4000-8000-000000000007",
+      "website_banner": "00000000-0000-4000-8000-000000000003",
+      "website_body": "Classes meet twice a week for three weeks.",
+      "website_bottom": "",
+      "website_testimonial": "",
+      "website_crew_section_id": null
+    },
+    {
+      "id": "00000000-0000-4000-8011-000000000004",
+      "name": "Adult Sailing",
+      "kind": "group",
+      "parent_id": "00000000-0000-4000-8003-000000000005",
+      "sort": 1,
+      "website_slug": null,
+      "website_summary": null,
+      "website_card_image": null,
+      "website_banner": null,
+      "website_body": null,
+      "website_bottom": null,
+      "website_testimonial": null,
+      "website_crew_section_id": null
+    }
+  ],
+  "race_teams": [
+    {
+      "id": "00000000-0000-4000-8013-000000000001",
+      "program_group_id": "00000000-0000-4000-8012-000000000001"
+    },
+    {
+      "id": "00000000-0000-4000-8013-000000000002",
+      "program_group_id": "00000000-0000-4000-8012-000000000002"
+    },
+    {
+      "id": "00000000-0000-4000-8013-000000000003",
+      "program_group_id": "00000000-0000-4000-8012-000000000003"
+    },
+    {
+      "id": "00000000-0000-4000-8013-000000000004",
+      "program_group_id": "00000000-0000-4000-8012-000000000004"
+    },
+    {
+      "id": "00000000-0000-4000-8013-000000000005",
+      "program_group_id": "00000000-0000-4000-8012-000000000005"
     }
   ],
   "registration_forms": [
@@ -911,6 +992,12 @@
       "name": "2027 Adult Learn to Sail",
       "opens_on": "2027-02-22",
       "clubspot_camp_id": "adults2027"
+    },
+    {
+      "id": "00000000-0000-4000-8009-000000000205",
+      "name": "2027 Spring Doublehanded Race Team",
+      "opens_on": "2027-01-10",
+      "clubspot_camp_id": null
     }
   ],
   "clubspot_camps": [
@@ -1106,6 +1193,28 @@
       "price_cents": 45000,
       "capacity": 10,
       "confirmed_count": 1
+    },
+    {
+      "id": "00000000-0000-4000-8009-000000000501",
+      "product_id": "00000000-0000-4000-800a-000000000008",
+      "name": "Spring",
+      "registration_form_id": "00000000-0000-4000-8009-000000000205",
+      "starts_on": "2027-03-01",
+      "ends_on": "2027-05-23",
+      "price_cents": 72000,
+      "capacity": 8,
+      "confirmed_count": 3
+    },
+    {
+      "id": "00000000-0000-4000-8009-000000000502",
+      "product_id": "00000000-0000-4000-800a-000000000009",
+      "name": "Spring",
+      "registration_form_id": "00000000-0000-4000-8009-000000000205",
+      "starts_on": "2027-03-01",
+      "ends_on": "2027-05-23",
+      "price_cents": 72000,
+      "capacity": 8,
+      "confirmed_count": 4
     }
   ],
   "offering_schedule": [

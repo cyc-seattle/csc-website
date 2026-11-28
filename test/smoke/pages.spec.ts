@@ -9,10 +9,10 @@ async function sitemapPaths(page: Page): Promise<string[]> {
 
 test("the sitemap lists every page", async ({ page }) => {
   const paths = await sitemapPaths(page);
-  for (const path of ["/", "/contact-us", "/donate", "/program-category/summer-camp", "/program/opti-race-team"]) {
+  for (const path of ["/", "/contact-us", "/donate", "/summer-camps", "/opti-race-team", "/program/learn-to-sail"]) {
     expect(paths).toContain(path);
   }
-  expect(paths).not.toContain("/program/retired-program");
+  expect(paths.filter((p) => p.startsWith("/program-category"))).toEqual([]);
 });
 
 test("every page loads, with a heading, its pictures and videos, and links that work", async ({ page }) => {
@@ -93,11 +93,7 @@ test("every cell in a schedule is the same height, whatever it holds", async ({ 
   ]) {
     const context = await browser.newContext({ viewport });
     const page = await context.newPage();
-    for (const path of [
-      "/program-category/summer-camp",
-      "/program-category/junior-race-teams",
-      "/program-category/adult-sailing-classes",
-    ]) {
+    for (const path of ["/summer-camps", "/race-teams", "/adult-sailing"]) {
       await page.goto(path);
       // Each schedule's visible cells, by height: one height per schedule.
       const heights = await page.evaluate(() =>

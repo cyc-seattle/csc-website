@@ -1,5 +1,5 @@
-// The content snapshot: the website_* rows as Directus returns them, what's on sale from the catalog, plus the
-// Website folder's files.
+// The content snapshot: the website_* rows as Directus returns them, the catalog's programs and groups with their
+// pages, what's on sale, plus the Website folder's files.
 // scripts/pull-content.ts writes it, from Directus or from test/fixtures/. Only the fields the site reads are typed.
 
 export type Id = string;
@@ -42,56 +42,54 @@ export interface PageSectionRow {
   action_url: string | null;
 }
 
-export interface CategoryRow {
-  id: Id;
-  slug: string;
-  title: string;
-  summary: string | null;
-  status: "open" | "closed" | "coming_soon";
-  sort: number | null;
-  image: Id | null;
-  banner: Id | null;
-  top: string | null;
-  bottom: string | null;
-  testimonial: string | null;
-  /** The crew list its Meet Our Crew shows. */
-  crew_section_id: Id | null;
-}
-
-export interface ProgramRow {
-  id: Id;
-  slug: string;
-  title: string;
-  status: "published" | "hidden";
-  sort: number | null;
-  subtitle: string | null;
-  summary: string | null;
-  card_image: Id | null;
-  banner: Id | null;
-  body: string | null;
-  /** The section it's in on its group's category page. It's in no section on any other category's page. */
-  group_id: Id | null;
-}
-
 /**
- * A section of a category's page, such as Youth Sailing, holding the programs whose `group_id` names it. Its ages come
- * from its programs, never from the group.
+ * A page on a program or a program group: the same fields on each (cyc-seattle/platform#404). The page exists only when
+ * `website_slug` is set, and its title is the row's name. Its gallery and FAQ topics are sorted lists of their own.
  */
-export interface ProgramGroupRow {
-  id: Id;
-  title: string;
-  category_id: Id;
-  sort: number | null;
+export interface PageFields {
+  website_slug: string | null;
+  /** The card's text. */
+  website_summary: string | null;
+  website_card_image: Id | null;
+  website_banner: Id | null;
+  /** Markdown, above what's in it. */
+  website_body: string | null;
+  /** Markdown, below what's in it. */
+  website_bottom: string | null;
+  website_testimonial: string | null;
+  /** The crew list its Meet Our Crew shows. */
+  website_crew_section_id: Id | null;
 }
 
 /** A catalog program, as much of it as the Website Build reads. */
-export interface CatalogProgramRow {
+export interface ProgramRow extends PageFields {
   id: Id;
   /** The product it's a program of, which its offerings belong to. */
   product_id: Id;
   name: string;
   min_age: number | null;
   max_age: number | null;
+  sort: number | null;
+  /** The group it's in, at any level of the tree, or none. */
+  program_group_id: Id | null;
+}
+
+/**
+ * A program group. Groups form a tree: a top-level group, such as Summer Camps, holds groups, such as Youth Sailing,
+ * and programs. The Website Build reads only groups that aren't archived, so a group's parent may be missing.
+ */
+export interface ProgramGroupRow extends PageFields {
+  id: Id;
+  name: string;
+  kind: "group" | "race_team";
+  parent_id: Id | null;
+  sort: number | null;
+}
+
+/** Which groups are race teams. The Website Build reads nothing else of a race team. */
+export interface RaceTeamRow {
+  id: Id;
+  program_group_id: Id;
 }
 
 /**
@@ -236,14 +234,10 @@ export interface Snapshot {
   website_pages: PageRow[];
   website_page_sections: PageSectionRow[];
   website_pages_faq_topics: Link<"page_id", "topic_id">[];
-  website_categories: CategoryRow[];
-  website_categories_programs: Link<"category_id", "program_id">[];
-  website_categories_faq_topics: Link<"category_id", "topic_id">[];
-  website_categories_files: Link<"category_id", "file_id">[];
-  website_programs: ProgramRow[];
-  website_program_groups: ProgramGroupRow[];
-  website_programs_files: Link<"program_id", "file_id">[];
-  website_programs_catalog_programs: Link<"website_program_id", "catalog_program_id">[];
+  website_program_gallery: Link<"program_id", "file_id">[];
+  website_program_faq_topics: Link<"program_id", "topic_id">[];
+  website_program_group_gallery: Link<"program_group_id", "file_id">[];
+  website_program_group_faq_topics: Link<"program_group_id", "topic_id">[];
   website_faq_topics: FaqTopicRow[];
   website_faqs: FaqRow[];
   website_crew_sections: CrewSectionRow[];
@@ -256,7 +250,9 @@ export interface Snapshot {
   website_policy_versions: PolicyVersionRow[];
   website_sponsor_levels: SponsorLevelRow[];
   website_sponsors: SponsorRow[];
-  programs: CatalogProgramRow[];
+  programs: ProgramRow[];
+  program_groups: ProgramGroupRow[];
+  race_teams: RaceTeamRow[];
   offerings: OfferingRow[];
   offering_schedule: OfferingScheduleRow[];
   registration_forms: RegistrationFormRow[];
@@ -270,14 +266,10 @@ export const collections = [
   "website_pages",
   "website_page_sections",
   "website_pages_faq_topics",
-  "website_categories",
-  "website_categories_programs",
-  "website_categories_faq_topics",
-  "website_categories_files",
-  "website_programs",
-  "website_program_groups",
-  "website_programs_files",
-  "website_programs_catalog_programs",
+  "website_program_gallery",
+  "website_program_faq_topics",
+  "website_program_group_gallery",
+  "website_program_group_faq_topics",
   "website_faq_topics",
   "website_faqs",
   "website_crew_sections",
@@ -291,6 +283,8 @@ export const collections = [
   "website_sponsor_levels",
   "website_sponsors",
   "programs",
+  "program_groups",
+  "race_teams",
   "offerings",
   "offering_schedule",
   "registration_forms",
@@ -303,7 +297,17 @@ export function snapshotFilename(id: Id, filenameDownload: string): string {
   return dot > 0 ? id + filenameDownload.slice(dot).toLowerCase() : id;
 }
 
-const fileFields = new Set(["logo", "badge", "banner", "image", "card_image", "photo", "website_photo", "file_id"]);
+const fileFields = new Set([
+  "logo",
+  "badge",
+  "banner",
+  "image",
+  "photo",
+  "website_photo",
+  "website_card_image",
+  "website_banner",
+  "file_id",
+]);
 
 /** Every file ID the content names in a picture field or a photo list. */
 export function referencedFiles(snapshot: Omit<Snapshot, "files">): Set<Id> {

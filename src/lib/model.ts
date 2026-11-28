@@ -1,8 +1,9 @@
 // Turns the snapshot's Directus rows into what the pages show. Pure, so the tests run it on the fixtures.
 
-import type { Id, Link, Snapshot } from "./snapshot.ts";
+import type { Id, Link, ProgramGroupRow, ProgramRow, Snapshot } from "./snapshot.ts";
 
-export type Status = "open" | "closed" | "coming_soon";
+/** A page's registration notice: none while it's open, or coming soon, with a link to the newsletter. */
+export type Status = "open" | "coming_soon";
 
 export interface Action {
   label: string;
@@ -88,11 +89,16 @@ export interface DateGroup {
  */
 export type Registration = "open" | "coming" | "none";
 
+/**
+ * A page on a program or a program group, from the same fields on each (cyc-seattle/platform#404), and its card. A
+ * group's card stands for everything in it, so its ages and dates are its programs'.
+ */
 export interface Program {
   slug: string;
+  /** Its page: `/program/<slug>` for a program, `/<slug>` for a group. */
+  href: string;
   title: string;
-  subtitle: string;
-  /** Such as "Ages 6–8", from the catalog programs the page covers, or empty. */
+  /** Such as "Ages 6–8", from the catalog programs it covers, or empty. */
   ages: string;
   /** The youngest and oldest the catalog programs it covers take, for its group's ages. */
   minAge: number | null;
@@ -101,35 +107,37 @@ export interface Program {
   cardImage: Id | undefined;
   banner: Id | undefined;
   body: string;
-  dates: DateGroup[];
-  registration: Registration;
-  gallery: Id[];
-}
-
-export interface Category {
-  slug: string;
-  title: string;
-  summary: string;
-  /** Staff's status, as its programs leave it (`categoryStatus`). */
-  status: Status;
-  /** When its programs' registration opens, while none takes it yet. */
-  opensOn: string | undefined;
-  image: Id | undefined;
-  banner: Id | undefined;
-  top: string;
   bottom: string;
   testimonial: string;
-  programs: Program[];
-  /** Its programs in their sections, in order. Programs in no section of this page are a last group with no title. */
-  groups: ProgramGroup[];
+  /** What's on sale of the catalog programs it covers. */
+  dates: DateGroup[];
+  registration: Registration;
+  /** Its notice (`pageStatus`). */
+  status: Status;
+  /** When registration opens, while it's coming soon and that's known. */
+  opensOn: string | undefined;
+  gallery: Id[];
   faqTopics: FaqTopic[];
   profiles: Profile[];
-  gallery: Id[];
+  /** The nearest group above it with a page, for its breadcrumb. */
+  parent: Action | undefined;
 }
 
-/** A section of a category's page, such as Youth Sailing, with its programs. */
+/** A program group's page: what's in it, as cards, and the offerings of what's in it that has no page of its own. */
+export interface Group extends Program {
+  /** Every card on its page, in order. */
+  programs: Program[];
+  /** Its cards in their sections, in order: a group in it with no page is a section, and the cards between have none. */
+  groups: ProgramGroup[];
+  /** The offerings of the programs in it that no card covers, such as a race team's seasons. */
+  loose: DateGroup[];
+  /** Whether Home shows its card: it's at the top of the tree, with a program somewhere in it. */
+  home: boolean;
+}
+
+/** A section of a group's page, such as Youth Sailing, with its cards. */
 export interface ProgramGroup {
-  /** Empty for the programs in no section. */
+  /** Empty for the cards in no section. */
   title: string;
   /** Such as "Ages 8–12", from its programs' ages, never from the group itself. */
   ages: string;
@@ -194,7 +202,9 @@ export interface File {
 export interface Content {
   settings: Settings;
   pages: Page[];
-  categories: Category[];
+  /** Every group with a page, parents before what's in them. */
+  groups: Group[];
+  /** Every program with a page. */
   programs: Program[];
   crewLists: CrewList[];
   policies: Policy[];
@@ -309,23 +319,23 @@ export function currentVersion(policy: Policy, today: string): PolicyVersion | u
 }
 
 /**
- * Where a program's main button goes. A program taking registrations sends it to Clubspot, and one whose offerings
- * aren't open yet to the newsletter. A program with nothing coming up follows its category: coming soon sends it to
- * the newsletter, and otherwise it goes to the program's own page.
+ * Where a card's Register button goes: Clubspot, while something it covers takes registrations, and otherwise the
+ * newsletter, to hear when it opens.
  */
-export function programAction(program: Program, status: Status): Action {
+export function programAction(program: Program): Action {
   const open = program.dates.find((group) => group.registerUrl !== undefined);
   if (open?.registerUrl) return { label: "Register", href: open.registerUrl };
-  if (program.registration === "coming" || (program.registration === "none" && status === "coming_soon"))
-    return { label: "Get Notified", href: "/newsletter" };
-  return { label: "Learn More", href: `/program/${program.slug}` };
+  return { label: "Get Notified", href: "/newsletter" };
 }
 
-/** A category's status, as its programs leave it: open when one takes registrations, coming soon when all wait. */
-export function categoryStatus(status: Status, programs: Program[]): Status {
-  if (programs.some((p) => p.registration === "open")) return "open";
-  if (programs.length > 0 && programs.every((p) => p.registration === "coming")) return "coming_soon";
-  return status;
+/**
+ * A page's notice, from what's on sale of what it covers: open when something takes registrations, coming soon when
+ * everything waits to open, and otherwise open, as when a season is under way, with no notice.
+ */
+export function pageStatus(registrations: Registration[]): Status {
+  if (registrations.includes("open")) return "open";
+  if (registrations.length > 0 && registrations.every((r) => r === "coming")) return "coming_soon";
+  return "open";
 }
 
 /** "Ages 6–8", "Ages 18 and up", "Up to age 12", or empty, from the youngest and oldest a program takes. */
@@ -448,13 +458,13 @@ export function datesSummary(program: Program): string {
   return [span, price].filter(Boolean).join(" · ");
 }
 
-/** A week a category's camps run in: one column of its schedule. */
+/** A week a group's camps run in: one column of its schedule. */
 export interface Week {
   startsOn: string;
   endsOn: string;
 }
 
-/** A category's camps by week: one row per program, with its offering in each week, or none that week. */
+/** A group's camps by week: one row per program, with its offering in each week, or none that week. */
 export interface WeekSchedule {
   weeks: Week[];
   rows: { program: Program; cells: (DateRow | undefined)[] }[];
@@ -474,7 +484,7 @@ export function scheduleWeeks(programs: Program[]): Week[] | undefined {
 /**
  * The programs' offerings by week, when every dated offering is a week or less, as summer camps are. A program with
  * no offerings has no row. There's none for programs that sell longer offerings, such as a race team's season.
- * `weeks` gives every group on a category's page the same columns, the category's weeks.
+ * `weeks` gives every section on a group's page the same columns, the page's weeks.
  */
 export function weekSchedule(programs: Program[], weeks = scheduleWeeks(programs)): WeekSchedule | undefined {
   if (weeks === undefined || scheduleWeeks(programs) === undefined) return undefined;
@@ -610,7 +620,7 @@ export const monthName = (month: Month) =>
   new Date(`${month}-01T00:00:00Z`).toLocaleDateString("en-US", { month: "short", timeZone: "UTC" });
 
 /** A group's ages: from its youngest program's youngest to its oldest program's oldest. */
-export function groupAges(programs: Program[]): string {
+export function groupAges(programs: Pick<Program, "minAge" | "maxAge">[]): string {
   const mins = programs.map((p) => p.minAge).filter((a) => a !== null);
   const maxes = programs.map((p) => p.maxAge).filter((a) => a !== null);
   return ages(mins.length > 0 ? Math.min(...mins) : null, maxes.length > 0 ? Math.max(...maxes) : null);
@@ -637,6 +647,268 @@ export async function resolveFileReferences(html: string, url: (id: Id) => Promi
   return html.replace(fileReference, (_, attribute: string, id: string) => `${attribute}="${urls.get(id)}"`);
 }
 
+const byOrder = (a: { sort: number | null; name: string }, b: { sort: number | null; name: string }) =>
+  bySort(a, b) || a.name.localeCompare(b.name);
+
+/**
+ * Each program group's parent, or undefined at the top of the tree. A group whose parent the build can't read, such as
+ * an archived one, is at the top. Directus can't stop a group being in itself, so this refuses a loop.
+ */
+export function groupParents(groups: ProgramGroupRow[]): Map<Id, Id | undefined> {
+  const byId = new Map(groups.map((g) => [g.id, g]));
+  const parents = new Map(
+    groups.map((g) => [g.id, g.parent_id !== null && byId.has(g.parent_id) ? g.parent_id : undefined]),
+  );
+  for (const g of groups) {
+    const path: Id[] = [];
+    for (let at: Id | undefined = g.id; at !== undefined; at = parents.get(at)) {
+      const seen = path.indexOf(at);
+      if (seen >= 0) {
+        const loop = [...path.slice(seen), at].map((id) => byId.get(id)!.name);
+        throw new Error(`Program groups are in a loop: ${loop.join(" is in ")}. Change one's parent in Directus.`);
+      }
+      path.push(at);
+    }
+  }
+  return parents;
+}
+
+/** The site's own folders at its root, beside the group and fixed pages. */
+const folders = ["program", "policy", "404"];
+
+/**
+ * Groups' pages share the site's root with the fixed pages, and Directus can't check one collection's addresses against
+ * another's, so this refuses a group page at an address that's taken.
+ */
+export function checkAddresses(groups: ProgramGroupRow[], pages: { slug: string; title: string }[]): void {
+  for (const g of groups) {
+    if (g.website_slug === null) continue;
+    const page = pages.find((p) => p.slug === g.website_slug);
+    const taken = page ? `the ${page.title} page's` : folders.includes(g.website_slug) ? "one of the site's own" : "";
+    if (taken)
+      throw new Error(
+        `Program group ${g.name}'s page is at /${g.website_slug}, which is ${taken}. Change its address in Directus.`,
+      );
+  }
+}
+
+/** The programs' and groups' pages: each group's cards, in order, and every program and group with a page. */
+export function programPages(
+  snapshot: Pick<
+    Snapshot,
+    | "programs"
+    | "program_groups"
+    | "offerings"
+    | "offering_schedule"
+    | "registration_forms"
+    | "clubspot_camps"
+    | "website_program_gallery"
+    | "website_program_faq_topics"
+    | "website_program_group_gallery"
+    | "website_program_group_faq_topics"
+  >,
+  today: string,
+  topics: Map<Id, FaqTopic>,
+  crew: Map<Id, CrewList>,
+): { groups: Group[]; programs: Program[] } {
+  const parents = groupParents(snapshot.program_groups);
+  const groupOf = (p: ProgramRow) =>
+    p.program_group_id !== null && parents.has(p.program_group_id) ? p.program_group_id : undefined;
+  const childGroups = (id: Id) => snapshot.program_groups.filter((g) => parents.get(g.id) === id);
+  const childPrograms = (id: Id) => snapshot.programs.filter((p) => groupOf(p) === id);
+  /** Every catalog program in a group, at any level. */
+  const below = (id: Id): ProgramRow[] => [...childPrograms(id), ...childGroups(id).flatMap((g) => below(g.id))];
+  const contents = (id: Id) =>
+    [
+      ...childGroups(id).map((row) => ({ row, group: true })),
+      ...childPrograms(id).map((row) => ({ row, group: false })),
+    ].toSorted((a, b) => byOrder(a.row, b.row));
+  /** The nearest group with a page, from `id` up. */
+  const pageAbove = (id: Id | undefined): ProgramGroupRow | undefined => {
+    for (let at = id; at !== undefined; at = parents.get(at)) {
+      const g = snapshot.program_groups.find((x) => x.id === at);
+      if (g?.website_slug) return g;
+    }
+    return undefined;
+  };
+
+  const page = (
+    row: ProgramRow | ProgramGroupRow,
+    href: string,
+    covered: ProgramRow[],
+    gallery: Id[],
+    faqs: Id[],
+    parent: ProgramGroupRow | undefined,
+  ): Program => {
+    const mins = covered.map((c) => c.min_age).filter((a) => a !== null);
+    const maxes = covered.map((c) => c.max_age).filter((a) => a !== null);
+    const minAge = mins.length > 0 ? Math.min(...mins) : null;
+    const maxAge = maxes.length > 0 ? Math.max(...maxes) : null;
+    const dates = programDates(
+      snapshot,
+      covered.map((c) => c.id),
+      today,
+    );
+    return {
+      slug: row.website_slug!,
+      href,
+      title: row.name,
+      ages: ages(minAge, maxAge),
+      minAge,
+      maxAge,
+      summary: row.website_summary ?? "",
+      cardImage: row.website_card_image ?? undefined,
+      banner: row.website_banner ?? undefined,
+      body: row.website_body ?? "",
+      bottom: row.website_bottom ?? "",
+      testimonial: row.website_testimonial ?? "",
+      dates,
+      registration: registration(dates, today),
+      status: "open",
+      opensOn: undefined,
+      gallery,
+      faqTopics: faqs.map((id) => topics.get(id)).filter((t) => t !== undefined),
+      profiles: (row.website_crew_section_id && crew.get(row.website_crew_section_id)?.profiles) || [],
+      parent: parent && { label: parent.name, href: `/${parent.website_slug}` },
+    };
+  };
+  const sorted = <T extends { sort: number | null }>(links: T[], key: (l: T) => Id) => links.toSorted(bySort).map(key);
+
+  const programs = new Map(
+    snapshot.programs
+      .filter((p) => p.website_slug)
+      .toSorted(byOrder)
+      .map((p) => [
+        p.id,
+        page(
+          p,
+          `/program/${p.website_slug}`,
+          [p],
+          sorted(
+            snapshot.website_program_gallery.filter((l) => l.program_id === p.id),
+            (l) => l.file_id,
+          ),
+          sorted(
+            snapshot.website_program_faq_topics.filter((l) => l.program_id === p.id),
+            (l) => l.topic_id,
+          ),
+          pageAbove(groupOf(p)),
+        ),
+      ]),
+  );
+  const groupRows = snapshot.program_groups.filter((g) => g.website_slug);
+  const cards = new Map(
+    groupRows.map((g) => [
+      g.id,
+      page(
+        g,
+        `/${g.website_slug}`,
+        below(g.id),
+        sorted(
+          snapshot.website_program_group_gallery.filter((l) => l.program_group_id === g.id),
+          (l) => l.file_id,
+        ),
+        sorted(
+          snapshot.website_program_group_faq_topics.filter((l) => l.program_group_id === g.id),
+          (l) => l.topic_id,
+        ),
+        pageAbove(parents.get(g.id)),
+      ),
+    ]),
+  );
+  const cardOf = ({ row, group }: { row: ProgramRow | ProgramGroupRow; group: boolean }) =>
+    group ? cards.get(row.id) : programs.get(row.id);
+
+  // Parents first, so a program can follow its group's notice.
+  const order: ProgramGroupRow[] = [];
+  const visit = (id: Id | undefined) =>
+    snapshot.program_groups
+      .filter((g) => parents.get(g.id) === id)
+      .toSorted(byOrder)
+      .forEach((g) => {
+        order.push(g);
+        visit(g.id);
+      });
+  visit(undefined);
+
+  const groups = order
+    .filter((g) => g.website_slug)
+    .map((g): Group => {
+      const loose: ProgramRow[] = [];
+      // A group with no page lends its cards to the section it makes, and its programs with no page to `loose`.
+      const collect = (id: Id): Program[] =>
+        contents(id).flatMap((item) => {
+          const card = cardOf(item);
+          if (card) return [card];
+          if (!item.group) loose.push(item.row as ProgramRow);
+          return item.group ? collect(item.row.id) : [];
+        });
+      const sections: ProgramGroup[] = [];
+      for (const item of contents(g.id)) {
+        const card = cardOf(item);
+        if (card) {
+          if (sections.at(-1)?.title === "") sections.at(-1)!.programs.push(card);
+          else sections.push({ title: "", ages: "", programs: [card] });
+        } else if (item.group) {
+          sections.push({
+            title: item.row.name,
+            ages: groupAges(below(item.row.id).map((r) => ({ minAge: r.min_age, maxAge: r.max_age }))),
+            programs: collect(item.row.id),
+          });
+        } else {
+          loose.push(item.row as ProgramRow);
+        }
+      }
+      const shown = sections
+        .filter((s) => s.programs.length > 0)
+        .map((s) => (s.title ? s : { ...s, ages: groupAges(s.programs) }));
+      const looseDates = programDates(
+        snapshot,
+        loose.map((p) => p.id),
+        today,
+      );
+      const card = cards.get(g.id)!;
+      const all = shown.flatMap((s) => s.programs);
+      card.status = pageStatus([
+        ...all.map((p) => p.registration),
+        ...(looseDates.length > 0 ? [registration(looseDates, today)] : []),
+      ]);
+      card.opensOn = card.status === "coming_soon" ? firstOpening(card.dates) : undefined;
+      return Object.assign(card, {
+        programs: all,
+        groups: shown,
+        loose: looseDates,
+        home: parents.get(g.id) === undefined && below(g.id).length > 0,
+      });
+    });
+
+  for (const p of snapshot.programs) {
+    const program = programs.get(p.id);
+    if (!program) continue;
+    const parent = pageAbove(groupOf(p));
+    program.status =
+      program.registration === "open"
+        ? "open"
+        : program.registration === "coming"
+          ? "coming_soon"
+          : ((parent && cards.get(parent.id)?.status) ?? "open");
+    program.opensOn = program.status === "coming_soon" ? firstOpening(program.dates) : undefined;
+  }
+  return { groups, programs: [...programs.values()] };
+}
+
+/** Where offerings' registration stands (`Registration`). */
+function registration(dates: DateGroup[], today: string): Registration {
+  if (dates.some((g) => g.registerUrl)) return "open";
+  return dates.some((g) => g.rows.some((r) => r.startsOn !== null && r.startsOn > today)) ? "coming" : "none";
+}
+
+const firstOpening = (dates: DateGroup[]) =>
+  dates
+    .map((g) => g.opensOn)
+    .filter((d) => d !== undefined)
+    .sort()[0];
+
 export function buildContent(snapshot: Snapshot, today: string): Content {
   const s = snapshot.website_settings;
   const settings: Settings = {
@@ -659,91 +931,8 @@ export function buildContent(snapshot: Snapshot, today: string): Content {
   const lists = crewLists(snapshot, today);
   const listById = new Map(lists.map((l) => [l.id, l]));
 
-  const programRows = snapshot.website_programs.filter((p) => p.status === "published").toSorted(bySort);
-  const catalog = new Map(snapshot.programs.map((p) => [p.id, p]));
-  const programById = new Map(
-    programRows.map((p): [Id, Program] => {
-      const covered = snapshot.website_programs_catalog_programs
-        .filter((l) => l.website_program_id === p.id)
-        .toSorted(bySort)
-        .map((l) => catalog.get(l.catalog_program_id))
-        .filter((c) => c !== undefined);
-      const mins = covered.map((c) => c.min_age).filter((a) => a !== null);
-      const maxes = covered.map((c) => c.max_age).filter((a) => a !== null);
-      const minAge = mins.length > 0 ? Math.min(...mins) : null;
-      const maxAge = maxes.length > 0 ? Math.max(...maxes) : null;
-      const dates = programDates(
-        snapshot,
-        covered.map((c) => c.id),
-        today,
-      );
-      const registration: Registration = dates.some((g) => g.registerUrl)
-        ? "open"
-        : dates.some((g) => g.rows.some((r) => r.startsOn !== null && r.startsOn > today))
-          ? "coming"
-          : "none";
-      return [
-        p.id,
-        {
-          slug: p.slug,
-          title: p.title,
-          subtitle: p.subtitle ?? "",
-          ages: ages(minAge, maxAge),
-          minAge,
-          maxAge,
-          summary: p.summary ?? "",
-          cardImage: p.card_image ?? undefined,
-          banner: p.banner ?? undefined,
-          body: p.body ?? "",
-          dates,
-          registration,
-          gallery: snapshot.website_programs_files
-            .filter((f) => f.program_id === p.id)
-            .toSorted(bySort)
-            .map((f) => f.file_id),
-        },
-      ];
-    }),
-  );
-
-  const groupOf = new Map(programRows.map((p) => [programById.get(p.id)!, p.group_id]));
-  const categories = snapshot.website_categories.toSorted(bySort).map((c): Category => {
-    const listed = linked(snapshot.website_categories_programs, "category_id", "program_id", c.id, programById);
-    const sections = snapshot.website_program_groups.filter((g) => g.category_id === c.id).toSorted(bySort);
-    const groups = [
-      ...sections.map((g) => ({ title: g.title, programs: listed.filter((p) => groupOf.get(p) === g.id) })),
-      { title: "", programs: listed.filter((p) => !sections.some((g) => g.id === groupOf.get(p))) },
-    ]
-      .filter((g) => g.programs.length > 0)
-      .map((g): ProgramGroup => ({ ...g, ages: groupAges(g.programs) }));
-    const status = categoryStatus(c.status, listed);
-    return {
-      slug: c.slug,
-      title: c.title,
-      summary: c.summary ?? "",
-      status,
-      opensOn:
-        status === "coming_soon"
-          ? listed
-              .flatMap((p) => p.dates.map((g) => g.opensOn))
-              .filter(Boolean)
-              .sort()[0]
-          : undefined,
-      image: c.image ?? undefined,
-      banner: c.banner ?? undefined,
-      top: c.top ?? "",
-      bottom: c.bottom ?? "",
-      testimonial: c.testimonial ?? "",
-      programs: listed,
-      groups,
-      faqTopics: linked(snapshot.website_categories_faq_topics, "category_id", "topic_id", c.id, topics),
-      profiles: (c.crew_section_id && listById.get(c.crew_section_id)?.profiles) || [],
-      gallery: snapshot.website_categories_files
-        .filter((f) => f.category_id === c.id)
-        .toSorted(bySort)
-        .map((f) => f.file_id),
-    };
-  });
+  const { groups, programs } = programPages(snapshot, today, topics, listById);
+  checkAddresses(snapshot.program_groups, snapshot.website_pages);
 
   const pages = snapshot.website_pages.map((p): Page => ({
     slug: p.slug,
@@ -796,8 +985,8 @@ export function buildContent(snapshot: Snapshot, today: string): Content {
   return {
     settings,
     pages,
-    categories,
-    programs: [...programById.values()],
+    groups,
+    programs,
     crewLists: lists,
     policies,
     sponsorLevels,
