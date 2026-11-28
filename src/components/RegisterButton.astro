@@ -1,14 +1,22 @@
 ---
-// The one Register button, to the program's Clubspot camp. Nothing while registration isn't open.
+// The one Register button, to the program's Clubspot camp. Greyed while nothing it covers takes registrations, as when
+// Clubspot's online sign-ups are off or the season is over, and absent when nothing is on sale.
 interface Props {
-  href: string | undefined;
+  /** `registerHref`'s answer. */
+  href: string | null | undefined;
   class?: string;
 }
 const { href, class: className } = Astro.props;
 ---
 
-{href && (
+{href ? (
   <a class:list={["button", className]} href={href}>
     Register
   </a>
+) : (
+  href === null && (
+    <span class:list={["button-off", className]}>
+      Register<span class="sr-only"> (closed)</span>
+    </span>
+  )
 )}

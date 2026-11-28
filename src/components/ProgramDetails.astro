@@ -9,11 +9,12 @@ import DaySchedule from "./DaySchedule.astro";
 import Markdown from "./Markdown.astro";
 import Img from "./Img.astro";
 import ProgramDates from "./ProgramDates.astro";
+import RegisterButton from "./RegisterButton.astro";
 import ScheduleBox from "./ScheduleBox.astro";
 import {
   hasSchedule,
   looseSeasons,
-  programAction,
+  registerHref,
   sharedSeason,
   unscheduled,
   type DateGroup,
@@ -26,41 +27,41 @@ interface Props {
   dates: DateGroup[];
 }
 const { program: p, dates } = Astro.props;
-const action = programAction(p);
-// On its own page, a program's button only ever signs people up. The notice links to the newsletter.
-const register = action.href.startsWith("http") ? action : undefined;
+const register = registerHref(dates);
 const schedule = hasSchedule(p);
 const days = schedule ? undefined : looseSeasons(dates);
 const season = days && sharedSeason(days);
+// Where some seasons take registrations and some don't, each row says which; otherwise the page's Register does.
+const mixed = days && new Set(days.map((d) => d.row.registerUrl === undefined)).size > 1;
 ---
 
 <div class="mx-auto max-w-4xl px-4">
   <Breadcrumb parent={p.parent} />
   <div class="flex flex-wrap items-center justify-between gap-4 py-6">
     {p.ages && <p class="text-xl font-bold uppercase tracking-wide text-signal">{p.ages}</p>}
-    {register && !schedule && (
-      <a class="button" href={register.href}>
-        {register.label}
-      </a>
-    )}
+    {!schedule && <RegisterButton href={register} />}
   </div>
   {schedule ? (
     <ScheduleBox title="Schedule" class="mb-8 max-w-xl">
-      <CardSchedule program={p} register={register?.href} />
+      <CardSchedule program={p} register={register} />
     </ScheduleBox>
   ) : (
     <>
       {days && (
         <>
           <ScheduleBox title={season ? `Practice days · ${season}` : "Practice days"} class="mb-8 hidden lg:block">
-            <DaySchedule rows={days} withDates={!season} register={() => undefined} />
+            <DaySchedule
+              rows={days}
+              withDates={!season}
+              register={(s) => (mixed ? (s.row.registerUrl ?? null) : undefined)}
+            />
           </ScheduleBox>
           <ScheduleBox title={season ? `Practice days · ${season}` : "Practice days"} class="mb-8 lg:hidden">
             <DayRows rows={days} withDates={!season} titled />
           </ScheduleBox>
         </>
       )}
-      <ProgramDates groups={days ? unscheduled(dates) : dates} />
+      <ProgramDates groups={days ? unscheduled(dates) : dates} register={register} />
     </>
   )}
   {p.body ? (
@@ -73,9 +74,7 @@ const season = days && sharedSeason(days);
   )}
   {register && (
     <p class="py-8 text-center">
-      <a class="button" href={register.href}>
-        {register.label}
-      </a>
+      <RegisterButton href={register} />
     </p>
   )}
 </div>

@@ -9,10 +9,11 @@ interface Props {
   rows: SeasonRow[];
   /** Whether each row says its season, because the box's title can't say one for all. */
   withDates: boolean;
-  register: (row: SeasonRow) => string | undefined;
+  /** Where each row's Register goes (`registerHref`), or undefined for none. */
+  register: (row: SeasonRow) => string | null | undefined;
 }
 const { rows, withDates, register } = Astro.props;
-const buttons = rows.some((r) => register(r));
+const buttons = rows.some((r) => register(r) !== undefined);
 ---
 
 <table class="w-full table-fixed border-separate border-spacing-1">

@@ -31,7 +31,8 @@ import {
   currentVersion,
   dollars,
   faqTopics,
-  programAction,
+  registerHref,
+  pastYear,
   resolveFileReferences,
   type DateGroup,
   type DateRow,
@@ -81,28 +82,22 @@ describe("currentVersion", () => {
   });
 });
 
-describe("programAction", () => {
-  const program = card(content, "opti-race-team");
+describe("registerHref", () => {
   const open = {
     form: "2027 Spring",
     registerUrl: "https://theclubspot.com/register/camp/c1/class",
     opensOn: undefined,
+    ended: false,
     rows: [],
   };
 
-  it("sends a program taking registrations to its Clubspot camp", () => {
-    expect(programAction({ ...program, dates: [open] })).toEqual({
-      label: "Register",
-      href: "https://theclubspot.com/register/camp/c1/class",
-    });
+  it("goes to the Clubspot camp taking registrations", () => {
+    expect(registerHref([{ ...open, registerUrl: undefined }, open])).toBe(open.registerUrl);
   });
 
-  it("sends anything else to the newsletter", () => {
-    expect(programAction({ ...program, dates: [{ ...open, registerUrl: undefined }] })).toEqual({
-      label: "Get Notified",
-      href: "/newsletter",
-    });
-    expect(programAction({ ...program, dates: [] })).toEqual({ label: "Get Notified", href: "/newsletter" });
+  it("is greyed when nothing on sale takes registrations, and absent when nothing is on sale", () => {
+    expect(registerHref([{ ...open, registerUrl: undefined }])).toBeNull();
+    expect(registerHref([])).toBeUndefined();
   });
 });
 
@@ -207,6 +202,29 @@ describe("what's on sale", () => {
     expect(pageStatus(["coming", "coming"])).toBe("coming_soon");
     expect(pageStatus(["coming", "none"])).toBe("open");
     expect(pageStatus([])).toBe("open");
+  });
+
+  it("shows a program's last season, over, until a newer one is on sale", () => {
+    const clinics = program("opti-clinics");
+    expect(clinics.dates.map((g) => [g.form, g.ended, g.registerUrl])).toEqual([
+      ["2026 Summer Performance Clinics", true, undefined],
+    ]);
+    expect(clinics.dates[0]!.rows.map((r) => [r.label, r.ended, r.spots, r.left])).toEqual([
+      ["Week 1", true, "", null],
+      ["Week 2", true, "", null],
+    ]);
+    expect(pastYear(clinics.dates)).toBe("2026");
+    expect(registerHref(clinics.dates)).toBeNull();
+    // Learn to Sail's 2026 week is over too, but its 2027 weeks are on sale.
+    expect(program("learn-to-sail").dates.map((g) => g.form)).toEqual(["2027 Summer Sailing Camps"]);
+    expect(pastYear(program("learn-to-sail").dates)).toBeUndefined();
+  });
+
+  it("shows a season that's over once nothing newer is, until its program's next is on sale", () => {
+    const after = buildContent(fixtures, "2027-07-05");
+    const camp = after.programs.find((p) => p.slug === "learn-to-sail")!;
+    expect(camp.dates.map((g) => [g.form, g.ended])).toEqual([["2027 Summer Sailing Camps", true]]);
+    expect(pastYear(camp.dates)).toBe("2027");
   });
 
   it("gives a program with nothing coming up its group's notice", () => {
@@ -369,6 +387,8 @@ describe("weekSchedule", () => {
     const row = {
       label: "Week 1",
       name: "Week 1",
+      ended: false,
+      registerUrl: undefined,
       startsOn: "2027-06-21",
       endsOn: "2027-06-25",
       priceCents: 67500,
@@ -482,12 +502,15 @@ describe("looseSeasons", () => {
     left: null,
     product: "p",
     schedule: weekdays.map((weekday) => ({ weekday, startTime: "12:00", endTime: "16:00" })),
+    ended: false,
+    registerUrl: undefined,
   });
   const dates: DateGroup[] = [
     {
       form: "2027 Winter Singlehanded Race Teams",
       registerUrl: undefined,
       opensOn: undefined,
+      ended: false,
       rows: [
         row("Opti Race Team", "Entire Program", [3, 6]),
         row("Opti Race Team", "Saturday Drop-Ins", [6]),
@@ -517,7 +540,7 @@ describe("hasSchedule", () => {
   it("is a program's own weeks, classes or seasons, and never a group's", () => {
     const has = (slug: string) => hasSchedule(card(at, slug));
     expect(["learn-to-sail", "adult-learn-to-sail", "opti-race"].map(has)).toEqual([true, true, true]);
-    expect(["opti-clinics", "opti-race-team", "doublehanded-race-team"].map(has)).toEqual([false, false, false]);
+    expect(["opti-race-team", "doublehanded-race-team"].map(has)).toEqual([false, false]);
   });
 });
 

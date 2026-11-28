@@ -20,8 +20,8 @@ import {
 
 interface Props {
   program: Program;
-  /** Where its Register goes, while it takes registrations. */
-  register: string | undefined;
+  /** Where its Register goes (`registerHref`). */
+  register: string | null | undefined;
   /** Its group's weeks or months, so a card lines up with its group's schedule. Its own when left out. */
   weeks?: Week[] | undefined;
   months?: Month[] | undefined;

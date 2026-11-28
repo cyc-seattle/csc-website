@@ -1,23 +1,22 @@
 ---
+import RegisterButton from "./RegisterButton.astro";
 import { dayRange, dollars, type DateGroup } from "../lib/content.ts";
 
 interface Props {
   groups: DateGroup[];
+  /** Where the page's own Register goes, if it has one (`registerHref`). */
+  register?: string | null | undefined;
 }
-const { groups } = Astro.props;
-// With one form, the page's own Register buttons are enough.
-const each = groups.length > 1;
+const { groups, register } = Astro.props;
+// A form says where its Register goes when the page's own button doesn't say it for every form.
+const own = (g: DateGroup) => groups.length > 1 || (g.registerUrl ?? null) !== register;
 ---
 
 {groups.map((g) => (
   <section class="my-8">
     <div class="flex flex-wrap items-center justify-between gap-4">
       <h2 class="text-2xl font-black text-navy">{g.form}</h2>
-      {each && g.registerUrl && (
-        <a class="button" href={g.registerUrl}>
-          Register
-        </a>
-      )}
+      {own(g) && <RegisterButton href={g.registerUrl ?? null} />}
     </div>
     <table class="mt-4 w-full text-left">
       <thead class="sr-only">

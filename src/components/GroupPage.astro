@@ -11,7 +11,7 @@ import ProgramDetails from "./ProgramDetails.astro";
 import Notice from "./Notice.astro";
 import SummaryBoard from "./SummaryBoard.astro";
 import PageEnd from "./PageEnd.astro";
-import { scheduleWeeks, weekSchedule, type Group } from "../lib/content.ts";
+import { pastYear, registerHref, scheduleWeeks, weekSchedule, type Group } from "../lib/content.ts";
 
 interface Props {
   group: Group;
@@ -30,7 +30,7 @@ const board =
 
 <Base title={g.title} description={g.summary} shareImage={g.cardImage}>
   <Banner title={g.title} image={g.banner ?? g.cardImage} />
-  <Notice status={g.status} opensOn={g.opensOn} />
+  <Notice status={g.status} opensOn={g.opensOn} past={pastYear(g.dates)} />
   {g.programs.length === 0 ? (
     <ProgramDetails program={g} dates={g.loose} />
   ) : (
@@ -51,7 +51,7 @@ const board =
       {board && <SummaryBoard schedule={board} />}
       {g.loose.length > 0 && (
         <section class="mx-auto max-w-4xl px-4">
-          <ProgramDates groups={g.loose} />
+          <ProgramDates groups={g.loose} register={registerHref(g.loose)} />
         </section>
       )}
     </>
