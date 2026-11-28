@@ -1,6 +1,7 @@
 ---
-// A group's or program's notice, full width with a bar on its left: coming soon while registration hasn't opened, red,
-// or docked for the season while it shows only a last season that's over, grey.
+// A group's or program's notice, full width: coming soon while registration hasn't opened, or docked for the season
+// while it shows only a last season that's over.
+import NoticeCard from "./NoticeCard.astro";
 import { longDay, type Status } from "../lib/content.ts";
 
 interface Props {
@@ -18,32 +19,21 @@ const notice =
         text: opensOn
           ? `Registration opens ${longDay(opensOn)}. Sign up for our newsletter, and we'll remind you.`
           : "Registration for this program opens soon. Sign up for our newsletter to be the first to know when registration opens.",
-        bar: "border-l-signal",
+        tone: "signal" as const,
       }
     : past
       ? {
           title: "Docked for the season",
           text: `These are our ${past} dates. Sign up for our newsletter to hear when ${Number(past) + 1} registration opens.`,
-          bar: "border-l-slate-400",
+          tone: "slate" as const,
         }
       : undefined;
 ---
 
 {notice && (
   <div class="mx-auto max-w-6xl px-4 pt-8">
-    <div
-      class:list={[
-        "card flex flex-col gap-3 border-l-[5px] px-5 py-4 sm:flex-row sm:items-center sm:gap-5",
-        notice.bar,
-      ]}
-    >
-      <div class="flex-1">
-        <h2 class="text-lg font-black text-navy">{notice.title}</h2>
-        <p class="text-[15px] text-slate-600">{notice.text}</p>
-      </div>
-      <a class="button-quiet self-start sm:self-center" href="/newsletter">
-        Sign up for updates
-      </a>
-    </div>
+    <NoticeCard tone={notice.tone} title={notice.title} action={{ href: "/newsletter", label: "Sign up for updates" }}>
+      <p>{notice.text}</p>
+    </NoticeCard>
   </div>
 )}

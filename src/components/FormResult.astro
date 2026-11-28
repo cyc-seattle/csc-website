@@ -1,22 +1,23 @@
 ---
 // The page a form sends a visitor to. It's out of search results and the sitemap (src/lib/result-pages.ts).
 import Base from "../layouts/Base.astro";
+import NoticeCard from "./NoticeCard.astro";
 
 interface Props {
   title: string;
+  /** Signal when the form didn't go through. */
+  tone?: "signal" | "navy";
   link: { href: string; label: string };
 }
-const { title, link } = Astro.props;
+const { title, tone = "navy", link } = Astro.props;
 ---
 
 <Base title={title} noindex>
-  <section class="mx-auto max-w-3xl px-4 py-24 text-center">
-    <h1 class="text-4xl font-black text-navy">{title}</h1>
-    <div class="mt-4 space-y-2 text-lg text-slate-600">
-      <slot />
-    </div>
-    <a class="button mt-8" href={link.href}>
-      {link.label}
-    </a>
+  <section class="mx-auto max-w-3xl px-4 py-24">
+    <NoticeCard tone={tone} title={title} heading="h1" action={link}>
+      <div class="space-y-2">
+        <slot />
+      </div>
+    </NoticeCard>
   </section>
 </Base>

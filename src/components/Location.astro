@@ -1,0 +1,14 @@
+---
+// Where the sailing center is, linking to the map on Contact Us.
+import { icons } from "../lib/icons.ts";
+import { settings } from "../lib/content.ts";
+---
+
+{settings.address[0] && (
+  <span class="inline-flex items-center gap-1.5">
+    <span class="size-5 flex-none text-signal" set:html={icons.pin} />
+    <a class="font-bold text-navy underline" href="/contact-us#map">
+      {settings.address[0]}
+    </a>
+  </span>
+)}

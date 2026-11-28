@@ -66,7 +66,8 @@ Every word and picture on the site comes from Directus. Change content there, no
   registrations.
 - `test/fixtures/` is made-up content in the same shape, with drawn pictures. CI, the smoke test and screenshots use
   it. Never put real content or photos there: the repo is public.
-- Text fields are Markdown, rendered as trusted HTML (`src/components/Markdown.astro`). Markdown names a picture or
+- Text fields are Markdown, rendered as trusted HTML (`src/components/Markdown.astro`, `src/lib/markdown.ts`). A quote
+  is a notice, its first line in bold its title: `> **Spring registration is open**`. Markdown names a picture or
   video in the Website folder by its file ID: `![A boat](<id>)`, or
   `<video controls preload="none" src="<video id>" poster="<picture id>"></video>`. The build swaps each ID for the
   file's URL on the site, and stops if the ID isn't a picture or video it pulled. Pictures are resized like any other.
@@ -87,7 +88,9 @@ Every word and picture on the site comes from Directus. Change content there, no
   `/contact-us/sent`, which search engines and the sitemap leave out. A change to `src/scripts/join-name.js` changes
   its hash in `firebase.json` too; `test/forms.test.ts` checks the two match.
 - `src/components/` holds the parts pages share, such as `Header.astro` with the menu, `Footer.astro`,
-  `SectionHeading.astro`, `Card.astro` (programs, groups and page sections), `Notice.astro`, `Person.astro`, and `Album.astro`, the pop-up album a gallery's photos and a crew list's cards open. Every page uses the same one, so a repeated piece is never drawn twice
+  `SectionHeading.astro`, `Card.astro` (programs, groups and page sections), `NoticeCard.astro` (every short message, such as `Notice.astro`'s
+  Coming soon and Docked for the season), `Panel.astro` (the white panel long text sits on; never put text straight on
+  the grey page), `Person.astro`, and `Album.astro`, the pop-up album a gallery's photos and a crew list's cards open. Every page uses the same one, so a repeated piece is never drawn twice
   ([cyc-seattle/csc-website#18](https://github.com/cyc-seattle/csc-website/issues/18)). `src/layouts/Base.astro` holds
   each page's frame and its search and link-preview tags. `src/styles/global.css` holds the colors and the card and
   button styles.
