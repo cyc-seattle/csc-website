@@ -1,0 +1,55 @@
+---
+// Contact Us's form. Directus emails it to info@ and keeps nothing (src/lib/forms.ts).
+import Honeypot from "./Honeypot.astro";
+import { contactAction } from "../lib/forms.ts";
+---
+
+<form class="card grid content-start gap-4 p-6 sm:grid-cols-2" method="post" action={contactAction}>
+  <Honeypot name="website" />
+  <label class="grid gap-1 text-sm font-bold text-navy">
+    First name
+    <input
+      class="rounded-card border border-slate-300 px-3 py-2 font-normal"
+      name="first_name"
+      autocomplete="given-name"
+    />
+  </label>
+  <label class="grid gap-1 text-sm font-bold text-navy">
+    Last name
+    <input
+      class="rounded-card border border-slate-300 px-3 py-2 font-normal"
+      name="last_name"
+      autocomplete="family-name"
+    />
+  </label>
+  <label class="grid gap-1 text-sm font-bold text-navy">
+    Email
+    <input
+      class="rounded-card border border-slate-300 px-3 py-2 font-normal"
+      type="email"
+      name="email"
+      required
+      autocomplete="email"
+    />
+  </label>
+  <label class="grid gap-1 text-sm font-bold text-navy">
+    Phone
+    <input
+      class="rounded-card border border-slate-300 px-3 py-2 font-normal"
+      type="tel"
+      name="phone"
+      autocomplete="tel"
+    />
+  </label>
+  <label class="grid gap-1 text-sm font-bold text-navy sm:col-span-2">
+    Message
+    <textarea
+      class="min-h-32 rounded-card border border-slate-300 px-3 py-2 font-normal"
+      name="message"
+      required
+    ></textarea>
+  </label>
+  <button class="button sm:col-span-2 sm:justify-self-start" type="submit">
+    Send
+  </button>
+</form>

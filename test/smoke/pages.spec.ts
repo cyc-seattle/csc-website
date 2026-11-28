@@ -21,6 +21,8 @@ test("every page loads, with a heading, its pictures and videos, and links that 
     if (m.type() === "error") errors.push(`${page.url()}: ${m.text()}`);
   });
   const links = new Set<string>();
+  // Contact Us's map is OpenStreetMap's; the smoke test stays off the network.
+  await page.route("https://www.openstreetmap.org/**", (route) => route.fulfill({ body: "" }));
 
   for (const path of await sitemapPaths(page)) {
     await test.step(path, async () => {
