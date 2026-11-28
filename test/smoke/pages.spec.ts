@@ -93,7 +93,14 @@ test("every cell in a schedule is the same height, whatever it holds", async ({ 
   ]) {
     const context = await browser.newContext({ viewport });
     const page = await context.newPage();
-    for (const path of ["/summer-camps", "/opti-race-team", "/adult-sailing"]) {
+    for (const path of [
+      "/summer-camps",
+      "/opti-race-team",
+      "/adult-sailing",
+      "/program/learn-to-sail",
+      "/program/opti-race",
+      "/program/adult-learn-to-sail",
+    ]) {
       await page.goto(path);
       // Each schedule's visible cells, by height: one height per schedule.
       const heights = await page.evaluate(() =>

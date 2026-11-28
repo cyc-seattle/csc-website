@@ -12,6 +12,7 @@ import {
   spotsLeft,
   classCalendar,
   daySchedule,
+  hasSchedule,
   seasonDetail,
   sellsClasses,
   sharedSeason,
@@ -462,6 +463,16 @@ describe("daySchedule", () => {
     expect(sells(["2027-06-02", "2027-06-23", 3], ["2027-06-16", "2027-07-07", 3])).toBe(false);
     expect(sells(["2027-06-02", "2027-06-23", 3], ["2027-06-16", "2027-07-07", 6])).toBe(true);
     expect(sellsClasses(base)).toBe(false);
+  });
+});
+
+describe("hasSchedule", () => {
+  const at = buildContent(fixtures, "2026-11-21");
+
+  it("is a program's own weeks, classes or seasons, and never a group's", () => {
+    const has = (slug: string) => hasSchedule(card(at, slug));
+    expect(["learn-to-sail", "adult-learn-to-sail", "opti-race"].map(has)).toEqual([true, true, true]);
+    expect(["opti-clinics", "opti-race-team", "doublehanded-race-team"].map(has)).toEqual([false, false, false]);
   });
 });
 

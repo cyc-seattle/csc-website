@@ -638,13 +638,14 @@ export function seasonDetail(row: DateRow, withDates: boolean): string {
  * Sat & Sun, and each class in the month it starts. Every month from the first class to the last is a column, so a
  * month with no class of a kind shows as empty. None unless some program sells classes (`sellsClasses`).
  */
-export function classCalendar(programs: Program[]): ClassCalendar | undefined {
+export function classCalendar(programs: Program[], within?: Month[]): ClassCalendar | undefined {
   programs = programs.filter(sellsClasses);
   const rows = programs.flatMap((program) => scheduled(program).map((row) => ({ program, row })));
   if (rows.length === 0) return undefined;
   const starts = rows.map(({ row }) => monthOf(row.startsOn!)).sort();
-  const months: Month[] = [];
-  for (let m = starts[0]!; m <= starts.at(-1)!;) {
+  // A card in a group takes the group's months, so its boxes line up with the group's calendar.
+  const months: Month[] = within ? [...within] : [];
+  for (let m = starts[0]!; !within && m <= starts.at(-1)!;) {
     months.push(m);
     const [y, mo] = m.split("-").map(Number) as [number, number];
     m = mo === 12 ? `${y + 1}-01` : `${y}-${String(mo + 1).padStart(2, "0")}`;
@@ -664,6 +665,22 @@ export function classCalendar(programs: Program[]): ClassCalendar | undefined {
       }));
     }),
   };
+}
+
+/** What a program's classes cost, such as "$650 a class", or "from $450 a class" when they differ. */
+export function classPrice(program: Program): string {
+  const prices = [...new Set(program.dates.flatMap((g) => g.rows).map((r) => r.priceCents))].filter((c) => c !== null);
+  return prices.length === 0 ? "" : `${prices.length > 1 ? "from " : ""}${dollars(Math.min(...prices))} a class`;
+}
+
+/** Whether a program has a schedule of its own, as its card shows on a phone: its weeks, its classes or its seasons. */
+export function hasSchedule(program: Program): boolean {
+  return (
+    !program.isGroup &&
+    ((weekSchedule([program])?.rows.length ?? 0) > 0 ||
+      classCalendar([program]) !== undefined ||
+      daySchedule([program]) !== undefined)
+  );
 }
 
 /** A month's short name, such as "May", for a calendar's columns. */
