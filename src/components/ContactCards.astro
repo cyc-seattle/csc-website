@@ -1,0 +1,41 @@
+---
+// Contact Us's three ways to reach us, each a card that is its own link. The two notes live here, not in Directus, by
+// the maintainer's choice.
+import Icon, { type IconName } from "./Icon.astro";
+import { settings } from "../lib/content.ts";
+
+const cards: { icon: IconName; title: string; value: string[]; note: string; href: string }[] = [
+  { icon: "mail", title: "Email", value: [settings.email], note: "", href: `mailto:${settings.email}` },
+  {
+    icon: "phone",
+    title: "Call",
+    value: [settings.phone],
+    note: "For urgent issues",
+    href: `tel:+1-${settings.phone}`,
+  },
+  {
+    icon: "pin",
+    title: "Visit",
+    value: settings.address,
+    note: "Located at the north end of Shilshole Bay Marina",
+    href: settings.mapUrl,
+  },
+];
+---
+
+<div class="grid gap-4 sm:grid-cols-3">
+  {cards
+    .filter((c) => c.value.some(Boolean) && c.href)
+    .map((c) => (
+      <a class="card flex gap-4 p-5 transition hover:border-navy" href={c.href}>
+        <Icon name={c.icon} class="mt-0.5 size-7 shrink-0 text-signal" />
+        <span>
+          <span class="block font-black text-navy">{c.title}</span>
+          {c.value.map((line) => (
+            <span class="block text-sm text-slate-700">{line}</span>
+          ))}
+          {c.note && <span class="mt-1 block text-sm text-slate-500">{c.note}</span>}
+        </span>
+      </a>
+    ))}
+</div>

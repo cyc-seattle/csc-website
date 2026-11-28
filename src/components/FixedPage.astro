@@ -9,133 +9,59 @@ import Card from "./Card.astro";
 import Faqs from "./Faqs.astro";
 import SectionHeading from "./SectionHeading.astro";
 import Profiles from "./Profiles.astro";
-import Honeypot from "./Honeypot.astro";
+import ContactCards from "./ContactCards.astro";
+import ContactForm from "./ContactForm.astro";
+import MapEmbed from "./MapEmbed.astro";
+import NewsletterForm from "./NewsletterForm.astro";
 import { crewLists, sponsorLevels, sponsors, groups, dollars, type Page } from "../lib/content.ts";
-import { checkYourEmail, contactAction, newsletterListId, subscribeAction } from "../lib/forms.ts";
-import joinName from "../scripts/join-name.js?raw";
 
 interface Props {
   page: Page;
 }
 const { page: p } = Astro.props;
+// Contact Us and Newsletter put their form beside a map or picture, with their words in a card above.
+const formPage = p.slug === "contact-us" || p.slug === "newsletter";
 ---
 
 <Base title={p.title} description={p.description} shareImage={p.image ?? p.banner}>
   <Banner title={p.title} image={p.banner} />
 
   <section class="mx-auto max-w-5xl px-4 py-12">
-    <div class:list={["grid items-start gap-10", p.image && "md:grid-cols-2"]}>
-      <div>
-        {p.body && <Markdown source={p.body} />}
-        {p.action && (
-          <a class="button mt-6" href={p.action.href}>
-            {p.action.label}
-          </a>
-        )}
+    {formPage ? (
+      p.body && (
+        <div class="card mb-8 p-6">
+          <Markdown source={p.body} />
+        </div>
+      )
+    ) : (
+      <div class:list={["grid items-start gap-10", p.image && "md:grid-cols-2"]}>
+        <div>
+          {p.body && <Markdown source={p.body} />}
+          {p.action && (
+            <a class="button mt-6" href={p.action.href}>
+              {p.action.label}
+            </a>
+          )}
+        </div>
+        {p.image && <Img id={p.image} class="w-full rounded-card shadow-card" />}
       </div>
-      {p.image && <Img id={p.image} class="w-full rounded-card shadow-card" />}
-    </div>
+    )}
 
     {p.slug === "contact-us" && (
-      <form class="card mt-10 grid max-w-2xl gap-4 p-6 sm:grid-cols-2" method="post" action={contactAction}>
-        <Honeypot name="website" />
-        <label class="grid gap-1 text-sm font-bold text-navy">
-          First name
-          <input
-            class="rounded-card border border-slate-300 px-3 py-2 font-normal"
-            name="first_name"
-            autocomplete="given-name"
-          />
-        </label>
-        <label class="grid gap-1 text-sm font-bold text-navy">
-          Last name
-          <input
-            class="rounded-card border border-slate-300 px-3 py-2 font-normal"
-            name="last_name"
-            autocomplete="family-name"
-          />
-        </label>
-        <label class="grid gap-1 text-sm font-bold text-navy">
-          Email
-          <input
-            class="rounded-card border border-slate-300 px-3 py-2 font-normal"
-            type="email"
-            name="email"
-            required
-            autocomplete="email"
-          />
-        </label>
-        <label class="grid gap-1 text-sm font-bold text-navy">
-          Phone
-          <input
-            class="rounded-card border border-slate-300 px-3 py-2 font-normal"
-            type="tel"
-            name="phone"
-            autocomplete="tel"
-          />
-        </label>
-        <label class="grid gap-1 text-sm font-bold text-navy sm:col-span-2">
-          Message
-          <textarea
-            class="min-h-32 rounded-card border border-slate-300 px-3 py-2 font-normal"
-            name="message"
-            required
-          ></textarea>
-        </label>
-        <button class="button sm:col-span-2 sm:justify-self-start" type="submit">
-          Send
-        </button>
-      </form>
+      <>
+        <ContactCards />
+        <div class="mt-8 grid gap-8 md:grid-cols-2">
+          <ContactForm />
+          <MapEmbed />
+        </div>
+      </>
     )}
 
     {p.slug === "newsletter" && (
-      <>
-        <form
-          id="newsletter"
-          class="card mt-10 grid max-w-2xl gap-4 p-6 sm:grid-cols-2"
-          method="post"
-          action={subscribeAction}
-        >
-          <input type="hidden" name="l" value={newsletterListId} />
-          <input type="hidden" name="next" value={checkYourEmail} />
-          {/* Listmonk keeps one name. The script below joins first and last into it; without it, there's none. */}
-          <input type="hidden" name="name" value="" />
-          <Honeypot name="nonce" />
-          <label class="grid gap-1 text-sm font-bold text-navy">
-            First name
-            <input
-              class="rounded-card border border-slate-300 px-3 py-2 font-normal"
-              name="first_name"
-              autocomplete="given-name"
-            />
-          </label>
-          <label class="grid gap-1 text-sm font-bold text-navy">
-            Last name
-            <input
-              class="rounded-card border border-slate-300 px-3 py-2 font-normal"
-              name="last_name"
-              autocomplete="family-name"
-            />
-          </label>
-          <label class="grid gap-1 text-sm font-bold text-navy sm:col-span-2">
-            Email
-            <input
-              class="rounded-card border border-slate-300 px-3 py-2 font-normal"
-              type="email"
-              name="email"
-              required
-              autocomplete="email"
-            />
-          </label>
-          <label class="flex items-center gap-2 text-sm sm:col-span-2">
-            <input type="checkbox" name="consent" required /> Yes, subscribe me to your newsletter.
-          </label>
-          <button class="button sm:col-span-2 sm:justify-self-start" type="submit">
-            Subscribe
-          </button>
-        </form>
-        <script is:inline set:html={joinName} />
-      </>
+      <div class="grid gap-8 md:grid-cols-2">
+        <NewsletterForm />
+        {p.image && <Img id={p.image} class="h-full w-full rounded-card object-cover shadow-card" />}
+      </div>
     )}
 
     {p.sections.length > 0 && (

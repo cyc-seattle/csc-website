@@ -1,0 +1,47 @@
+---
+// The newsletter signup, which posts to Listmonk (src/lib/forms.ts).
+import Honeypot from "./Honeypot.astro";
+import { checkYourEmail, newsletterListId, subscribeAction } from "../lib/forms.ts";
+import joinName from "../scripts/join-name.js?raw";
+---
+
+<form id="newsletter" class="card grid content-start gap-4 p-6 sm:grid-cols-2" method="post" action={subscribeAction}>
+  <input type="hidden" name="l" value={newsletterListId} />
+  <input type="hidden" name="next" value={checkYourEmail} />
+  {/* Listmonk keeps one name. The script below joins first and last into it; without it, there's none. */}
+  <input type="hidden" name="name" value="" />
+  <Honeypot name="nonce" />
+  <label class="grid gap-1 text-sm font-bold text-navy">
+    First name
+    <input
+      class="rounded-card border border-slate-300 px-3 py-2 font-normal"
+      name="first_name"
+      autocomplete="given-name"
+    />
+  </label>
+  <label class="grid gap-1 text-sm font-bold text-navy">
+    Last name
+    <input
+      class="rounded-card border border-slate-300 px-3 py-2 font-normal"
+      name="last_name"
+      autocomplete="family-name"
+    />
+  </label>
+  <label class="grid gap-1 text-sm font-bold text-navy sm:col-span-2">
+    Email
+    <input
+      class="rounded-card border border-slate-300 px-3 py-2 font-normal"
+      type="email"
+      name="email"
+      required
+      autocomplete="email"
+    />
+  </label>
+  <label class="flex items-center gap-2 text-sm sm:col-span-2">
+    <input type="checkbox" name="consent" required /> Yes, subscribe me to your newsletter.
+  </label>
+  <button class="button sm:col-span-2 sm:justify-self-start" type="submit">
+    Subscribe
+  </button>
+</form>
+<script is:inline set:html={joinName} />
