@@ -51,6 +51,8 @@ export interface CrewList {
 export interface DateRow {
   /** The program's name on a page covering several programs, otherwise the offering's, such as Week 3. */
   label: string;
+  /** The offering's own name, such as Entire Program. */
+  name: string;
   startsOn: string | null;
   endsOn: string | null;
   priceCents: number | null;
@@ -402,6 +404,7 @@ export function programDates(
     }
     group.rows.push({
       label: (several ? programName.get(o.product_id) : o.name) ?? o.name ?? "",
+      name: o.name ?? "",
       startsOn: o.starts_on,
       endsOn: o.ends_on,
       priceCents: o.price_cents,
@@ -602,19 +605,50 @@ export function sellsClasses(program: Program): boolean {
   );
 }
 
-/** One season's practice days, as a race team's: its program and its offering, whose schedule fills the weekdays. */
+/** One season's practice days, as a race team's: who it's for and its offering, whose schedule fills the weekdays. */
 export interface SeasonRow {
-  program: Program;
+  /** Its program's card, or undefined for a program with no page, listed on its group's (`looseSeasons`). */
+  program: Program | undefined;
+  title: string;
+  /** The offering's name where its program sells several seasons, such as Saturday Drop-Ins, or empty. */
+  offering: string;
   row: DateRow;
+}
+
+/** Whether a season can show as practice days: it's dated and has a schedule. */
+const meets = (r: DateRow) => r.schedule.length > 0 && r.startsOn !== null && r.endsOn !== null;
+
+/** Names each row's offering where another row has the same title. */
+function nameOfferings(rows: Omit<SeasonRow, "offering">[]): SeasonRow[] {
+  return rows.map((r) => ({
+    ...r,
+    offering: rows.filter((o) => o.title === r.title).length > 1 ? r.row.name : "",
+  }));
 }
 
 /** The programs' seasons, a row each, for practice days Monday to Sunday. None when no program sells a season. */
 export function daySchedule(programs: Program[]): SeasonRow[] | undefined {
   const rows = programs
     .filter((p) => !sellsClasses(p))
-    .flatMap((program) => scheduled(program).map((row) => ({ program, row })));
-  return rows.length > 0 ? rows : undefined;
+    .flatMap((program) => scheduled(program).map((row) => ({ program, title: program.title, row })));
+  return rows.length > 0 ? nameOfferings(rows) : undefined;
 }
+
+/**
+ * The practice days of what's on sale on a group's page with no cards, such as a race team's, whose programs have no
+ * pages. None when nothing on sale has a schedule; what has none stays in the dates table.
+ */
+export function looseSeasons(dates: DateGroup[]): SeasonRow[] | undefined {
+  const rows = dates
+    .flatMap((g) => g.rows)
+    .filter(meets)
+    .map((row) => ({ program: undefined, title: row.label, row }));
+  return rows.length > 0 ? nameOfferings(rows) : undefined;
+}
+
+/** What's on sale with no schedule, for the dates table beside practice days. */
+export const unscheduled = (dates: DateGroup[]): DateGroup[] =>
+  dates.map((g) => ({ ...g, rows: g.rows.filter((r) => !meets(r)) })).filter((g) => g.rows.length > 0);
 
 /** The dates every season shares, such as "Mar 1 – May 23", or undefined when they differ. */
 export function sharedSeason(rows: SeasonRow[]): string | undefined {

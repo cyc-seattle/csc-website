@@ -1,14 +1,24 @@
 ---
 // A program's page between its notice and its end: its ages, its schedule as its card shows it on a phone, and its
-// text. What has no such schedule, or a group with no cards of its own, such as a race team's pods, lists what's on
-// sale instead.
+// text. A group with no cards of its own, such as a race team whose programs have no pages, shows its seasons' practice
+// days, and lists what's on sale with no schedule, such as a race team's pods.
 import Breadcrumb from "./Breadcrumb.astro";
 import CardSchedule from "./CardSchedule.astro";
+import DayRows from "./DayRows.astro";
+import DaySchedule from "./DaySchedule.astro";
 import Markdown from "./Markdown.astro";
 import Img from "./Img.astro";
 import ProgramDates from "./ProgramDates.astro";
 import ScheduleBox from "./ScheduleBox.astro";
-import { hasSchedule, programAction, type DateGroup, type Program } from "../lib/content.ts";
+import {
+  hasSchedule,
+  looseSeasons,
+  programAction,
+  sharedSeason,
+  unscheduled,
+  type DateGroup,
+  type Program,
+} from "../lib/content.ts";
 
 interface Props {
   program: Program;
@@ -20,6 +30,8 @@ const action = programAction(p);
 // On its own page, a program's button only ever signs people up. The notice links to the newsletter.
 const register = action.href.startsWith("http") ? action : undefined;
 const schedule = hasSchedule(p);
+const days = schedule ? undefined : looseSeasons(dates);
+const season = days && sharedSeason(days);
 ---
 
 <div class="mx-auto max-w-4xl px-4">
@@ -37,7 +49,19 @@ const schedule = hasSchedule(p);
       <CardSchedule program={p} register={register?.href} />
     </ScheduleBox>
   ) : (
-    <ProgramDates groups={dates} />
+    <>
+      {days && (
+        <>
+          <ScheduleBox title={season ? `Practice days · ${season}` : "Practice days"} class="mb-8 hidden lg:block">
+            <DaySchedule rows={days} withDates={!season} register={() => undefined} />
+          </ScheduleBox>
+          <ScheduleBox title={season ? `Practice days · ${season}` : "Practice days"} class="mb-8 lg:hidden">
+            <DayRows rows={days} withDates={!season} titled />
+          </ScheduleBox>
+        </>
+      )}
+      <ProgramDates groups={days ? unscheduled(dates) : dates} />
+    </>
   )}
   {p.body ? (
     <Markdown source={p.body} />

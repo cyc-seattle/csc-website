@@ -13,6 +13,8 @@ import {
   classCalendar,
   daySchedule,
   hasSchedule,
+  looseSeasons,
+  unscheduled,
   seasonDetail,
   sellsClasses,
   sharedSeason,
@@ -31,6 +33,8 @@ import {
   faqTopics,
   programAction,
   resolveFileReferences,
+  type DateGroup,
+  type DateRow,
   type Policy,
   type Program,
 } from "../src/lib/model.ts";
@@ -364,6 +368,7 @@ describe("weekSchedule", () => {
   it("says each week's spots and the price", () => {
     const row = {
       label: "Week 1",
+      name: "Week 1",
       startsOn: "2027-06-21",
       endsOn: "2027-06-25",
       priceCents: 67500,
@@ -422,10 +427,10 @@ describe("daySchedule", () => {
 
   it("has a row per season, under its program, as a race team's teams have", () => {
     const rows = daySchedule(teams)!;
-    expect(rows.map(({ program, row }) => [program.title, row.schedule.map((m) => m.weekday)])).toEqual([
-      ["Opti Development Race Team", [2, 4]],
-      ["Opti Race Team", [1, 3, 6]],
-      ["Opti Regional Race Team", [1, 3, 6, 7]],
+    expect(rows.map(({ title, offering, row }) => [title, offering, row.schedule.map((m) => m.weekday)])).toEqual([
+      ["Opti Development Race Team", "", [2, 4]],
+      ["Opti Race Team", "", [1, 3, 6]],
+      ["Opti Regional Race Team", "", [1, 3, 6, 7]],
     ]);
     expect(sharedSeason(rows)).toBe("Mar 1 – May 23");
     expect(rows.map(({ row }) => seasonDetail(row, false))).toEqual([
@@ -463,6 +468,46 @@ describe("daySchedule", () => {
     expect(sells(["2027-06-02", "2027-06-23", 3], ["2027-06-16", "2027-07-07", 3])).toBe(false);
     expect(sells(["2027-06-02", "2027-06-23", 3], ["2027-06-16", "2027-07-07", 6])).toBe(true);
     expect(sellsClasses(base)).toBe(false);
+  });
+});
+
+describe("looseSeasons", () => {
+  const row = (label: string, name: string, weekdays: number[]): DateRow => ({
+    label,
+    name,
+    startsOn: "2026-12-01",
+    endsOn: "2027-02-28",
+    priceCents: 50000,
+    spots: "",
+    left: null,
+    product: "p",
+    schedule: weekdays.map((weekday) => ({ weekday, startTime: "12:00", endTime: "16:00" })),
+  });
+  const dates: DateGroup[] = [
+    {
+      form: "2027 Winter Singlehanded Race Teams",
+      registerUrl: undefined,
+      opensOn: undefined,
+      rows: [
+        row("Opti Race Team", "Entire Program", [3, 6]),
+        row("Opti Race Team", "Saturday Drop-Ins", [6]),
+        row("ILCA Race Team", "Entire Program", [7]),
+        row("Opti Regatta Support", "Regatta Support", []),
+      ],
+    },
+  ];
+
+  it("has a row per scheduled season, naming the offering where a program has several", () => {
+    expect(looseSeasons(dates)!.map(({ title, offering }) => [title, offering])).toEqual([
+      ["Opti Race Team", "Entire Program"],
+      ["Opti Race Team", "Saturday Drop-Ins"],
+      ["ILCA Race Team", ""],
+    ]);
+  });
+
+  it("leaves what has no schedule to the dates table", () => {
+    expect(unscheduled(dates).flatMap((g) => g.rows.map((r) => r.label))).toEqual(["Opti Regatta Support"]);
+    expect(looseSeasons(unscheduled(dates))).toBeUndefined();
   });
 });
 
