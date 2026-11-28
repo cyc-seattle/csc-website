@@ -1,29 +1,28 @@
 ---
 import Base from "../layouts/Base.astro";
+import NoticeCard from "../components/NoticeCard.astro";
 import { homeGroups } from "../lib/content.ts";
 ---
 
 <Base title="Page Not Found" description="We couldn't find that page.">
-  <section class="mx-auto max-w-3xl px-4 py-24 text-center">
-    <h1 class="text-4xl font-black text-navy">Page Not Found</h1>
-    <p class="mt-4 text-lg text-slate-600">We couldn't find that page. It may have moved.</p>
-    <!-- Old Wix links land here, so it offers the main pages, not only home. -->
-    <ul class="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 font-bold text-navy">
-      {homeGroups.map((g) => (
+  <section class="mx-auto max-w-3xl px-4 py-24">
+    <NoticeCard tone="navy" title="Page Not Found" heading="h1" action={{ href: "/", label: "Go to the home page" }}>
+      <p>We couldn't find that page. It may have moved.</p>
+      <!-- Old Wix links land here, so it offers the main pages, not only home. -->
+      <ul class="mt-2 flex flex-wrap gap-x-5 gap-y-1 font-bold text-navy">
+        {homeGroups.map((g) => (
+          <li>
+            <a class="hover:underline" href={g.href}>
+              {g.title}
+            </a>
+          </li>
+        ))}
         <li>
-          <a class="hover:underline" href={g.href}>
-            {g.title}
+          <a class="hover:underline" href="/contact-us">
+            Contact Us
           </a>
         </li>
-      ))}
-      <li>
-        <a class="hover:underline" href="/contact-us">
-          Contact Us
-        </a>
-      </li>
-    </ul>
-    <a class="button mt-8" href="/">
-      Go to the home page
-    </a>
+      </ul>
+    </NoticeCard>
   </section>
 </Base>

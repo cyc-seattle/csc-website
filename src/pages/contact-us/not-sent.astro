@@ -3,7 +3,7 @@ import FormResult from "../../components/FormResult.astro";
 import { settings } from "../../lib/content.ts";
 ---
 
-<FormResult title="Message Not Sent" link={{ href: "/contact-us", label: "Back to Contact Us" }}>
+<FormResult title="Message Not Sent" tone="signal" link={{ href: "/contact-us", label: "Back to Contact Us" }}>
   <p>
     We couldn't send your message. Email us at{" "}
     <a class="font-bold text-navy underline" href={`mailto:${settings.email}`}>

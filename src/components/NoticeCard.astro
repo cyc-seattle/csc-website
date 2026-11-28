@@ -1,0 +1,29 @@
+---
+// A short message on its own card (cyc-seattle/csc-website#18): its words go in the slot. Signal while registration is
+// coming, slate when a season's docked, navy for anything else.
+import { icons } from "../lib/icons.ts";
+
+interface Props {
+  tone: "signal" | "navy" | "slate";
+  title: string;
+  /** A page whose whole content is the notice, such as a form's result, makes it the page's heading. */
+  heading?: "h1" | "h2";
+  action?: { href: string; label: string } | undefined;
+  class?: string | undefined;
+}
+const { tone, title, heading: Heading = "h2", action, class: className } = Astro.props;
+const icon = { signal: icons.calendar, navy: icons.info, slate: icons.anchor }[tone];
+---
+
+<div class:list={["notice", `notice-${tone}`, className]}>
+  <span class="notice-icon" set:html={icon} />
+  <div class="notice-body">
+    <Heading class="notice-title">{title}</Heading>
+    <slot />
+  </div>
+  {action && (
+    <a class="button-quiet max-sm:w-full" href={action.href}>
+      {action.label}
+    </a>
+  )}
+</div>

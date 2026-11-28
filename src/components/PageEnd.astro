@@ -1,6 +1,7 @@
 ---
 // The end of a program's or group's page: its testimonial, the text below what's in it, FAQs, crew, and photos.
 import Markdown from "./Markdown.astro";
+import Panel from "./Panel.astro";
 import Faqs from "./Faqs.astro";
 import Profiles from "./Profiles.astro";
 import Gallery from "./Gallery.astro";
@@ -19,7 +20,9 @@ const { page: p } = Astro.props;
 )}
 {p.bottom && (
   <section class="mx-auto max-w-6xl overflow-x-auto px-4 py-10">
-    <Markdown source={p.bottom} />
+    <Panel>
+      <Markdown source={p.bottom} />
+    </Panel>
   </section>
 )}
 <Faqs topics={p.faqTopics} />
