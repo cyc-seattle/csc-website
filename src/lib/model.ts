@@ -399,8 +399,11 @@ export function programDates(
   const programName = new Map(snapshot.programs.map((p) => [p.product_id, p.name]));
   const forms = new Map(snapshot.registration_forms.map((f) => [f.id, f]));
   const camps = new Map(snapshot.clubspot_camps.map((c) => [c.id, c]));
-  // One with no end date, such as an old season Clubspot never dated, can't be placed in time.
-  const dated = snapshot.offerings.filter((o) => o.ends_on !== null && o.registration_form_id !== null);
+  // One with no end date, such as an old season Clubspot never dated, can't be placed in time. The build also reads
+  // offerings that aren't on sale, for the calendar (cyc-seattle/platform#124); one is on sale only on a form it reads.
+  const dated = snapshot.offerings.filter(
+    (o) => o.ends_on !== null && o.registration_form_id !== null && forms.has(o.registration_form_id),
+  );
   const offerings = snapshot.programs
     .filter((p) => programIds.includes(p.id))
     .flatMap((p) => {
