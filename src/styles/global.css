@@ -120,6 +120,11 @@
   }
 }
 
+/* Outside a layer, so it wins over Typography's, which leaves a table's first and last cells against their borders. */
+.prose :is(td, th) {
+  padding-inline: --spacing(2);
+}
+
 /* Above a page's first box and below its last, the same space as between cards, whatever section a page starts or
    ends with. Outside any layer, so it wins over each section's own padding. */
 main {

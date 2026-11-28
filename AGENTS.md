@@ -70,9 +70,12 @@ Every word and picture on the site comes from Directus. Change content there, no
   is a notice, its first line in bold its title: `> **Spring registration is open**`. Markdown names a picture or
   video in the Website folder by its file ID: `![A boat](<id>)`, or
   `<video controls preload="none" src="<video id>" poster="<picture id>"></video>`. The build swaps each ID for the
-  file's URL on the site, and stops if the ID isn't a picture or video it pulled. Pictures are resized like any other.
-  Videos go to `.content/media/` and are copied as they are into `dist/media/`, so keep them small. Never link to
-  files hosted elsewhere, such as Wix's: the security headers block them (`firebase.json`).
+  file's URL on the site, and stops if the ID isn't a picture or video it pulled, or if a picture or video is named by
+  any other address. Pictures are resized like any other. Videos go to `.content/media/` and are copied as they are
+  into `dist/media/`, so keep them small. Never link to files hosted elsewhere, such as Wix's: the security headers
+  block them (`firebase.json`).
+- Links go straight to a page's address. The build stops when a page, menu included, links to an address
+  `firebase.json` redirects, such as `/program-category/summer-camp` (`astro.config.ts`).
 
 ## Layout
 
@@ -87,6 +90,8 @@ Every word and picture on the site comes from Directus. Change content there, no
   Listmonk's signup form, which sends a confirmation email. Each sends the visitor back to a page here, such as
   `/contact-us/sent`, which search engines and the sitemap leave out. A change to `src/scripts/join-name.js` changes
   its hash in `firebase.json` too; `test/forms.test.ts` checks the two match.
+- Contact Us shows OpenStreetMap's own map (`MapEmbed.astro`), the one frame the security header allows. Its pin and
+  the notes on the Call and Visit cards (`ContactCards.astro`) are in the code, not Directus.
 - `src/components/` holds the parts pages share, such as `Header.astro` with the menu, `Footer.astro`,
   `SectionHeading.astro`, `Card.astro` (programs, groups and page sections), `NoticeCard.astro` (every short message, such as `Notice.astro`'s
   Coming soon and Docked for the season), `Panel.astro` (the white panel long text sits on; never put text straight on

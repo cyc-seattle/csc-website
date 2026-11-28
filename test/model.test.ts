@@ -582,6 +582,7 @@ describe("dayRange", () => {
     expect(dayRange("2027-06-28", "2027-07-02")).toBe("Jun 28 – Jul 2");
     expect(dayRange("2026-12-01", "2027-02-28")).toBe("Dec 1, 2026 – Feb 28, 2027");
     expect(dayRange("2027-06-21", null)).toBe("Jun 21, 2027");
+    expect(dayRange("2027-08-03", "2027-08-03")).toBe("Aug 3");
   });
 });
 
@@ -725,9 +726,16 @@ describe("resolveFileReferences", () => {
     );
   });
 
-  it("leaves other addresses alone", async () => {
-    const html = `<img src="https://example.org/a.jpg"><a href="${poster}">link</a>`;
+  it("leaves links alone", async () => {
+    const html = `<a href="${poster}">link</a>`;
     expect(await resolveFileReferences(html, url)).toBe(html);
+  });
+
+  it("refuses a picture named by its address", async () => {
+    await expect(resolveFileReferences(`<img src="/media/7e9850_a_mv2.jpg">`, url)).rejects.toThrow(
+      "/media/7e9850_a_mv2.jpg",
+    );
+    await expect(resolveFileReferences(`<img src="https://example.org/a.jpg">`, url)).rejects.toThrow();
   });
 });
 

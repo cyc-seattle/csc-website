@@ -1,11 +1,11 @@
 ---
 import Img from "./Img.astro";
-import Icon, { type IconName } from "./Icon.astro";
+import { icons, type IconName } from "../lib/icons.ts";
 import { settings, policies } from "../lib/content.ts";
 
 const footerPolicies = policies.filter((p) => p.inFooter);
 // A link Directus names Instagram or Facebook shows as that icon; any other keeps its name.
-const icons: Record<string, IconName> = { instagram: "instagram", facebook: "facebook" };
+const social: Record<string, IconName> = { instagram: "instagram", facebook: "facebook" };
 ---
 
 <footer class="bg-navy-dark text-slate-200">
@@ -14,14 +14,14 @@ const icons: Record<string, IconName> = { instagram: "instagram", facebook: "fac
       <Img id={settings.badge} alt="" widths={[120, 240]} sizes="120px" class="h-28 w-auto rounded-full bg-white p-2" />
       <div class="flex flex-wrap justify-center gap-3">
         {settings.social.map((s) => {
-          const icon = icons[s.label.toLowerCase()];
+          const icon = social[s.label.toLowerCase()];
           return icon ? (
             <a
               class="grid size-10 place-items-center rounded-full border border-white/40 text-white transition hover:bg-white hover:text-navy-dark"
               href={s.url}
               aria-label={s.label}
             >
-              <Icon name={icon} />
+              <span class="size-5 *:size-full" set:html={icons[icon]} />
             </a>
           ) : (
             <a class="font-bold text-white hover:underline" href={s.url}>

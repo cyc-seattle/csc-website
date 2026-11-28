@@ -1,23 +1,5 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-
-interface Redirect {
-  source: string;
-  destination: string;
-}
-const redirects = (JSON.parse(readFileSync("firebase.json", "utf8")) as { hosting: { redirects: Redirect[] } }).hosting
-  .redirects;
-
-/** A Firebase Hosting glob, such as `/event-details/**` or `/a{,/**}`, as a regular expression. */
-function glob(source: string): RegExp {
-  const pattern = source
-    .replace(/[.+?^$()|[\]\\]/g, "\\$&")
-    .replace(/\{([^}]*)\}/g, (_, options: string) => `(${options.split(",").join("|")})`)
-    .replace(/\*\*/g, "\0")
-    .replace(/\*/g, "[^/]*")
-    .replace(/\0/g, ".*");
-  return new RegExp(`^${pattern}$`);
-}
+import { glob, redirects } from "../src/lib/redirects.ts";
 
 describe("the site's redirects", () => {
   it("send each old address straight to its last, never through another redirect", () => {
