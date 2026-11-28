@@ -119,3 +119,8 @@
     @apply w-full rounded-card;
   }
 }
+
+/* Outside a layer, so it wins over Typography's, which leaves a table's first and last cells against their borders. */
+.prose :is(td, th) {
+  padding-inline: --spacing(2);
+}

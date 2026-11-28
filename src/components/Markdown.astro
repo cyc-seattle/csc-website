@@ -8,7 +8,11 @@ interface Props {
 }
 const { source, class: className } = Astro.props;
 // The content comes from our own Directus, written by staff's coding agents, so its HTML is trusted.
-const html = source ? await resolveFileReferences(await markdown.parse(source), fileUrl) : "";
+const rendered = source ? await resolveFileReferences(await markdown.parse(source), fileUrl) : "";
+// A wide table scrolls sideways on a phone instead of widening the page.
+const html = rendered
+  .replace(/<table>/g, '<div class="overflow-x-auto"><table>')
+  .replace(/<\/table>/g, "</table></div>");
 ---
 
 {html && (

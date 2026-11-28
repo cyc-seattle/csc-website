@@ -1,11 +1,12 @@
 import { createReadStream, existsSync } from "node:fs";
-import { cp } from "node:fs/promises";
+import { cp, readdir, readFile } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 import type { AstroIntegration } from "astro";
 import { defineConfig } from "astro/config";
+import { redirectFor } from "./src/lib/redirects.ts";
 import { resultPages } from "./src/lib/result-pages.ts";
 
 /** Serves the snapshot's videos, .content/media/, at /media: from the dev server, and copied into dist/media/. */
@@ -27,13 +28,40 @@ const media: AstroIntegration = {
   },
 };
 
+/**
+ * Stops the build when a page links to an address the site redirects, such as Wix's `/program-category/*`. It still
+ * works, but a menu item never shows as the current page, and it's a second request for every click.
+ */
+const directLinks: AstroIntegration = {
+  name: "direct-links",
+  hooks: {
+    "astro:build:done": async ({ dir }) => {
+      const root = fileURLToPath(dir);
+      const pages = (await readdir(root, { recursive: true })).filter((f) => f.endsWith(".html"));
+      const pagesByLink = new Map<string, Set<string>>();
+      for (const page of pages) {
+        const html = await readFile(join(root, page), "utf8");
+        for (const [, href] of html.matchAll(/\bhref="(?:https:\/\/cyccommunitysailing\.org)?(\/[^"#?]*)/g))
+          if (redirectFor(href!)) pagesByLink.set(href!, (pagesByLink.get(href!) ?? new Set()).add(`/${page}`));
+      }
+      if (pagesByLink.size > 0) {
+        const lines = [...pagesByLink].map(([href, on]) => {
+          const where = [...on].slice(0, 3).join(", ") + (on.size > 3 ? ` and ${on.size - 3} more` : "");
+          return `${href} redirects to ${redirectFor(href)}. It's on ${where}.`;
+        });
+        throw new Error(`Link straight to each page, not through a redirect:\n${lines.join("\n")}`);
+      }
+    },
+  },
+};
+
 export default defineConfig({
   site: "https://cyccommunitysailing.org",
   output: "static",
   // Every page is a file, such as /donate.html, so Firebase Hosting's clean URLs keep Wix's paths: /donate.
   trailingSlash: "never",
   build: { format: "file" },
-  integrations: [sitemap({ filter: (page) => !resultPages.includes(new URL(page).pathname) }), media],
-  // A script stays a file, which the security header allows from 'self', not inlined, which it would block.
+  integrations: [sitemap({ filter: (page) => !resultPages.includes(new URL(page).pathname) }), media, directLinks],
+  // A script or font stays a file, which the security headers allow from 'self', not inlined, which they would block.
   vite: { plugins: [tailwindcss()], build: { assetsInlineLimit: 0 } },
 });

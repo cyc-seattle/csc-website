@@ -70,9 +70,12 @@ Every word and picture on the site comes from Directus. Change content there, no
   is a notice, its first line in bold its title: `> **Spring registration is open**`. Markdown names a picture or
   video in the Website folder by its file ID: `![A boat](<id>)`, or
   `<video controls preload="none" src="<video id>" poster="<picture id>"></video>`. The build swaps each ID for the
-  file's URL on the site, and stops if the ID isn't a picture or video it pulled. Pictures are resized like any other.
-  Videos go to `.content/media/` and are copied as they are into `dist/media/`, so keep them small. Never link to
-  files hosted elsewhere, such as Wix's: the security headers block them (`firebase.json`).
+  file's URL on the site, and stops if the ID isn't a picture or video it pulled, or if a picture or video is named by
+  any other address. Pictures are resized like any other. Videos go to `.content/media/` and are copied as they are
+  into `dist/media/`, so keep them small. Never link to files hosted elsewhere, such as Wix's: the security headers
+  block them (`firebase.json`).
+- Links go straight to a page's address. The build stops when a page, menu included, links to an address
+  `firebase.json` redirects, such as `/program-category/summer-camp` (`astro.config.ts`).
 
 ## Layout
 
