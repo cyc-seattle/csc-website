@@ -428,9 +428,10 @@ const shortDay = (date: string, withYear: boolean) =>
     timeZone: "UTC",
   });
 
-/** "Jun 21–25", "Jun 28 – Jul 2", or "Dec 1, 2026 – Feb 28, 2027" when it crosses a year. */
+/** "Jun 21–25", "Jun 28 – Jul 2", "Aug 3" for one day, or "Dec 1, 2026 – Feb 28, 2027" when it crosses a year. */
 export function dayRange(from: string | null, to: string | null): string {
   if (from === null || to === null) return from ? shortDay(from, true) : to ? shortDay(to, true) : "";
+  if (from === to) return shortDay(from, false);
   if (from.slice(0, 4) !== to.slice(0, 4)) return `${shortDay(from, true)} – ${shortDay(to, true)}`;
   if (from.slice(0, 7) === to.slice(0, 7)) return `${shortDay(from, false)}–${Number(to.slice(8))}`;
   return `${shortDay(from, false)} – ${shortDay(to, false)}`;
@@ -737,14 +738,22 @@ export function dollars(cents: number): string {
   });
 }
 
-const fileReference = /\b(src|poster)="([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})"/g;
+const fileReference = /\b(src|poster)="([^"]*)"/g;
+const fileId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 /**
  * Markdown names a Website-folder file by its ID, as in `<video src="<id>" poster="<id>">` or `![](<id>)`. This
- * swaps each ID in the rendered HTML for the URL `url` gives it.
+ * swaps each ID in the rendered HTML for the URL `url` gives it. Any other address is refused: one copied from Wix
+ * is missing, and the security headers block any other site's (firebase.json).
  */
 export async function resolveFileReferences(html: string, url: (id: Id) => Promise<string>): Promise<string> {
-  const ids = new Set([...html.matchAll(fileReference)].map((m) => m[2]!));
+  const addresses = [...html.matchAll(fileReference)].map((m) => m[2]!);
+  const other = addresses.find((a) => !fileId.test(a));
+  if (other !== undefined)
+    throw new Error(
+      `Markdown shows ${other}, which isn't a file ID. Name a picture or video in the Website folder by its ID.`,
+    );
+  const ids = new Set(addresses);
   const urls = new Map(await Promise.all([...ids].map(async (id) => [id, await url(id)] as const)));
   return html.replace(fileReference, (_, attribute: string, id: string) => `${attribute}="${urls.get(id)}"`);
 }
