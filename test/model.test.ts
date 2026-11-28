@@ -11,6 +11,10 @@ import {
   dayRange,
   spotsLeft,
   classCalendar,
+  daySchedule,
+  seasonDetail,
+  sellsClasses,
+  sharedSeason,
   classKind,
   clock,
   monthName,
@@ -257,6 +261,9 @@ describe("program groups", () => {
       ["", "Ages 8–18", ["/opti-race-team", "/doublehanded-race-team", "/ilca-race-team", "/performance-clinics"]],
     ]);
     expect(group("doublehanded-race-team")).toMatchObject({ ages: "Ages 12–18", parent: { href: "/race-teams" } });
+    expect(sections("opti-race-team")).toEqual([
+      ["", "Ages 8–15", ["/program/opti-development", "/program/opti-race", "/program/opti-regional"]],
+    ]);
   });
 
   it("lists what's on sale of the programs in it with no card, such as a race team's pods", () => {
@@ -395,7 +402,7 @@ describe("classCalendar", () => {
     ]);
   });
 
-  it("has none for race teams' seasons or weekly camps' groups that sell one offering each", () => {
+  it("has none for race teams' seasons", () => {
     expect(classCalendar([program("opti-race-team")])).toBeUndefined();
     expect(
       classKind([
@@ -404,6 +411,57 @@ describe("classCalendar", () => {
         { weekday: 5, startTime: "", endTime: "" },
       ]),
     ).toBe("Mon, Wed & Fri");
+  });
+});
+
+describe("daySchedule", () => {
+  const at = buildContent(fixtures, "2026-11-21");
+  const program = (slug: string) => card(at, slug);
+  const teams = ["opti-development", "opti-race", "opti-regional"].map(program);
+
+  it("has a row per season, under its program, as a race team's teams have", () => {
+    const rows = daySchedule(teams)!;
+    expect(rows.map(({ program, row }) => [program.title, row.schedule.map((m) => m.weekday)])).toEqual([
+      ["Opti Development Race Team", [2, 4]],
+      ["Opti Race Team", [1, 3, 6]],
+      ["Opti Regional Race Team", [1, 3, 6, 7]],
+    ]);
+    expect(sharedSeason(rows)).toBe("Mar 1 – May 23");
+    expect(rows.map(({ row }) => seasonDetail(row, false))).toEqual([
+      "$675 · 1 left",
+      "$750 · Full",
+      "$1,400 · 8 left",
+    ]);
+    expect(seasonDetail(rows[0]!.row, true)).toBe("$675 · Mar 1 – May 23 · 1 left");
+  });
+
+  it("has none for programs that sell classes, or for a group's card, which stands for several programs", () => {
+    expect(daySchedule([program("adult-learn-to-sail"), program("adult-racing-clinic")])).toBeUndefined();
+    expect(daySchedule([program("opti-race-team")])).toBeUndefined();
+  });
+
+  it("tells classes from seasons: classes run six weeks or less, and none overlaps another on the same days", () => {
+    const base = card(at, "opti-race");
+    const sells = (...spans: [string, string, number][]) =>
+      sellsClasses({
+        ...base,
+        dates: [
+          {
+            ...base.dates[0]!,
+            rows: spans.map(([startsOn, endsOn, weekday]) => ({
+              ...base.dates[0]!.rows[0]!,
+              startsOn,
+              endsOn,
+              schedule: [{ weekday, startTime: "18:00", endTime: "20:00" }],
+            })),
+          },
+        ],
+      });
+    expect(sells(["2027-06-02", "2027-07-14", 3])).toBe(true);
+    expect(sells(["2027-06-02", "2027-07-15", 3])).toBe(false);
+    expect(sells(["2027-06-02", "2027-06-23", 3], ["2027-06-16", "2027-07-07", 3])).toBe(false);
+    expect(sells(["2027-06-02", "2027-06-23", 3], ["2027-06-16", "2027-07-07", 6])).toBe(true);
+    expect(sellsClasses(base)).toBe(false);
   });
 });
 
