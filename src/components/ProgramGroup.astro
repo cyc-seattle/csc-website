@@ -95,7 +95,7 @@ const one = programs.length === 1;
   )}
   {days && (
     <ScheduleBox title={season ? `Practice days · ${season}` : "Practice days"} class="mt-5 hidden lg:block">
-      <DaySchedule rows={days} withDates={!season} register={register} />
+      <DaySchedule rows={days} withDates={!season} register={(d) => d.program && register(d.program)} />
     </ScheduleBox>
   )}
 </div>

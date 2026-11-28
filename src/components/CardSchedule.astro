@@ -43,6 +43,6 @@ const top = week ? weekPrice(program) : classes ? classPrice(program) : (season 
     </div>
     {week && <WeekRows weeks={byWeek!.weeks} cells={week.cells} />}
     {classes && <MonthBoxes months={classes.months} rows={classes.rows} />}
-    {seasons && <DayRows rows={seasons.map((d) => d.row)} withDates={!season} />}
+    {seasons && <DayRows rows={seasons} withDates={!season} />}
   </div>
 )}
