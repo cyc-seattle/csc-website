@@ -24,6 +24,8 @@ import {
   meetingTimes,
   weekDays,
   weekPrice,
+  weekHours,
+  groupFacts,
   scheduleWeeks,
   weekSchedule,
   weeksByMonth,
@@ -401,6 +403,35 @@ describe("weekSchedule", () => {
     expect(weekSpots({ ...row, left: 0 })).toBe("Full");
     expect(weekSpots({ ...row, left: null })).toBe("");
     expect(weekPrice(program("learn-to-sail"))).toBe("$675 a week");
+  });
+});
+
+describe("weekHours", () => {
+  const program = (slug: string) => card(content, slug);
+
+  it("says the days and times every week meets", () => {
+    expect(weekHours([program("learn-to-sail"), program("adventure-camp")])).toBe("Mon–Fri, 9–4");
+    expect(weekHours([program("opti-development")])).toBe("Tue & Thu, 4:15–7:30");
+  });
+
+  it("says nothing when the weeks meet differently", () => {
+    expect(weekHours([program("learn-to-sail"), program("opti-development")])).toBe("");
+  });
+});
+
+describe("groupFacts", () => {
+  const group = (slug: string) => content.groups.find((g) => g.slug === slug)!;
+
+  it("gives a group of camps their hours and lowest price", () => {
+    expect(groupFacts(group("summer-camps").programs)).toEqual({ hours: "Mon–Fri, 9–4", price: "from $675 a week" });
+  });
+
+  it("gives a group of classes its lowest price", () => {
+    expect(groupFacts(group("adult-sailing").programs)).toEqual({ hours: "", price: "from $450 a class" });
+  });
+
+  it("says nothing for race teams, whose seasons differ", () => {
+    expect(groupFacts(group("race-teams").programs)).toEqual({ hours: "", price: "" });
   });
 });
 

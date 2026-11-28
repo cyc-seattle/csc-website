@@ -6,6 +6,7 @@ import Banner from "./Banner.astro";
 import Markdown from "./Markdown.astro";
 import Img from "./Img.astro";
 import Card from "./Card.astro";
+import Panel from "./Panel.astro";
 import Faqs from "./Faqs.astro";
 import SectionHeading from "./SectionHeading.astro";
 import Profiles from "./Profiles.astro";
@@ -27,30 +28,30 @@ const formPage = p.slug === "contact-us" || p.slug === "newsletter";
   <Banner title={p.title} image={p.banner} />
 
   <section class="mx-auto max-w-5xl px-4 py-12">
-    {formPage ? (
-      p.body && (
-        <div class="card mb-8 p-6">
-          <Markdown source={p.body} />
-        </div>
-      )
-    ) : (
-      <div class:list={["grid items-start gap-10", p.image && "md:grid-cols-2"]}>
-        <div>
-          {p.body && <Markdown source={p.body} />}
-          {p.action && (
-            <a class="button mt-6" href={p.action.href}>
-              {p.action.label}
-            </a>
-          )}
-        </div>
-        {p.image && <Img id={p.image} class="w-full rounded-card shadow-card" />}
-      </div>
-    )}
+    {formPage
+      ? p.body && (
+          <Panel class="mb-6">
+            <Markdown source={p.body} />
+          </Panel>
+        )
+      : (p.body || p.action || p.image) && (
+          <Panel class:list={["grid items-start gap-10", p.image && "md:grid-cols-2"]}>
+            <div>
+              {p.body && <Markdown source={p.body} />}
+              {p.action && (
+                <a class="button mt-6" href={p.action.href}>
+                  {p.action.label}
+                </a>
+              )}
+            </div>
+            {p.image && <Img id={p.image} class="w-full rounded-card" />}
+          </Panel>
+        )}
 
     {p.slug === "contact-us" && (
       <>
         <ContactCards />
-        <div class="mt-8 grid gap-8 md:grid-cols-2">
+        <div class="mt-6 grid gap-6 md:grid-cols-2">
           <ContactForm />
           <MapEmbed />
         </div>
@@ -58,7 +59,7 @@ const formPage = p.slug === "contact-us" || p.slug === "newsletter";
     )}
 
     {p.slug === "newsletter" && (
-      <div class="grid gap-8 md:grid-cols-2">
+      <div class="grid gap-6 md:grid-cols-2">
         <NewsletterForm />
         {p.image && <Img id={p.image} class="h-full w-full rounded-card object-cover shadow-card" />}
       </div>
@@ -103,7 +104,7 @@ const formPage = p.slug === "contact-us" || p.slug === "newsletter";
     )}
 
     {p.slug === "calendar" && (
-      <div class="mt-8 space-y-6">
+      <Panel class="mt-8 space-y-6">
         {groups
           .filter((g) => g.programs.length > 0)
           .map((g) => (
@@ -125,7 +126,7 @@ const formPage = p.slug === "contact-us" || p.slug === "newsletter";
               </ul>
             </div>
           ))}
-      </div>
+      </Panel>
     )}
   </section>
 

@@ -1,4 +1,5 @@
 ---
+import Album from "./Album.astro";
 import Img from "./Img.astro";
 import SectionHeading from "./SectionHeading.astro";
 
@@ -7,20 +8,30 @@ interface Props {
   title?: string;
 }
 const { ids, title = "Gallery" } = Astro.props;
+const album = "album-gallery";
 ---
 
 {ids.length > 0 && (
   <section class="mx-auto max-w-6xl px-4 py-12">
     <SectionHeading>{title}</SectionHeading>
-    <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-      {ids.map((id) => (
-        <Img
-          id={id}
-          widths={[300, 600]}
-          sizes="(min-width: 1024px) 25vw, 50vw"
-          class="aspect-[4/3] w-full rounded-card object-cover shadow-card"
-        />
+    <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+      {ids.map((id, i) => (
+        <button
+          type="button"
+          class="card group block cursor-zoom-in"
+          commandfor={album}
+          command="show-modal"
+          data-album-open={i}
+        >
+          <Img
+            id={id}
+            widths={[300, 600]}
+            sizes="(min-width: 1024px) 25vw, 50vw"
+            class="aspect-square w-full object-cover transition group-hover:scale-105"
+          />
+        </button>
       ))}
     </div>
+    <Album id={album} label={title} items={ids.map((photo) => ({ photo }))} />
   </section>
 )}

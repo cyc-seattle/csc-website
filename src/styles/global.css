@@ -42,6 +42,35 @@
   .button-quiet {
     @apply inline-flex items-center justify-center rounded-card border border-navy bg-white px-5 py-2 font-bold text-navy transition hover:bg-navy hover:text-white;
   }
+  /* Long text sits on a white panel, never straight on the grey page; it's flat so cards still lift off the page. */
+  .panel {
+    @apply rounded-card border border-line bg-white p-5 sm:p-10;
+  }
+  /* A short message: a tinted card with a round icon. A Markdown quote is one too (src/components/Markdown.astro). */
+  .notice {
+    @apply flex flex-wrap items-center gap-x-4 gap-y-3 rounded-card border px-5 py-4;
+  }
+  .notice-icon {
+    @apply flex size-10 flex-none items-center justify-center rounded-full bg-white;
+  }
+  .notice-icon svg {
+    @apply size-[22px];
+  }
+  .notice-body {
+    @apply min-w-0 flex-1 text-[15px] text-slate-700;
+  }
+  .notice-title {
+    @apply text-lg font-black text-navy-dark;
+  }
+  .notice-signal {
+    @apply border-[#f5c9ca] bg-[#fdeeee] text-signal;
+  }
+  .notice-navy {
+    @apply border-[#c9dbe6] bg-sea text-navy;
+  }
+  .notice-slate {
+    @apply border-[#d5dbe3] bg-[#eef1f5] text-slate-500;
+  }
   /* Schedules (cyc-seattle/csc-website#18): rounded cells with even 4px gaps; a missing week is one stripe style. */
   /* A month's name over its weeks or classes, left-aligned with a navy line under it, on laptops and phones. */
   .month-heading {

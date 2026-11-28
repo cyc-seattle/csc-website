@@ -30,13 +30,12 @@ test("every page loads, with a heading, its pictures and videos, and links that 
       expect(response?.status(), path).toBe(200);
       await expect(page.locator("h1").first()).toBeVisible();
 
-      // Loads the lazy pictures too, then checks that each one has pixels.
-      for (const img of await page.locator("img").all()) await img.scrollIntoViewIfNeeded();
-      const broken = await page
-        .locator("img")
-        .evaluateAll((imgs: HTMLImageElement[]) =>
-          imgs.filter((i) => !i.complete || i.naturalWidth === 0).map((i) => i.src),
-        );
+      // Loads the lazy pictures too, then checks that each one has pixels. An album's stay hidden until it opens.
+      const pictures = page.locator("img:not(dialog img)");
+      for (const img of await pictures.all()) await img.scrollIntoViewIfNeeded();
+      const broken = await pictures.evaluateAll((imgs: HTMLImageElement[]) =>
+        imgs.filter((i) => !i.complete || i.naturalWidth === 0).map((i) => i.src),
+      );
       expect(broken, path).toEqual([]);
 
       const media = await page
@@ -115,4 +114,41 @@ test("every cell in a schedule is the same height, whatever it holds", async ({ 
     }
     await context.close();
   }
+});
+
+test("a gallery photo opens the album at that photo, and Escape closes it", async ({ page }) => {
+  await page.goto("/summer-camps");
+  const gallery = page.locator("section", { has: page.getByRole("heading", { name: "Gallery" }) });
+  const card = gallery.locator("[data-album-open]").nth(2);
+  await card.click();
+  const album = page.getByRole("dialog", { name: "Gallery" });
+  await expect(album).toBeVisible();
+  await expect(album.getByText("3 / 5")).toBeVisible();
+  await expect(album.locator("img").nth(2)).toBeInViewport();
+
+  await page.keyboard.press("ArrowDown");
+  await expect(album.getByText("4 / 5")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(album).toBeHidden();
+  await expect(card).toBeFocused();
+});
+
+test("a crew card opens the album with their name, title and bio", async ({ page }) => {
+  await page.goto("/summer-camps");
+  const crew = page.locator("section", { has: page.getByRole("heading", { name: "Meet Our Crew" }) });
+  const name = (await crew.locator("h3").first().textContent())!;
+  await crew.locator("article").first().click();
+  const album = page.getByRole("dialog", { name: "Meet Our Crew" });
+  await expect(album.getByRole("heading", { name })).toBeInViewport();
+  await album.getByRole("button", { name: "Close" }).click();
+  await expect(album).toBeHidden();
+});
+
+test("an album opens without JavaScript, at its first photo", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto("/summer-camps");
+  await page.locator("[data-album-open]").last().click();
+  await expect(page.getByRole("dialog", { name: "Gallery" })).toBeVisible();
+  await context.close();
 });

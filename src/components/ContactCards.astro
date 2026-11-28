@@ -1,7 +1,7 @@
 ---
 // Contact Us's three ways to reach us, each a card that is its own link. The two notes live here, not in Directus, by
 // the maintainer's choice.
-import Icon, { type IconName } from "./Icon.astro";
+import { icons, type IconName } from "../lib/icons.ts";
 import { settings } from "../lib/content.ts";
 
 const cards: { icon: IconName; title: string; value: string[]; note: string; href: string }[] = [
@@ -23,12 +23,12 @@ const cards: { icon: IconName; title: string; value: string[]; note: string; hre
 ];
 ---
 
-<div class="grid gap-4 sm:grid-cols-3">
+<div class="grid gap-6 sm:grid-cols-3">
   {cards
     .filter((c) => c.value.some(Boolean) && c.href)
     .map((c) => (
       <a class="card flex gap-4 p-5 transition hover:border-navy" href={c.href}>
-        <Icon name={c.icon} class="mt-0.5 size-7 shrink-0 text-signal" />
+        <span class="mt-0.5 size-7 shrink-0 text-signal *:size-full" set:html={icons[c.icon]} />
         <span>
           <span class="block font-black text-navy">{c.title}</span>
           {c.value.map((line) => (

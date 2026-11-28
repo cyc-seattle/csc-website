@@ -571,16 +571,22 @@ export function weekSpots(row: DateRow): string {
 
 /** What a program's weeks cost, such as "$675 a week", or "from $650 a week" when they differ. */
 export function weekPrice(program: Program): string {
+  return price([program], "a week");
+}
+
+/** The lowest price of the programs' offerings, such as "$650 a week" or "from $600 a week", or empty with none. */
+function price(programs: Pick<Program, "dates">[], unit: string): string {
   const prices = [
     ...new Set(
-      program.dates
+      programs
+        .flatMap((p) => p.dates)
         .flatMap((g) => g.rows)
         .map((r) => r.priceCents)
         .filter((c) => c !== null),
     ),
   ].sort((a, b) => a - b);
   if (prices.length === 0) return "";
-  return `${prices.length > 1 ? "from " : ""}${dollars(prices[0]!)} a week`;
+  return `${prices.length > 1 ? "from " : ""}${dollars(prices[0]!)} ${unit}`;
 }
 
 export const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
@@ -744,8 +750,35 @@ export function classCalendar(programs: Program[], within?: Month[]): ClassCalen
 
 /** What a program's classes cost, such as "$650 a class", or "from $450 a class" when they differ. */
 export function classPrice(program: Program): string {
-  const prices = [...new Set(program.dates.flatMap((g) => g.rows).map((r) => r.priceCents))].filter((c) => c !== null);
-  return prices.length === 0 ? "" : `${prices.length > 1 ? "from " : ""}${dollars(Math.min(...prices))} a class`;
+  return price([program], "a class");
+}
+
+/**
+ * The days and times the programs' weeks meet, such as "Mon–Fri, 9–4", when every week with a schedule meets the same,
+ * or empty.
+ */
+export function weekHours(programs: Program[]): string {
+  const meetings = programs
+    .flatMap((p) => p.dates)
+    .flatMap((g) => g.rows)
+    .map((r) => r.schedule)
+    .filter((s) => s.length > 0);
+  if (meetings.length === 0 || new Set(meetings.map((m) => JSON.stringify(m))).size > 1) return "";
+  const week = meetings[0]!;
+  const days = week.map((m) => m.weekday);
+  const run = days.length >= 3 && days.every((d, i) => i === 0 || d === days[i - 1]! + 1);
+  const when = run ? `${WEEKDAYS[days[0]! - 1]}–${WEEKDAYS[days.at(-1)! - 1]}` : classKind(week);
+  const times = new Set(week.map((m) => meetingTimes(m).join("–")));
+  return times.size === 1 ? `${when}, ${[...times][0]}` : when;
+}
+
+/** What a group's page says about all of its camps or classes at once: their days and times and their price. */
+export function groupFacts(programs: Program[]): { hours: string; price: string } {
+  if (programs.length > 0 && programs.every((p) => (weekSchedule([p])?.rows.length ?? 0) > 0))
+    return { hours: weekHours(programs), price: price(programs, "a week") };
+  if (programs.length > 0 && programs.every((p) => classCalendar([p]) !== undefined))
+    return { hours: "", price: price(programs, "a class") };
+  return { hours: "", price: "" };
 }
 
 /** Whether a program has a schedule of its own, as its card shows on a phone: its weeks, its classes or its seasons. */
