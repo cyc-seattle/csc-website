@@ -1,13 +1,13 @@
 ---
 // One crew member, the same card everywhere: a square photo, their name and title, and their bio, shown in full on
-// Our Crew and folded on a category page.
+// Our Crew and folded on a program's or group's page.
 import Img from "./Img.astro";
 import Markdown from "./Markdown.astro";
 import type { Profile } from "../lib/content.ts";
 
 interface Props {
   person: Profile;
-  /** Folds the bio away, for a category page's Meet Our Crew. */
+  /** Folds the bio away, for a program's or group's Meet Our Crew. */
   folded?: boolean;
 }
 const { person: p, folded = false } = Astro.props;

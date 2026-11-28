@@ -6,7 +6,7 @@ import type { Profile } from "../lib/content.ts";
 interface Props {
   title: string;
   items: Profile[];
-  /** Smaller cards with the bio folded away, for a category page's crew. */
+  /** Smaller cards with the bio folded away, for a program's or group's crew. */
   compact?: boolean;
 }
 const { title, items, compact = false } = Astro.props;

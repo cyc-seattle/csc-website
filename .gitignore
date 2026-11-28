@@ -16,3 +16,4 @@ playwright-report/
 screenshots/
 firebase.deploy.json
 .firebase/
+.review/

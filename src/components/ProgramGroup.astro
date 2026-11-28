@@ -1,5 +1,5 @@
 ---
-// A category's programs: their cards side by side, then one schedule for the group on a laptop, by week for camps sold
+// A section of a group's page: its cards side by side, then one schedule for the group on a laptop, by week for camps sold
 // by the week, or by month for programs that sell several classes. On a phone each card holds its own instead, so a
 // program, its schedule and its Register stay together.
 import Card from "./Card.astro";
@@ -18,30 +18,28 @@ import {
   weekPrice,
   weekSchedule,
   type Program,
-  type Status,
   type Week,
 } from "../lib/content.ts";
 
 interface Props {
-  /** The group's title, such as Youth Sailing, or empty for programs in no group. */
+  /** The section's title, such as Youth Sailing, or empty for cards in no section. */
   title: string;
   /** Such as "Ages 8–12", worked out from its programs. */
   ages: string;
   programs: Program[];
-  status: Status;
-  /** The category's weeks, so every group's schedule has the same columns. */
+  /** The page's weeks, so every group's schedule has the same columns. */
   weeks: Week[] | undefined;
 }
-const { title, ages, programs, status, weeks } = Astro.props;
+const { title, ages, programs, weeks } = Astro.props;
 const schedule = weekSchedule(programs, weeks);
-// A category whose camps go by the week has no classes.
+// A page whose camps go by the week has no classes.
 const calendar = weeks ? undefined : classCalendar(programs);
 const classPrice = (p: Program) => {
   const prices = [...new Set(p.dates.flatMap((g) => g.rows).map((r) => r.priceCents))].filter((c) => c !== null);
   return prices.length === 0 ? "" : `${prices.length > 1 ? "from " : ""}${dollars(Math.min(...prices))} a class`;
 };
 const register = (p: Program) => {
-  const action = programAction(p, status);
+  const action = programAction(p);
   return action.label === "Register" ? action.href : undefined;
 };
 const one = programs.length === 1;
@@ -65,7 +63,7 @@ const one = programs.length === 1;
       const classesOf = calendar?.rows.filter((r) => r.program === p) ?? [];
       const dates = datesSummary(p);
       return (
-        <Card title={p.title} image={p.cardImage} href={`/program/${p.slug}`} kicker={p.ages || p.subtitle} wide={one}>
+        <Card title={p.title} image={p.cardImage} href={p.href} kicker={p.ages} wide={one}>
           {!row && classesOf.length === 0 && dates && <p class="font-bold text-navy">{dates}</p>}
           <p class="flex-1 leading-relaxed">{p.summary}</p>
           {row ? (

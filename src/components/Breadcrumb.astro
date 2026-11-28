@@ -1,0 +1,17 @@
+---
+// A link back to the group a page is in.
+import type { Action } from "../lib/content.ts";
+
+interface Props {
+  parent: Action | undefined;
+}
+const { parent } = Astro.props;
+---
+
+{parent && (
+  <nav class="pt-6 text-sm" aria-label="Breadcrumb">
+    <a class="font-bold text-navy hover:underline" href={parent.href}>
+      ← {parent.label}
+    </a>
+  </nav>
+)}

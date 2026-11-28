@@ -5,13 +5,83 @@
     "trailingSlash": false,
     "redirects": [
       {
+        "source": "/program-category/summer-camp",
+        "destination": "/summer-camps",
+        "type": 301
+      },
+      {
+        "source": "/program-category/adult-sailing-classes",
+        "destination": "/adult-sailing",
+        "type": 301
+      },
+      {
+        "source": "/program-category/junior-race-teams",
+        "destination": "/race-teams",
+        "type": 301
+      },
+      {
+        "source": "/program-category/doublehanded-race-team",
+        "destination": "/doublehanded-race-team",
+        "type": 301
+      },
+      {
+        "source": "/program-category/opti-race-team",
+        "destination": "/opti-race-team",
+        "type": 301
+      },
+      {
+        "source": "/program-category/ilca-race-team",
+        "destination": "/ilca-race-team",
+        "type": 301
+      },
+      {
+        "source": "/program-category/community-boating",
+        "destination": "/community-boating",
+        "type": 301
+      },
+      {
+        "source": "/program-category/clinics",
+        "destination": "/performance-clinics",
+        "type": 301
+      },
+      {
+        "source": "/program-category/adventure-sailing",
+        "destination": "/adventure-sailing",
+        "type": 301
+      },
+      {
+        "source": "/program/doublehanded-race-team",
+        "destination": "/doublehanded-race-team",
+        "type": 301
+      },
+      {
+        "source": "/program/opti-race-team",
+        "destination": "/opti-race-team",
+        "type": 301
+      },
+      {
+        "source": "/program/laser-race-team",
+        "destination": "/ilca-race-team",
+        "type": 301
+      },
+      {
+        "source": "/program/420-race-team",
+        "destination": "/420-race-team",
+        "type": 301
+      },
+      {
+        "source": "/program/sailfest",
+        "destination": "/summer-sailfest",
+        "type": 301
+      },
+      {
         "source": "/event-details/opti-green-team-practice-**",
-        "destination": "/program/opti-race-team",
+        "destination": "/opti-race-team",
         "type": 301
       },
       {
         "source": "/event-details/summer-camp",
-        "destination": "/program-category/summer-camp",
+        "destination": "/summer-camps",
         "type": 301
       },
       {

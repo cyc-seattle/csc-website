@@ -2,10 +2,12 @@
 import Base from "../layouts/Base.astro";
 import Banner from "../components/Banner.astro";
 import Card from "../components/Card.astro";
-import { categories, page, settings } from "../lib/content.ts";
+import { homeGroups, page, settings, type Group } from "../lib/content.ts";
 
 const home = page("home");
-const statusLabel = { open: "Registration open", coming_soon: "Coming soon", closed: "" } as const;
+// "Registration open" only while something in it takes registrations: a group with nothing waiting is open too.
+const tag = (g: Group) =>
+  g.status === "coming_soon" ? "Coming soon" : g.registration === "open" ? "Registration open" : undefined;
 ---
 
 <Base title={settings.name} description={settings.description} shareImage={home.banner}>
@@ -13,17 +15,11 @@ const statusLabel = { open: "Registration open", coming_soon: "Coming soon", clo
   <section class="mx-auto max-w-6xl px-4 py-12">
     <p class="mx-auto max-w-3xl text-center text-lg leading-relaxed text-slate-600">{settings.description}</p>
     <ul class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      {categories.map((c) => (
+      {homeGroups.map((g) => (
         <li class="flex">
-          <Card
-            title={c.title}
-            image={c.image}
-            href={`/program-category/${c.slug}`}
-            tag={statusLabel[c.status] || undefined}
-            heading="h2"
-          >
-            <p class="flex-1 text-sm">{c.summary}</p>
-            <a class="text-sm font-bold text-signal hover:underline" href={`/program-category/${c.slug}`}>
+          <Card title={g.title} image={g.cardImage} href={g.href} tag={tag(g)} heading="h2">
+            <p class="flex-1 text-sm">{g.summary}</p>
+            <a class="text-sm font-bold text-signal hover:underline" href={g.href}>
               See programs →
             </a>
           </Card>

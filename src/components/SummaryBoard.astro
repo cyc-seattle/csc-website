@@ -1,5 +1,5 @@
 ---
-// All of a category's camps, week by week: one camp per row, always in the same order, so a parent with several kids
+// All of a group's camps, week by week: one camp per row, always in the same order, so a parent with several kids
 // can read down one week. On a phone it splits into one board per month, so it never scrolls sideways.
 import ScheduleBox from "./ScheduleBox.astro";
 import SectionHeading from "./SectionHeading.astro";
@@ -10,7 +10,7 @@ interface Props {
   schedule: Schedule;
 }
 const { schedule } = Astro.props;
-const ages = (p: Program) => p.ages || p.subtitle;
+const ages = (p: Program) => p.ages;
 ---
 
 <section id="summary-board" class="mx-auto max-w-6xl px-4 py-12">

@@ -4,7 +4,9 @@ import {
   ages,
   buildContent,
   crewName,
-  categoryStatus,
+  checkAddresses,
+  groupParents,
+  pageStatus,
   datesSummary,
   dayRange,
   spotsLeft,
@@ -31,6 +33,9 @@ import { fileKind, referencedFiles, type Snapshot } from "../src/lib/snapshot.ts
 
 const fixtures = JSON.parse(readFileSync("test/fixtures/content.json", "utf8")) as Snapshot;
 const content = buildContent(fixtures, "2026-11-21");
+/** A program's or group's page, by its address. */
+const card = (at: ReturnType<typeof buildContent>, slug: string): Program =>
+  [...at.programs, ...at.groups].find((p) => p.slug === slug)!;
 
 describe("currentVersion", () => {
   const policy: Policy = {
@@ -68,21 +73,7 @@ describe("currentVersion", () => {
 });
 
 describe("programAction", () => {
-  const program: Program = {
-    slug: "opti-race-team",
-    title: "Opti Race Team",
-    subtitle: "",
-    ages: "",
-    minAge: null,
-    maxAge: null,
-    summary: "",
-    cardImage: undefined,
-    banner: undefined,
-    body: "",
-    dates: [],
-    registration: "none",
-    gallery: [],
-  };
+  const program = card(content, "opti-race-team");
   const open = {
     form: "2027 Spring",
     registerUrl: "https://theclubspot.com/register/camp/c1/class",
@@ -90,29 +81,26 @@ describe("programAction", () => {
     rows: [],
   };
 
-  it("sends a program taking registrations to its Clubspot camp, whatever its category says", () => {
-    expect(programAction({ ...program, dates: [open], registration: "open" }, "closed")).toEqual({
+  it("sends a program taking registrations to its Clubspot camp", () => {
+    expect(programAction({ ...program, dates: [open] })).toEqual({
       label: "Register",
       href: "https://theclubspot.com/register/camp/c1/class",
     });
   });
 
-  it("sends a program whose offerings aren't open yet to the newsletter", () => {
-    const coming = { ...program, dates: [{ ...open, registerUrl: undefined }], registration: "coming" as const };
-    expect(programAction(coming, "closed")).toEqual({ label: "Get Notified", href: "/newsletter" });
-  });
-
-  it("follows its category when nothing is coming up", () => {
-    expect(programAction(program, "coming_soon")).toEqual({ label: "Get Notified", href: "/newsletter" });
-    expect(programAction(program, "closed")).toEqual({ label: "Learn More", href: "/program/opti-race-team" });
-    expect(programAction(program, "open")).toEqual({ label: "Learn More", href: "/program/opti-race-team" });
+  it("sends anything else to the newsletter", () => {
+    expect(programAction({ ...program, dates: [{ ...open, registerUrl: undefined }] })).toEqual({
+      label: "Get Notified",
+      href: "/newsletter",
+    });
+    expect(programAction({ ...program, dates: [] })).toEqual({ label: "Get Notified", href: "/newsletter" });
   });
 });
 
 describe("what's on sale", () => {
   const today = "2026-11-21";
   const at = buildContent(fixtures, today);
-  const program = (slug: string) => at.programs.find((p) => p.slug === slug)!;
+  const program = (slug: string) => card(at, slug);
 
   it("shows a page's offerings that aren't over, by form, with their price", () => {
     const camp = program("learn-to-sail");
@@ -133,7 +121,7 @@ describe("what's on sale", () => {
     expect(camp.dates[0]).toMatchObject({ registerUrl: undefined, opensOn: "2027-02-22" });
   });
 
-  it("names each program on a page that covers several, and links to the camp taking registrations", () => {
+  it("names each program on a race team's page, and links to the camp taking registrations", () => {
     const opti = program("opti-race-team");
     expect(opti.registration).toBe("open");
     expect(opti.ages).toBe("Ages 8–15");
@@ -200,14 +188,21 @@ describe("what's on sale", () => {
   });
 
   it("has nothing for a page with no programs in the catalog", () => {
-    expect(program("laser-race-team")).toMatchObject({ dates: [], registration: "none", ages: "" });
+    expect(program("ilca-race-team")).toMatchObject({ dates: [], registration: "none", ages: "" });
   });
 
-  it("opens a category when one of its programs takes registrations, and says when the rest open", () => {
-    const opened = at.categories.find((c) => c.programs.some((p) => p.slug === "opti-race-team"))!;
-    expect(opened.status).toBe("open");
-    expect(categoryStatus("closed", [program("learn-to-sail")])).toBe("coming_soon");
-    expect(categoryStatus("open", [])).toBe("open");
+  it("opens a page when something on it takes registrations, and says when the rest open", () => {
+    expect(program("race-teams").status).toBe("open");
+    expect(program("summer-camps")).toMatchObject({ status: "coming_soon", opensOn: "2027-02-22" });
+    expect(program("doublehanded-race-team")).toMatchObject({ status: "coming_soon", opensOn: "2027-01-10" });
+    expect(pageStatus(["coming", "coming"])).toBe("coming_soon");
+    expect(pageStatus(["coming", "none"])).toBe("open");
+    expect(pageStatus([])).toBe("open");
+  });
+
+  it("gives a program with nothing coming up its group's notice", () => {
+    expect(program("adult-racing-clinic")).toMatchObject({ registration: "coming", status: "coming_soon" });
+    expect(program("opti-clinics")).toMatchObject({ registration: "none", status: "open" });
   });
 });
 
@@ -238,31 +233,88 @@ describe("spotsLeft", () => {
 
 describe("program groups", () => {
   const at = buildContent(fixtures, "2026-11-21");
-  const category = (slug: string) => at.categories.find((c) => c.slug === slug)!;
+  const group = (slug: string) => at.groups.find((g) => g.slug === slug)!;
+  const sections = (slug: string) => group(slug).groups.map((g) => [g.title, g.ages, g.programs.map((p) => p.href)]);
 
-  it("puts a category's programs in its sections, in order, with ages from their programs", () => {
-    expect(category("summer-camp").groups.map((g) => [g.title, g.ages, g.programs.map((p) => p.slug)])).toEqual([
-      ["Youth Sailing", "Ages 8–12", ["learn-to-sail"]],
-      ["Teen Sailing", "Ages 12–16", ["adventure-camp"]],
+  it("shows a card on Home for each top-level group with a program in it, in order", () => {
+    expect(at.groups.filter((g) => g.home).map((g) => g.href)).toEqual([
+      "/summer-camps",
+      "/race-teams",
+      "/adult-sailing",
+    ]);
+    expect(group("community-boating")).toMatchObject({ home: false, programs: [], loose: [] });
+  });
+
+  it("makes a section of each group in it with no page, with ages from its programs", () => {
+    expect(sections("summer-camps")).toEqual([
+      ["Youth Sailing", "Ages 8–12", ["/program/learn-to-sail"]],
+      ["Teen Sailing", "Ages 12–16", ["/program/adventure-camp"]],
     ]);
   });
 
-  it("leaves programs in no section of this page in a last group with no title", () => {
-    expect(category("community-boating").groups.map((g) => [g.title, g.programs.map((p) => p.slug)])).toEqual([
-      ["", ["community-boating-membership"]],
+  it("shows a group in it with a page as a card, in order with its programs", () => {
+    expect(sections("race-teams")).toEqual([
+      ["", "Ages 8–18", ["/opti-race-team", "/doublehanded-race-team", "/ilca-race-team", "/performance-clinics"]],
+    ]);
+    expect(group("doublehanded-race-team")).toMatchObject({ ages: "Ages 12–18", parent: { href: "/race-teams" } });
+  });
+
+  it("lists what's on sale of the programs in it with no card, such as a race team's pods", () => {
+    const pods = group("doublehanded-race-team");
+    expect(pods.programs).toEqual([]);
+    expect(pods.loose.flatMap((g) => g.rows.map((r) => r.label))).toEqual(["Doublehanded J Pod", "Doublehanded K Pod"]);
+    expect(group("summer-camps").loose).toEqual([]);
+  });
+
+  it("links a page to the nearest group above it with a page", () => {
+    expect(card(at, "learn-to-sail").parent).toEqual({ label: "Summer Camps", href: "/summer-camps" });
+    expect(card(at, "opti-clinics").parent).toEqual({ label: "Performance Clinics", href: "/performance-clinics" });
+    expect(group("summer-camps").parent).toBeUndefined();
+  });
+
+  it("puts a group whose parent the build can't read, such as an archived one, at the top", () => {
+    const orphaned = {
+      ...fixtures,
+      program_groups: fixtures.program_groups.filter((g) => g.name !== "Junior Race Teams"),
+    };
+    const teams = buildContent(orphaned, "2026-11-21").groups.filter((g) => g.home);
+    expect(teams.map((g) => g.href)).toEqual([
+      "/opti-race-team",
+      "/summer-camps",
+      "/doublehanded-race-team",
+      "/performance-clinics",
+      "/adult-sailing",
     ]);
   });
 
-  it("works a group's ages out from its youngest and oldest programs", () => {
-    expect(category("junior-race-teams").groups[0]).toMatchObject({ title: "Singlehanded", ages: "Ages 8–15" });
+  it("refuses groups in a loop", () => {
+    const loop = fixtures.program_groups.map((g) =>
+      g.name === "Summer Camps"
+        ? { ...g, parent_id: fixtures.program_groups.find((x) => x.name === "Youth Sailing")!.id }
+        : g,
+    );
+    expect(() => groupParents(loop)).toThrow(
+      "Program groups are in a loop: Summer Camps is in Youth Sailing is in Summer Camps. Change one's parent in Directus.",
+    );
+    expect(() => buildContent({ ...fixtures, program_groups: loop }, "2026-11-21")).toThrow("loop");
+  });
+
+  it("refuses a group's page at a fixed page's address, or one of the site's folders", () => {
+    const at = (slug: string) =>
+      fixtures.program_groups.map((g) => (g.name === "Community Boating" ? { ...g, website_slug: slug } : g));
+    expect(() => checkAddresses(at("donate"), fixtures.website_pages)).toThrow(
+      "Program group Community Boating's page is at /donate, which is the Donate page's. Change its address in Directus.",
+    );
+    expect(() => checkAddresses(at("program"), fixtures.website_pages)).toThrow("one of the site's own");
+    expect(() => buildContent({ ...fixtures, program_groups: at("calendar") }, "2026-11-21")).toThrow("/calendar");
   });
 });
 
 describe("weekSchedule", () => {
   const at = buildContent(fixtures, "2026-11-21");
-  const program = (slug: string) => at.programs.find((p) => p.slug === slug)!;
+  const program = (slug: string) => card(at, slug);
 
-  it("lays a category's camps out by week, with a gap where a camp doesn't run", () => {
+  it("lays a group's camps out by week, with a gap where a camp doesn't run", () => {
     const schedule = weekSchedule([program("learn-to-sail"), program("adventure-camp")])!;
     expect(schedule.weeks.map((w) => w.startsOn)).toEqual(["2027-06-21", "2027-06-28", "2027-07-12"]);
     expect(schedule.rows.map((r) => [r.program.slug, r.cells.map((c) => c?.label)])).toEqual([
@@ -282,11 +334,11 @@ describe("weekSchedule", () => {
 
   it("has none for a season longer than a week, and no row for a program with nothing on sale", () => {
     expect(weekSchedule([program("opti-race-team")])).toBeUndefined();
-    expect(weekSchedule([program("laser-race-team")])).toBeUndefined();
-    expect(weekSchedule([program("learn-to-sail"), program("laser-race-team")])!.rows).toHaveLength(1);
+    expect(weekSchedule([program("ilca-race-team")])).toBeUndefined();
+    expect(weekSchedule([program("learn-to-sail"), program("ilca-race-team")])!.rows).toHaveLength(1);
   });
 
-  it("gives a group the category's weeks, so every group on the page lines up", () => {
+  it("gives a section the page's weeks, so every section lines up", () => {
     const weeks = scheduleWeeks([program("learn-to-sail"), program("adventure-camp")])!;
     const teen = weekSchedule([program("adventure-camp")], weeks)!;
     expect(teen.weeks).toHaveLength(3);
@@ -327,7 +379,7 @@ describe("clock", () => {
 
 describe("classCalendar", () => {
   const at = buildContent(fixtures, "2026-11-21");
-  const program = (slug: string) => at.programs.find((p) => p.slug === slug)!;
+  const program = (slug: string) => card(at, slug);
   const calendar = classCalendar([program("adult-learn-to-sail"), program("adult-racing-clinic")])!;
 
   it("has a column for every month from the first class to the last", () => {
@@ -368,7 +420,7 @@ describe("datesSummary", () => {
   it("gives the first and last day, and the price, from the lowest when they differ", () => {
     const at = buildContent(fixtures, "2026-11-21");
     expect(datesSummary(at.programs.find((p) => p.slug === "learn-to-sail")!)).toBe("Jun 21 – Jul 2 · $675");
-    expect(datesSummary(at.programs.find((p) => p.slug === "opti-race-team")!)).toBe("Mar 1 – May 23 · from $675");
+    expect(datesSummary(card(at, "opti-race-team"))).toBe("Mar 1 – May 23 · from $675");
   });
 });
 
@@ -402,38 +454,41 @@ describe("faqTopics", () => {
   });
 
   it("gives a page its topics in the order the page lists them", () => {
-    const camp = content.categories.find((c) => c.slug === "summer-camp")!;
+    const camp = card(content, "summer-camps");
     expect(camp.faqTopics.map((t) => t.heading)).toEqual(["Registration Questions", "Summer Camp Other Questions"]);
+    expect(card(content, "learn-to-sail").faqTopics.map((t) => t.heading)).toEqual(["Scholarship Questions"]);
     const scholarships = content.pages.find((p) => p.slug === "scholarships")!;
     expect(scholarships.faqTopics.map((t) => t.heading)).toEqual(["Scholarship Questions"]);
   });
 });
 
 describe("buildContent", () => {
-  it("leaves hidden programs out of the site and out of their categories", () => {
-    expect(content.programs.map((p) => p.slug)).not.toContain("retired-program");
-    const camp = content.categories.find((c) => c.slug === "summer-camp")!;
-    expect(camp.programs.map((p) => p.slug)).toEqual(["learn-to-sail", "adventure-camp"]);
+  it("makes a page only for a program or group with an address", () => {
+    expect(content.programs.map((p) => p.title)).not.toContain("A Program With No Page");
+    expect(content.groups.map((g) => g.title)).not.toContain("Youth Sailing");
   });
 
-  it("sorts categories, and a category's crew and photos, as Directus does", () => {
-    expect(content.categories.map((c) => c.slug)).toEqual([
-      "summer-camp",
-      "junior-race-teams",
+  it("sorts groups, parents first, and a group's crew and photos, as Directus does", () => {
+    expect(content.groups.map((g) => g.slug)).toEqual([
+      "summer-camps",
+      "race-teams",
+      "opti-race-team",
+      "doublehanded-race-team",
+      "ilca-race-team",
+      "performance-clinics",
       "community-boating",
       "adventure-sailing",
-      "adult-sailing-classes",
+      "adult-sailing",
     ]);
-    const camp = content.categories[0]!;
+    const camp = content.groups[0]!;
     expect(camp.profiles.map((p) => p.name)).toEqual(["Morgan", "Riley Placeholder"]);
     expect(camp.gallery).toHaveLength(5);
+    expect(card(content, "learn-to-sail").gallery).toHaveLength(2);
   });
 
-  it("shows a category's crew list, or none when it has no list", () => {
-    const [camp, teams, boating] = content.categories;
-    expect(teams!.profiles.map((p) => p.name)).toEqual(["Riley Placeholder"]);
-    expect(boating!.profiles).toEqual([]);
-    expect(camp!.profiles.map((p) => p.name)).toEqual(["Morgan", "Riley Placeholder"]);
+  it("shows a page's crew list, or none when it has no list", () => {
+    expect(card(content, "race-teams").profiles.map((p) => p.name)).toEqual(["Riley Placeholder"]);
+    expect(card(content, "community-boating").profiles).toEqual([]);
   });
 
   it("builds Our Crew's lists in order, each by its positions' order, then by name", () => {

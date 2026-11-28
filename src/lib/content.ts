@@ -15,16 +15,16 @@ const snapshot = JSON.parse(readFileSync(".content/content.json", "utf8")) as Sn
 const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
 const content = buildContent(snapshot, today);
 
-export const { settings, pages, categories, programs, crewLists, policies, sponsorLevels, sponsors } = content;
+export const { settings, pages, groups, programs, crewLists, policies, sponsorLevels, sponsors } = content;
+
+/** Home's cards: the top-level groups with a page and a program in them, in order. */
+export const homeGroups = groups.filter((g) => g.home);
 
 export function page(slug: string): Page {
   const found = pages.find((p) => p.slug === slug);
   if (!found) throw new Error(`The content has no page ${slug}.`);
   return found;
 }
-
-/** The first category that lists a program, for its status and breadcrumb. */
-export const categoryOf = (slug: string) => categories.find((c) => c.programs.some((p) => p.slug === slug));
 
 export const policyVersion = (policy: Policy) => currentVersion(policy, new Date().toISOString().slice(0, 10));
 
