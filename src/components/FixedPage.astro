@@ -1,5 +1,5 @@
 ---
-// A fixed page, such as Contact, Our Crew, Scholarships, Donate, Sponsorships, Newsletter, Calendar or Summer Sailfest.
+// A fixed page, such as Contact, Our Crew, Scholarships, Donate, Sponsorships, Newsletter or Summer Sailfest.
 // Its words come from website_pages. A few add a list from another collection.
 import Base from "../layouts/Base.astro";
 import Banner from "./Banner.astro";
@@ -14,7 +14,7 @@ import ContactCards from "./ContactCards.astro";
 import ContactForm from "./ContactForm.astro";
 import MapEmbed from "./MapEmbed.astro";
 import NewsletterForm from "./NewsletterForm.astro";
-import { crewLists, sponsorLevels, sponsors, groups, dollars, type Page } from "../lib/content.ts";
+import { crewLists, sponsorLevels, sponsors, dollars, type Page } from "../lib/content.ts";
 
 interface Props {
   page: Page;
@@ -101,32 +101,6 @@ const formPage = p.slug === "contact-us" || p.slug === "newsletter";
           ))}
         </div>
       </>
-    )}
-
-    {p.slug === "calendar" && (
-      <Panel class="mt-8 space-y-6">
-        {groups
-          .filter((g) => g.programs.length > 0)
-          .map((g) => (
-            <div>
-              <h2 class="text-xl font-black text-navy">
-                <a class="hover:underline" href={g.href}>
-                  {g.title}
-                </a>
-              </h2>
-              <ul class="mt-1 list-disc pl-6">
-                {g.programs.map((x) => (
-                  <li>
-                    <a class="text-navy hover:underline" href={x.href}>
-                      {x.title}
-                    </a>{" "}
-                    <span class="text-slate-500">{x.ages}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-      </Panel>
     )}
   </section>
 

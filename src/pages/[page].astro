@@ -1,5 +1,6 @@
 ---
-// The pages at the site's root: the fixed pages from website_pages, and each program group's page. They share one
+// The pages at the site's root: the fixed pages from website_pages, and each program group's page. Calendar has a
+// route of its own (src/pages/calendar/). They share one
 // route because Astro has one dynamic route per level. The build refuses a group at a fixed page's address.
 import FixedPage from "../components/FixedPage.astro";
 import GroupPage from "../components/GroupPage.astro";
@@ -7,7 +8,9 @@ import { groups, pages, type Group, type Page } from "../lib/content.ts";
 
 export function getStaticPaths() {
   return [
-    ...pages.filter((p) => p.slug !== "home").map((page) => ({ params: { page: page.slug }, props: { page } })),
+    ...pages
+      .filter((p) => p.slug !== "home" && p.slug !== "calendar")
+      .map((page) => ({ params: { page: page.slug }, props: { page } })),
     ...groups.map((group) => ({ params: { page: group.slug }, props: { group } })),
   ];
 }

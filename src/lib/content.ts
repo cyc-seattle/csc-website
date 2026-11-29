@@ -7,8 +7,10 @@ import type { ImageMetadata } from "astro";
 import { getImage } from "astro:assets";
 import { buildContent, currentVersion, type Page, type Policy } from "./model.ts";
 import { fileKind, snapshotFilename, type Snapshot } from "./snapshot.ts";
+import { buildCalendar } from "./calendar.ts";
 
 export * from "./model.ts";
+export * from "./calendar.ts";
 
 const snapshot = JSON.parse(readFileSync(".content/content.json", "utf8")) as Snapshot;
 // Seattle's date, so a build just after midnight UTC still shows that evening's offerings.
@@ -53,3 +55,7 @@ export async function fileUrl(id: string): Promise<string> {
   if (picture) return (await getImage({ src: picture.src, width: 1280, format: "webp" })).src;
   throw new Error(`Markdown names file ${id}, which isn't a picture or video in the Website folder.`);
 }
+
+// --- Calendar ----------------------------------------------------------------------------------------------------
+
+export const calendar = buildCalendar(snapshot, today);

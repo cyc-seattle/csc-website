@@ -18,6 +18,8 @@ const pages = [
   ["contact", "/contact-us"],
   ["sponsorships", "/sponsorships"],
   ["policy", "/policy/cancellation-policy"],
+  ["calendar", "/calendar"],
+  ["calendar-race-teams", "/calendar/race-teams#m-2027-03"],
 ] as const;
 const sizes = { laptop: { width: 1440, height: 900 }, phone: { width: 390, height: 844 } } as const;
 

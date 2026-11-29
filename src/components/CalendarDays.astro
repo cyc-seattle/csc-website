@@ -1,0 +1,38 @@
+---
+// A month's runs on a card, a row for each day something starts: the day on the left, what starts on it on the right.
+import CalendarEntry from "./CalendarEntry.astro";
+import { WEEKDAYS, isoWeekday, type Run } from "../lib/content.ts";
+
+interface Props {
+  runs: Run[];
+  /** On a laptop, flow the days down two columns. */
+  columns?: boolean;
+}
+const { runs, columns = false } = Astro.props;
+const days = Object.entries(Object.groupBy(runs, (r) => r.startsOn));
+---
+
+{days.length === 0 ? (
+  <p class="card px-5 py-4 text-slate-500">Nothing this month.</p>
+) : (
+  <ol class:list={["card", columns ? "gap-0 lg:columns-2 lg:divide-x lg:divide-line" : "divide-y divide-line"]}>
+    {days.map(([day, rs]) => (
+      <li
+        id={`d-${day}`}
+        class:list={["flex scroll-mt-28 gap-4 px-4 py-3 sm:px-5", columns && "break-inside-avoid border-b border-line"]}
+      >
+        <div class="w-11 flex-none text-center leading-none">
+          <span class="block text-[11px] font-black tracking-widest text-signal uppercase">
+            {WEEKDAYS[isoWeekday(day) - 1]}
+          </span>
+          <span class="block text-2xl font-black text-navy">{Number(day.slice(8))}</span>
+        </div>
+        <div class:list={["grid min-w-0 flex-1 gap-x-6 gap-y-2.5", !columns && "lg:grid-cols-2"]}>
+          {rs!.map((r) => (
+            <CalendarEntry run={r} />
+          ))}
+        </div>
+      </li>
+    ))}
+  </ol>
+)}

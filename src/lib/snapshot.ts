@@ -1,5 +1,5 @@
 // The content snapshot: the website_* rows as Directus returns them, the catalog's programs and groups with their
-// pages, what's on sale, plus the Website folder's files.
+// pages, what's on sale, the calendar's sessions and regional calendars, plus the Website folder's files.
 // scripts/pull-content.ts writes it, from Directus or from test/fixtures/. Only the fields the site reads are typed.
 
 export type Id = string;
@@ -134,6 +134,55 @@ export interface CampRow {
   hide_spots_left: boolean;
 }
 
+/** One day an offering meets (cyc-seattle/platform#124). The Website Build reads only upcoming ones that aren't cancelled. */
+export interface ActivityRow {
+  id: Id;
+  offering_id: Id;
+  date: string;
+  start_time: string | null;
+  end_time: string | null;
+}
+
+/** Another organization's calendar, such as regional regattas. The Website Build reads only those on the website. */
+export interface CalendarRow {
+  id: Id;
+  name: string;
+  /** Such as #0274c7. */
+  color: string | null;
+  organization_id: Id | null;
+}
+
+/** One of a calendar's events, from `starts_on` to `ends_on`, which is empty for a one-day event. */
+export interface EventRow {
+  id: Id;
+  calendar_id: Id;
+  name: string;
+  starts_on: string;
+  ends_on: string | null;
+  /** Both empty: all day. */
+  start_time: string | null;
+  end_time: string | null;
+  venue_id: Id | null;
+  event_url: string | null;
+  registration_url: string | null;
+  notice_of_race_url: string | null;
+  note: string | null;
+  /** Set: cancelled. */
+  archived_at: string | null;
+}
+
+export interface VenueRow {
+  id: Id;
+  name: string;
+  address: string | null;
+}
+
+/** An organization, a boat class: the Website Build reads only their names. */
+export interface NamedRow {
+  id: Id;
+  name: string;
+}
+
 export interface FaqTopicRow {
   id: Id;
   title: string;
@@ -257,6 +306,15 @@ export interface Snapshot {
   offering_schedule: OfferingScheduleRow[];
   registration_forms: RegistrationFormRow[];
   clubspot_camps: CampRow[];
+  activities: ActivityRow[];
+  calendars: CalendarRow[];
+  /** The program groups that follow each calendar. */
+  calendar_program_groups: { id: Id; calendar_id: Id; program_group_id: Id }[];
+  events: EventRow[];
+  event_boat_classes: { id: Id; event_id: Id; boat_class_id: Id }[];
+  venues: VenueRow[];
+  organizations: NamedRow[];
+  boat_classes: NamedRow[];
   files: FileRow[];
 }
 
@@ -289,6 +347,14 @@ export const collections = [
   "offering_schedule",
   "registration_forms",
   "clubspot_camps",
+  "activities",
+  "calendars",
+  "calendar_program_groups",
+  "events",
+  "event_boat_classes",
+  "venues",
+  "organizations",
+  "boat_classes",
 ] as const satisfies readonly Exclude<keyof Snapshot, "files">[];
 
 /** The name the pull saves a file under: its ID, with the extension it was uploaded with. */

@@ -12,8 +12,9 @@ Tailwind: the build reads the `website_*` collections and the catalog's programs
 ([cyc-seattle/platform](https://github.com/cyc-seattle/platform)), resizes the pictures, and writes plain HTML that
 Firebase Hosting serves. Visitors never call Directus, and the pages run next to no JavaScript: the menus open with
 `<details>` and CSS. The newsletter form's few lines, `src/scripts/join-name.js`, run inline, which the security header
-allows by their hash. The photo albums' script, `src/scripts/album.js`, is a file of its own (Astro would inline a small
-one, and the header would block it). Both are extras: the form and the albums work without them.
+allows by their hash. The photo albums' script, `src/scripts/album.js`, and the calendar's, `src/scripts/calendar.js`,
+are files of their own (Astro would inline a small one, and the header would block it). All are extras: the form, the
+albums and the calendar work without them.
 
 Staff don't edit the site. Coding agents change its content in Directus and its code here.
 
@@ -49,7 +50,7 @@ Every word and picture on the site comes from Directus. Change content there, no
 - `CONTENT_SOURCE` picks where it comes from. `fixtures`, the default, copies `test/fixtures/`. `directus` reads
   `DIRECTUS_URL` (dev is `https://directus.dev.cycsail.team`, prod `https://directus.cycsail.team`) with
   `DIRECTUS_TOKEN`, the Website Build user's token, which can read only the `website_*` collections, the catalog's
-  programs and the program groups that aren't archived, with their pages, what's on sale from the catalog, crew on the website with their current terms and names, and the Website folder's files. Its value is in Secret Manager as `dev-csc-website-directus-token` and `csc-website-directus-token`.
+  programs and the program groups that aren't archived, with their pages, what's on sale from the catalog, crew on the website with their current terms and names, upcoming activities, the calendars on the website with their events, and the Website folder's files. Its value is in Secret Manager as `dev-csc-website-directus-token` and `csc-website-directus-token`.
   Never print it.
 - `src/lib/content.ts` is the only module pages import content from. It reads the snapshot and hands it to
   `src/lib/model.ts`, which turns the rows into what the pages show: program and group pages with their cards, FAQ
@@ -80,10 +81,17 @@ Every word and picture on the site comes from Directus. Change content there, no
 ## Layout
 
 - `src/pages/` holds the pages. A file's path is its URL, and Astro writes each as a file (`/donate.html`), which
-  Firebase Hosting serves as `/donate`, the path Wix used. `[page].astro` is the fixed pages from `website_pages`,
-  such as Contact Us and Donate (`FixedPage.astro`), each with any list it adds from another collection, and each program
+  Firebase Hosting serves as `/donate`, the path Wix used. `[page].astro` is the fixed pages from `website_pages`
+  except the calendar, such as Contact Us and Donate (`FixedPage.astro`), each with any list it adds from another collection, and each program
   group's page (`GroupPage.astro`): the two share the site's root, and the build stops when a group's address is a
   fixed page's, or when groups are in a loop. A program's page is at `/program/<slug>`.
+- `src/pages/calendar/` is the calendar ([cyc-seattle/platform#124](https://github.com/cyc-seattle/platform/issues/124)):
+  `/calendar`, and one page per group and program with something on it, such as `/calendar/race-teams`, so its filter
+  needs no JavaScript. `src/lib/calendar.ts` makes it from the catalog's activities and the regional calendars on the
+  website. A group's calendar shows the calendars it, a group above it, or a group in it follows. A program shows once a
+  day, under its own name, from its first start to its last end. Each page has an iCal feed beside it, `/calendar.ics`
+  and `/calendar/<filter>.ics` (`src/lib/feed.ts`), with UIDs that stay the same between builds. `firebase.json` serves the feeds as `text/calendar`
+  and caches them for five minutes.
 - `src/lib/forms.ts` says where the two forms post, both under `mail.cyccommunitysailing.org`
   ([cyc-seattle/csc-website#9](https://github.com/cyc-seattle/csc-website/issues/9)). Contact Us posts to the
   platform's Directus at `/forms/contact`, which emails info@ and keeps nothing. The newsletter form posts to

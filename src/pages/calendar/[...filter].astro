@@ -1,0 +1,38 @@
+---
+// The calendar (cyc-seattle/platform#124): everything at /calendar, and one page for each group and program with
+// something on it, such as /calendar/race-teams or /calendar/program/opti-race. Each filter is a page of its own, so
+// filtering needs no JavaScript. Its words and banner come from the Calendar page in website_pages.
+import Base from "../../layouts/Base.astro";
+import Banner from "../../components/Banner.astro";
+import Markdown from "../../components/Markdown.astro";
+import Panel from "../../components/Panel.astro";
+import Faqs from "../../components/Faqs.astro";
+import CalendarBar from "../../components/CalendarBar.astro";
+import CalendarView from "../../components/CalendarView.astro";
+import { calendar, page, type CalendarFilter } from "../../lib/content.ts";
+
+export function getStaticPaths() {
+  return [
+    { params: { filter: undefined }, props: { current: undefined } },
+    ...calendar.filters.map((f) => ({ params: { filter: f.key }, props: { current: f } })),
+  ];
+}
+const { current } = Astro.props as { current: CalendarFilter | undefined };
+const p = page("calendar");
+const items = current ? calendar.items.filter((i) => i.shows.has(current.key)) : calendar.items;
+const title = current ? `${current.title} Calendar` : p.title;
+---
+
+<Base title={title} description={p.description} shareImage={p.image ?? p.banner}>
+  <Banner title={title} image={p.banner} />
+  <section class="mx-auto max-w-6xl space-y-6 px-4 py-12">
+    {!current && p.body && (
+      <Panel>
+        <Markdown source={p.body} />
+      </Panel>
+    )}
+    <CalendarBar filters={calendar.filters} current={current} />
+    <CalendarView items={items} />
+  </section>
+  <Faqs topics={current ? [] : p.faqTopics} />
+</Base>

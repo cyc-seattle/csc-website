@@ -1,0 +1,55 @@
+---
+// One thing on a calendar list: a program's run of sessions or an event, its time, where, and links. A cancelled
+// event stays on the calendar, struck through.
+import { dayRange, timeRange, WEEKDAYS, isoWeekday, type Run } from "../lib/content.ts";
+
+interface Props {
+  run: Run;
+}
+const { run } = Astro.props;
+const many = run.days.length > 1;
+const span = many
+  ? `${WEEKDAYS[isoWeekday(run.startsOn) - 1]}–${WEEKDAYS[isoWeekday(run.endsOn) - 1]}, ${dayRange(run.startsOn, run.endsOn)}`
+  : "";
+const time = timeRange(run.startTime, run.endTime);
+const meta = [span, time, run.where].filter(Boolean).join(" · ");
+---
+
+<div class="flex gap-3">
+  <span class="mt-1 w-1 flex-none self-stretch rounded-full" style={`background:${run.color}`}></span>
+  <div class="min-w-0 flex-1">
+    <p class="leading-snug">
+      {run.href ? (
+        <a
+          class:list={["font-bold text-navy hover:underline", run.cancelled && "text-slate-400 line-through"]}
+          href={run.href}
+        >
+          {run.title}
+        </a>
+      ) : (
+        <span class:list={["font-bold text-navy", run.cancelled && "text-slate-400 line-through"]}>{run.title}</span>
+      )}
+      {run.cancelled && (
+        <span class="ml-1 rounded bg-[#fdeeee] px-1.5 py-0.5 text-[11px] font-black tracking-wide text-signal uppercase">
+          Cancelled
+        </span>
+      )}
+    </p>
+    <p class:list={["text-sm text-slate-600", run.cancelled && "line-through"]}>{meta}</p>
+    {(run.calendar || run.boatClasses.length > 0 || run.links.length > 0) && (
+      <p class="text-sm text-slate-500">
+        {[run.calendar, run.boatClasses.join(", ")].filter(Boolean).join(" · ")}
+        {!run.cancelled &&
+          run.links.map((l) => (
+            <>
+              {" · "}
+              <a class="font-bold text-navy hover:underline" href={l.href}>
+                {l.label}
+              </a>
+            </>
+          ))}
+      </p>
+    )}
+    {run.note && <p class="text-sm text-slate-500 italic">{run.note}</p>}
+  </div>
+</div>
