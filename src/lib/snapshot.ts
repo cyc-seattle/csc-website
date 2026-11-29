@@ -57,8 +57,6 @@ export interface PageFields {
   /** Markdown, below what's in it. */
   website_bottom: string | null;
   website_testimonial: string | null;
-  /** The crew list its Meet Our Crew shows. */
-  website_crew_section_id: Id | null;
 }
 
 /** A catalog program, as much of it as the Website Build reads. */
@@ -291,6 +289,8 @@ export interface Snapshot {
   website_faqs: FaqRow[];
   website_crew_sections: CrewSectionRow[];
   website_crew_sections_positions: Link<"section_id", "position_id">[];
+  /** The crew picked for a group's Meet Our Crew, only those on the website. Listed by name, so unsorted. */
+  website_program_group_crew: { id: Id; program_group_id: Id; crew_member_id: Id }[];
   crew_members: CrewMemberRow[];
   crew_terms: CrewTermRow[];
   crew_positions: CrewPositionRow[];
@@ -332,6 +332,7 @@ export const collections = [
   "website_faqs",
   "website_crew_sections",
   "website_crew_sections_positions",
+  "website_program_group_crew",
   "crew_members",
   "crew_terms",
   "crew_positions",

@@ -670,16 +670,25 @@ describe("buildContent", () => {
     expect(card(content, "learn-to-sail").gallery).toHaveLength(2);
   });
 
-  it("shows a page's crew list, or none when it has no list", () => {
-    expect(card(content, "race-teams").profiles.map((p) => p.name)).toEqual(["Riley Placeholder"]);
+  it("shows the crew picked on a page's group, or on the nearest group above it", () => {
+    expect(card(content, "race-teams").profiles.map((p) => `${p.name}: ${p.title}`)).toEqual([
+      "Riley Placeholder: Head Coach, Sailing Instructor",
+    ]);
+    expect(card(content, "opti-race-team").profiles.map((p) => p.name)).toEqual(["Riley Placeholder"]);
+    expect(card(content, "learn-to-sail").profiles.map((p) => p.name)).toEqual(["Morgan", "Riley Placeholder"]);
     expect(card(content, "community-boating").profiles).toEqual([]);
   });
 
-  it("builds Our Crew's lists in order, each by its positions' order, then by name", () => {
+  it("leaves out picked crew who hold no position today", () => {
+    expect(card(content, "summer-camps").profiles.map((p) => p.name)).not.toContain("Avery Former");
+    const then = buildContent(fixtures, "2021-01-01");
+    expect(card(then, "summer-camps").profiles.map((p) => p.name)).toContain("Avery Former");
+  });
+
+  it("builds Our Crew's lists in order, each by name, with the list's positions each holds", () => {
     expect(content.crewLists.map((l) => [l.title, l.profiles.map((p) => `${p.name}: ${p.title}`)])).toEqual([
       ["Staff", ["Casey Example: Program Director", "Riley Placeholder: Head Coach"]],
-      ["Coaches", ["Riley Placeholder: Head Coach"]],
-      ["Instructors", ["Morgan: Sailing Instructor", "Riley Placeholder: Sailing Instructor, Head Coach"]],
+      ["Coaches & Instructors", ["Morgan: Sailing Instructor", "Riley Placeholder: Sailing Instructor, Head Coach"]],
       ["Volunteers", ["Jordan Sample: Board Chair"]],
     ]);
   });
