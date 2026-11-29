@@ -88,10 +88,9 @@ Every word and picture on the site comes from Directus. Change content there, no
 - `src/pages/calendar/` is the calendar ([cyc-seattle/platform#124](https://github.com/cyc-seattle/platform/issues/124)):
   `/calendar`, and one page per group and program with something on it, such as `/calendar/race-teams`, so its filter
   needs no JavaScript. `src/lib/calendar.ts` makes it from the catalog's activities and the regional calendars on the
-  website. A group's calendar shows the calendars it, a group above it, or a group in it follows. Sessions show as
-  blocks: on one day, a program's block is one item, named for the nearest group with a page ("Opti Race Team
-  Practice" for a race team). Each page has an iCal feed beside it, `/calendar.ics` and `/calendar/<filter>.ics`
-  (`src/lib/feed.ts`), with UIDs that stay the same between builds. `firebase.json` serves the feeds as `text/calendar`
+  website. A group's calendar shows the calendars it, a group above it, or a group in it follows. A program shows once a
+  day, under its own name, from its first start to its last end. Each page has an iCal feed beside it, `/calendar.ics`
+  and `/calendar/<filter>.ics` (`src/lib/feed.ts`), with UIDs that stay the same between builds. `firebase.json` serves the feeds as `text/calendar`
   and caches them for five minutes.
 - `src/lib/forms.ts` says where the two forms post, both under `mail.cyccommunitysailing.org`
   ([cyc-seattle/csc-website#9](https://github.com/cyc-seattle/csc-website/issues/9)). Contact Us posts to the

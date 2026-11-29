@@ -29,8 +29,6 @@ export interface CalendarItem {
   boatClasses: string[];
   /** The keys of the calendars it shows on, besides everything's. */
   shows: Set<string>;
-  /** A session's block: the sessions on one day that show as one item (`blocks`). */
-  block: { id: Id; title: string; href: string | undefined } | undefined;
 }
 
 /** What a calendar can be narrowed to: a group or program with a page. */
@@ -107,15 +105,6 @@ export function buildCalendar(
     const chain = ancestors(program.program_group_id);
     const home = chain.find((g) => groupKey(g) !== undefined);
     const page = program.website_slug ? `/program/${program.website_slug}` : home && `/${groupKey(home)}`;
-    // A program's block is the nearest group with a page, such as Opti Race Team, whose programs practice together.
-    const group = home ? groups.get(home)! : undefined;
-    const block = group
-      ? {
-          id: group.id,
-          title: group.kind === "race_team" ? `${group.name} Practice` : group.name,
-          href: `/${group.website_slug}`,
-        }
-      : { id: program.id, title: program.name, href: page };
     // Two sections of a program on one day show as one, from the first start to the last end.
     const starts = times.map((t) => t[0]).sort();
     const ends = times.map((t) => t[1]).sort();
@@ -138,7 +127,6 @@ export function buildCalendar(
       shows: new Set(
         [programKey(program.website_slug), ...chain.map(groupKey)].filter((k): k is string => k !== undefined),
       ),
-      block,
     };
   });
 
@@ -192,7 +180,6 @@ export function buildCalendar(
           .filter((n) => n !== undefined)
           .sort(),
         shows: cal.shows,
-        block: undefined,
       },
     ];
   });
@@ -226,37 +213,6 @@ export function buildCalendar(
   };
   visit(undefined);
   return { items, filters };
-}
-
-/**
- * Joins the sessions of a block on one day into one item, from the first start to the last end, such as Opti Race
- * Team Practice for each of the team's programs. Its UID is the block's and the day's, so it's the same in every feed.
- */
-export function blocks(items: CalendarItem[]): CalendarItem[] {
-  const out: CalendarItem[] = [];
-  const open = new Map<string, CalendarItem>();
-  for (const item of items) {
-    if (!item.block) {
-      out.push(item);
-      continue;
-    }
-    const key = `${item.block.id}/${item.startsOn}`;
-    const merged = open.get(key);
-    if (merged) {
-      if (item.startTime && (!merged.startTime || item.startTime < merged.startTime)) merged.startTime = item.startTime;
-      if (item.endTime && (!merged.endTime || item.endTime > merged.endTime)) merged.endTime = item.endTime;
-      continue;
-    }
-    const fresh = {
-      ...item,
-      uid: `block-${item.block.id}-${item.startsOn}`,
-      title: item.block.title,
-      href: item.block.href,
-    };
-    open.set(key, fresh);
-    out.push(fresh);
-  }
-  return out.sort(byStart);
 }
 
 const byStart = (a: CalendarItem, b: CalendarItem) =>

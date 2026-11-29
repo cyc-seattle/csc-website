@@ -5,7 +5,6 @@
 // them; without it, every month is on the page, one after another.
 import CalendarDays from "./CalendarDays.astro";
 import {
-  blocks,
   monthTitle,
   monthWeeks,
   runsByMonth,
@@ -19,7 +18,7 @@ import {
 interface Props {
   items: CalendarItem[];
 }
-const merged = blocks(Astro.props.items);
+const merged = Astro.props.items;
 const all = toRuns(merged);
 const months = runsByMonth(merged);
 const short = (r: Run) => (r.startTime ? timeRange(r.startTime, r.endTime).replace(/ [AP]M/g, "") : "");

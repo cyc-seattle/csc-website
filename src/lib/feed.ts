@@ -3,7 +3,7 @@
 
 import { ICalCalendar, ICalEventStatus } from "ical-generator";
 import { tzlib_get_ical_block } from "timezones-ical-library";
-import { addDays, blocks, type CalendarItem } from "./calendar.ts";
+import { addDays, type CalendarItem } from "./calendar.ts";
 
 const ZONE = "America/Los_Angeles";
 const DOMAIN = "cyccommunitysailing.org";
@@ -22,7 +22,7 @@ export function feed(items: CalendarItem[], name: string, site: URL): string {
   const cal = new ICalCalendar({ name, prodId: { company: DOMAIN, product: "calendar" }, ttl: 60 * 60 });
   cal.x("X-WR-TIMEZONE", ZONE);
   const stamp = new Date();
-  for (const item of blocks(items)) {
+  for (const item of items) {
     const allDay = !item.startTime;
     const details = [
       item.calendar,

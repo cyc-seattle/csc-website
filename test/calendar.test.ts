@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { blocks, buildCalendar, monthWeeks, runs, runsByMonth, timeRange } from "../src/lib/calendar.ts";
+import { buildCalendar, monthWeeks, runs, runsByMonth, timeRange } from "../src/lib/calendar.ts";
 import { feed } from "../src/lib/feed.ts";
 import type { Snapshot } from "../src/lib/snapshot.ts";
 
@@ -61,29 +61,6 @@ describe("buildCalendar", () => {
   });
 });
 
-describe("blocks", () => {
-  it("joins a team's programs on one day into its practice, from the first start to the last end", () => {
-    const saturday = blocks(calendar.items.filter((i) => i.shows.has("opti-race-team") && i.startsOn === "2027-03-06"));
-    expect(saturday.filter((i) => !i.calendar)).toEqual([
-      expect.objectContaining({
-        uid: "block-00000000-0000-4000-8012-000000000001-2027-03-06",
-        title: "Opti Race Team Practice",
-        href: "/opti-race-team",
-        startTime: "09:00:00",
-        endTime: "13:30:00",
-      }),
-    ]);
-  });
-
-  it("names a group that isn't a race team as it is", () => {
-    expect(blocks(titled("Learn to Sail"))[0]!.title).toBe("Summer Camps");
-  });
-
-  it("leaves events alone", () => {
-    expect(blocks(titled("Frostbite Regatta"))).toEqual(titled("Frostbite Regatta"));
-  });
-});
-
 describe("feed", () => {
   const ics = feed(
     calendar.items.filter((i) => i.shows.has("opti-race-team")),
@@ -91,10 +68,10 @@ describe("feed", () => {
     new URL("https://cyccommunitysailing.org"),
   );
 
-  it("gives each block and event a stable UID", () => {
+  it("gives each program's day and each event a stable UID", () => {
     expect(ics).toContain("UID:events-00000000-0000-4000-801e-000000000001@cyccommunitysailing.org");
     expect(ics.replace(/\r\n /g, "")).toContain(
-      "UID:block-00000000-0000-4000-8012-000000000001-2027-03-01@cyccommunitysailing.org",
+      "UID:program-00000000-0000-4000-8009-000000000004-2027-03-01@cyccommunitysailing.org",
     );
   });
 
