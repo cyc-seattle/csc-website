@@ -152,3 +152,34 @@ test("an album opens without JavaScript, at its first photo", async ({ browser }
   await expect(page.getByRole("dialog", { name: "Gallery" })).toBeVisible();
   await context.close();
 });
+
+test("the calendar shows a month at a time, and steps through them", async ({ page }) => {
+  await page.goto("/calendar/race-teams#m-2027-03");
+  const months = page.locator("[data-month]:visible");
+  await expect(months).toHaveCount(1);
+  await expect(months.getByRole("heading", { level: 2 })).toHaveText("March 2027");
+  await months.getByRole("button", { name: "Next month" }).click();
+  await expect(page.locator("[data-month]:visible").getByRole("heading", { level: 2 })).toHaveText("April 2027");
+  expect(new URL(page.url()).hash).toBe("#m-2027-04");
+});
+
+test("the calendar lists every month without JavaScript", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto("/calendar");
+  expect(await page.locator("[data-month]:visible").count()).toBeGreaterThan(1);
+  await expect(page.getByRole("button", { name: "Next month" })).toHaveCount(0);
+  await context.close();
+});
+
+test("each calendar's Subscribe offers its own feed", async ({ page }) => {
+  await page.goto("/calendar/race-teams");
+  await page.getByText("Subscribe", { exact: true }).click();
+  const google = await page.getByRole("link", { name: "Google Calendar" }).getAttribute("href");
+  expect(google).toBe(
+    `https://calendar.google.com/calendar/render?cid=${encodeURIComponent("webcal://cyccommunitysailing.org/calendar/race-teams.ics")}`,
+  );
+  const ics = await page.request.get("/calendar/race-teams.ics");
+  expect(ics.ok()).toBe(true);
+  expect(await ics.text()).toMatch(/^BEGIN:VCALENDAR/);
+});

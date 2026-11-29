@@ -1,0 +1,164 @@
+---
+// The calendar, a month at a time: the month's grid, Monday first, then what's on that month as a list. Anything over
+// several days, such as a camp's week or a regatta, is a bar across its days. On a phone, the grid's items are
+// colored marks, and the list says what they are. src/scripts/calendar.js shows one month with buttons to step through
+// them; without it, every month is on the page, one after another.
+import CalendarDays from "./CalendarDays.astro";
+import {
+  blocks,
+  monthTitle,
+  monthWeeks,
+  runsByMonth,
+  runs as toRuns,
+  timeRange,
+  WEEKDAYS,
+  type CalendarItem,
+  type Run,
+} from "../lib/content.ts";
+
+interface Props {
+  items: CalendarItem[];
+}
+const merged = blocks(Astro.props.items);
+const all = toRuns(merged);
+const months = runsByMonth(merged);
+const short = (r: Run) => (r.startTime ? timeRange(r.startTime, r.endTime).replace(/ [AP]M/g, "") : "");
+
+function layout(week: (string | undefined)[]) {
+  const days = week.filter((d) => d !== undefined);
+  const first = days[0]!;
+  const lastDay = days.at(-1)!;
+  const col = (d: string) => week.indexOf(d) + 1;
+  const bars = all
+    .filter((r) => r.days.length > 1 && r.startsOn <= lastDay && r.endsOn >= first)
+    .map((r) => {
+      const from = r.startsOn < first ? first : r.startsOn;
+      const to = r.endsOn > lastDay ? lastDay : r.endsOn;
+      return { r, start: col(from), span: col(to) - col(from) + 1, cont: r.startsOn < first, more: r.endsOn > lastDay };
+    });
+  // Each bar takes the first lane free across its days.
+  const lanes: number[][] = [];
+  const placed = bars.map((b) => {
+    let lane = lanes.findIndex((l) => l.every((c) => c < b.start || c >= b.start + b.span));
+    if (lane < 0) lane = lanes.push([]) - 1;
+    for (let c = b.start; c < b.start + b.span; c++) lanes[lane]!.push(c);
+    return { ...b, lane };
+  });
+  const singles = (d: string) => all.filter((r) => r.days.length === 1 && r.startsOn === d);
+  return { placed, lanes: lanes.length, singles };
+}
+const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
+---
+
+<div data-calendar class="space-y-10">
+  {months.length === 0 && <p class="card px-5 py-4 text-slate-500">Nothing on the calendar yet.</p>}
+  {months.map(({ month, runs }, i) => (
+    <section id={`m-${month}`} data-month={month} class="scroll-mt-28 space-y-4">
+      <div class="card p-3 sm:p-4">
+        <div class="mb-2 flex items-center gap-2">
+          <button
+            type="button"
+            data-month-step="-1"
+            hidden
+            disabled={i === 0}
+            class="flex size-9 items-center justify-center rounded-full text-2xl leading-none font-black text-navy hover:bg-tint disabled:opacity-25"
+            aria-label="Last month"
+          >
+            ‹
+          </button>
+          <h2 class="flex-1 text-xl font-black text-navy">{monthTitle(month)}</h2>
+          <button
+            type="button"
+            data-month-step="1"
+            hidden
+            disabled={i === months.length - 1}
+            class="flex size-9 items-center justify-center rounded-full text-2xl leading-none font-black text-navy hover:bg-tint disabled:opacity-25"
+            aria-label="Next month"
+          >
+            ›
+          </button>
+        </div>
+        <div class="grid grid-cols-7 border-b-2 border-navy text-xs font-black tracking-wider text-navy uppercase">
+          {WEEKDAYS.map((d) => (
+            <span class="px-1 pb-1 sm:px-2">
+              <span class="sm:hidden">{d[0]}</span>
+              <span class="max-sm:hidden">{d}</span>
+            </span>
+          ))}
+        </div>
+        {monthWeeks(month).map((week) => {
+          const { placed, lanes, singles } = layout(week);
+          return (
+            <div
+              class="grid grid-cols-7 border-b border-line"
+              style={`grid-template-rows:${["auto", ...Array<string>(lanes).fill("auto"), "1fr"].join(" ")}`}
+            >
+              {week.map((d, i) => (
+                <div
+                  class:list={["min-h-12 sm:min-h-24", d ? "bg-white" : "bg-tint", i > 0 && "border-l border-line"]}
+                  style={`grid-column:${i + 1};grid-row:1 / -1`}
+                />
+              ))}
+              {week.map((d, i) => (
+                <span
+                  class:list={[
+                    "z-[1] px-1 pt-1 text-xs font-bold sm:px-2 sm:text-sm",
+                    d === today ? "text-signal" : "text-slate-500",
+                  ]}
+                  style={`grid-column:${i + 1};grid-row:1`}
+                >
+                  {d && (singles(d).length > 0 ? <a href={`#d-${d}`}>{Number(d.slice(8))}</a> : Number(d.slice(8)))}
+                </span>
+              ))}
+              {placed.map(({ r, start, span, lane, cont, more }) => (
+                <a
+                  href={`#d-${r.startsOn}`}
+                  class:list={[
+                    "z-[1] mb-0.5 truncate px-2 text-xs font-bold text-white max-sm:h-1.5 sm:mx-1 sm:mb-1 sm:py-0.5",
+                    !cont && "rounded-l sm:ml-1",
+                    !more && "rounded-r sm:mr-1",
+                    r.cancelled && "line-through opacity-50",
+                  ]}
+                  style={`grid-column:${start} / span ${span};grid-row:${lane + 2};background:${r.color}`}
+                  title={r.title}
+                >
+                  <span class="max-sm:hidden">
+                    {r.cancelled ? "Cancelled: " : ""}
+                    {r.title}
+                    {r.startTime && <span class="font-normal opacity-80"> {short(r)}</span>}
+                  </span>
+                </a>
+              ))}
+              {week.map((d, i) =>
+                d ? (
+                  <div class="z-[1] space-y-1 px-1 pb-2" style={`grid-column:${i + 1};grid-row:${lanes + 2}`}>
+                    {singles(d).map((r) => (
+                      <a
+                        href={`#d-${d}`}
+                        class:list={[
+                          "block rounded border-l-4 bg-tint px-1.5 py-0.5 text-xs leading-tight hover:bg-sea max-sm:h-1.5 max-sm:border-l-0 max-sm:bg-(--dot) max-sm:p-0",
+                          r.cancelled && "line-through opacity-60",
+                        ]}
+                        style={`border-color:${r.color};--dot:${r.color}`}
+                        title={r.title}
+                      >
+                        <span class="max-sm:hidden">
+                          <span class="block font-bold text-navy">{r.title}</span>
+                          <span class="text-slate-500">
+                            {r.cancelled ? "Cancelled" : timeRange(r.startTime, r.endTime)}
+                          </span>
+                        </span>
+                      </a>
+                    ))}
+                  </div>
+                ) : null,
+              )}
+            </div>
+          );
+        })}
+      </div>
+      <CalendarDays runs={runs} columns />
+    </section>
+  ))}
+</div>
+<script src="../scripts/calendar.js"></script>

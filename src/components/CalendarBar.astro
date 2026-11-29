@@ -1,0 +1,77 @@
+---
+// The calendar's filter and Subscribe. Each filter is a page of its own, so it needs no JavaScript: the top row is
+// everything and the top-level groups, and below it a row of what's in the chosen one and each group above it.
+// Subscribe offers the chosen calendar's feed to Google, to Apple and Outlook by webcal, or as a link.
+import { icons } from "../lib/icons.ts";
+import type { CalendarFilter } from "../lib/content.ts";
+
+interface Props {
+  filters: CalendarFilter[];
+  current: CalendarFilter | undefined;
+}
+const { filters, current } = Astro.props;
+const byKey = new Map(filters.map((f) => [f.key, f]));
+const top = (f: CalendarFilter): CalendarFilter => (f.parent && byKey.has(f.parent) ? top(byKey.get(f.parent)!) : f);
+const root = current && top(current);
+// A row for the chosen one and each group above it, below the top row: what's in each.
+const chain: CalendarFilter[] = [];
+for (let f = current; f; f = f.parent ? byKey.get(f.parent) : undefined) chain.unshift(f);
+const rows = chain
+  .map((f) => ({ f, children: filters.filter((c) => c.parent === f.key) }))
+  .filter((r) => r.children.length > 0);
+const href = (f: CalendarFilter | undefined) => (f ? f.href : "/calendar");
+
+const feed = new URL(current ? `${current.href}.ics` : "/calendar.ics", Astro.site);
+const webcal = feed.href.replace(/^https:/, "webcal:");
+const google = `https://calendar.google.com/calendar/render?cid=${encodeURIComponent(webcal)}`;
+const chip = "rounded-full border px-3.5 py-1.5 text-sm font-bold transition";
+const on = "border-navy bg-navy text-white";
+const off = "border-line bg-white text-navy hover:border-navy";
+---
+
+<div class="card relative z-10 overflow-visible! p-4 sm:px-5">
+  <div class="flex flex-wrap items-start gap-3">
+    <nav class="flex min-w-0 flex-1 flex-wrap gap-2" aria-label="Filter the calendar">
+      <a class:list={[chip, current ? off : on]} href={href(undefined)}>
+        Everything
+      </a>
+      {filters
+        .filter((f) => f.parent === undefined)
+        .map((f) => (
+          <a class:list={[chip, root?.key === f.key ? on : off]} href={href(f)}>
+            {f.title}
+          </a>
+        ))}
+    </nav>
+    <details class="group relative max-sm:w-full">
+      <summary class="button-quiet cursor-pointer list-none gap-2 max-sm:w-full [&::-webkit-details-marker]:hidden">
+        <span class="size-5" set:html={icons.calendar} />
+        Subscribe
+      </summary>
+      <div class="card absolute right-0 z-20 mt-2 w-80 space-y-1 p-3 max-sm:static max-sm:w-full">
+        <a class="block rounded px-3 py-2 font-bold text-navy hover:bg-tint" href={google}>
+          Google Calendar
+        </a>
+        <a class="block rounded px-3 py-2 font-bold text-navy hover:bg-tint" href={webcal}>
+          Apple Calendar or Outlook
+        </a>
+        <p class="px-3 pt-2 text-xs text-slate-500">Anything else: subscribe to this link.</p>
+        <p class="mx-3 rounded border border-line bg-tint px-2 py-1 font-mono text-xs break-all select-all">
+          {feed.href}
+        </p>
+      </div>
+    </details>
+  </div>
+  {rows.map(({ f, children }) => (
+    <nav class="mt-3 flex flex-wrap gap-2 border-t border-line pt-3" aria-label={`Filter ${f.title}`}>
+      <a class:list={[chip, current === f ? on : off]} href={href(f)}>
+        All {f.title}
+      </a>
+      {children.map((c) => (
+        <a class:list={[chip, chain.includes(c) ? on : off]} href={href(c)}>
+          {c.title}
+        </a>
+      ))}
+    </nav>
+  ))}
+</div>
