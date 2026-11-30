@@ -1,6 +1,6 @@
 // Turns the snapshot's Directus rows into what the pages show. Pure, so the tests run it on the fixtures.
 
-import type { Id, Link, ProgramGroupRow, ProgramRow, Snapshot } from "./snapshot.ts";
+import type { CrewMemberRow, Id, Link, ProgramGroupRow, ProgramRow, Snapshot } from "./snapshot.ts";
 
 /** A page's registration notice: none while it's open, or coming soon, with a link to the newsletter. */
 export type Status = "open" | "coming_soon";
@@ -248,61 +248,88 @@ export function crewName(person: { first_name: string | null; last_name: string 
   return full && last ? `${first} ${last}` : first;
 }
 
+type CrewSnapshot = Pick<Snapshot, "crew_members" | "crew_terms" | "crew_positions" | "people">;
+
+/** The crew on the website who hold a position on `today`, each with the positions they hold, by the name shown. */
+function currentCrew(snapshot: CrewSnapshot, today: string) {
+  const people = new Map(snapshot.people.map((p) => [p.id, p]));
+  const held = new Map<Id, Set<Id>>();
+  for (const t of snapshot.crew_terms) {
+    if ((t.starts_on === null || t.starts_on <= today) && (t.ends_on === null || t.ends_on >= today))
+      held.set(t.crew_member_id, (held.get(t.crew_member_id) ?? new Set()).add(t.position_id));
+  }
+  return new Map(
+    snapshot.crew_members
+      .flatMap((member) => {
+        const person = people.get(member.person_id);
+        const name = person ? crewName(person, member.show_full_name) : "";
+        const positions = held.get(member.id);
+        return name && positions ? [{ member, name, positions }] : [];
+      })
+      .toSorted((a, b) => a.name.localeCompare(b.name))
+      .map((c) => [c.member.id, c]),
+  );
+}
+
+function profile(c: { member: CrewMemberRow; name: string }, titles: string[]): Profile {
+  return {
+    id: c.member.id,
+    name: c.name,
+    title: titles.join(", "),
+    bio: c.member.website_bio ?? "",
+    photo: c.member.website_photo ?? undefined,
+  };
+}
+
 /**
- * Each list on Our Crew, in order: for each of its positions in turn, the crew members in it on `today`, by the name
- * shown. Someone in two of a list's positions is one card, at the first, with both titles.
+ * Each list on Our Crew, in order: the crew members in any of its positions on `today`, by the name shown, each with
+ * the list's positions they hold, in the list's order.
  */
 export function crewLists(
-  snapshot: Pick<
-    Snapshot,
-    | "website_crew_sections"
-    | "website_crew_sections_positions"
-    | "crew_members"
-    | "crew_terms"
-    | "crew_positions"
-    | "people"
-  >,
+  snapshot: Pick<Snapshot, "website_crew_sections" | "website_crew_sections_positions"> & CrewSnapshot,
   today: string,
 ): CrewList[] {
-  const people = new Map(snapshot.people.map((p) => [p.id, p]));
   const positions = new Map(snapshot.crew_positions.map((p) => [p.id, p.name]));
-  const members = new Map(snapshot.crew_members.map((m) => [m.id, m]));
-  const current = snapshot.crew_terms.filter(
-    (t) => (t.starts_on === null || t.starts_on <= today) && (t.ends_on === null || t.ends_on >= today),
-  );
+  const crew = [...currentCrew(snapshot, today).values()];
   return snapshot.website_crew_sections.toSorted(bySort).map((section): CrewList => {
-    const cards = new Map<Id, Profile>();
-    for (const link of snapshot.website_crew_sections_positions
-      .filter((l) => l.section_id === section.id)
-      .toSorted(bySort)) {
-      const title = positions.get(link.position_id);
-      if (title === undefined) continue;
-      const holders = current
-        .filter((t) => t.position_id === link.position_id)
-        .flatMap((t) => {
-          const member = members.get(t.crew_member_id);
-          const person = member && people.get(member.person_id);
-          const name = member && person ? crewName(person, member.show_full_name) : "";
-          return member && name ? [{ member, name }] : [];
-        })
-        .toSorted((a, b) => a.name.localeCompare(b.name));
-      for (const { member, name } of holders) {
-        const card = cards.get(member.id);
-        if (card) {
-          if (!card.title.split(", ").includes(title)) card.title = `${card.title}, ${title}`;
-          continue;
-        }
-        cards.set(member.id, {
-          id: member.id,
-          name,
-          title,
-          bio: member.website_bio ?? "",
-          photo: member.website_photo ?? undefined,
-        });
-      }
-    }
-    return { id: section.id, title: section.title, profiles: [...cards.values()] };
+    const listed = snapshot.website_crew_sections_positions
+      .filter((l) => l.section_id === section.id && positions.has(l.position_id))
+      .toSorted(bySort)
+      .map((l) => l.position_id);
+    const profiles = crew.flatMap((c) => {
+      const titles = listed.filter((id) => c.positions.has(id)).map((id) => positions.get(id)!);
+      return titles.length > 0 ? [profile(c, titles)] : [];
+    });
+    return { id: section.id, title: section.title, profiles };
   });
+}
+
+/** The crew picked for each group who hold a position on `today`, by the name shown, with every position they hold. */
+export function groupCrew(
+  snapshot: Pick<Snapshot, "website_program_group_crew"> & CrewSnapshot,
+  today: string,
+): Map<Id, Profile[]> {
+  const positions = new Map(snapshot.crew_positions.map((p) => [p.id, p.name]));
+  const crew = currentCrew(snapshot, today);
+  const picked = new Map<Id, Set<Id>>();
+  for (const l of snapshot.website_program_group_crew)
+    picked.set(l.program_group_id, (picked.get(l.program_group_id) ?? new Set()).add(l.crew_member_id));
+  return new Map(
+    [...picked].map(([group, members]) => [
+      group,
+      [...crew.values()]
+        .filter((c) => members.has(c.member.id))
+        .map((c) =>
+          profile(
+            c,
+            [...c.positions]
+              .map((id) => positions.get(id))
+              .filter((n) => n !== undefined)
+              .toSorted(),
+          ),
+        ),
+    ]),
+  );
 }
 
 function action(label: string | null, url: string | null): Action | undefined {
@@ -897,7 +924,7 @@ export function programPages(
   >,
   today: string,
   topics: Map<Id, FaqTopic>,
-  crew: Map<Id, CrewList>,
+  crew: Map<Id, Profile[]>,
 ): { groups: Group[]; programs: Program[] } {
   const parents = groupParents(snapshot.program_groups);
   const groupOf = (p: ProgramRow) =>
@@ -920,6 +947,15 @@ export function programPages(
     return undefined;
   };
 
+  /** The crew picked on the nearest group with any, from `id` up. */
+  const crewAbove = (id: Id | undefined): Profile[] => {
+    for (let at = id; at !== undefined; at = parents.get(at)) {
+      const picked = crew.get(at);
+      if (picked && picked.length > 0) return picked;
+    }
+    return [];
+  };
+
   const page = (
     row: ProgramRow | ProgramGroupRow,
     href: string,
@@ -927,6 +963,7 @@ export function programPages(
     gallery: Id[],
     faqs: Id[],
     parent: ProgramGroupRow | undefined,
+    profiles: Profile[],
   ): Program => {
     const mins = covered.map((c) => c.min_age).filter((a) => a !== null);
     const maxes = covered.map((c) => c.max_age).filter((a) => a !== null);
@@ -957,7 +994,7 @@ export function programPages(
       opensOn: undefined,
       gallery,
       faqTopics: faqs.map((id) => topics.get(id)).filter((t) => t !== undefined),
-      profiles: (row.website_crew_section_id && crew.get(row.website_crew_section_id)?.profiles) || [],
+      profiles,
       parent: parent && { label: parent.name, href: `/${parent.website_slug}` },
     };
   };
@@ -982,6 +1019,7 @@ export function programPages(
             (l) => l.topic_id,
           ),
           pageAbove(groupOf(p)),
+          crewAbove(groupOf(p)),
         ),
       ]),
   );
@@ -1002,6 +1040,7 @@ export function programPages(
           (l) => l.topic_id,
         ),
         pageAbove(parents.get(g.id)),
+        crewAbove(g.id),
       ),
     ]),
   );
@@ -1118,9 +1157,8 @@ export function buildContent(snapshot: Snapshot, today: string): Content {
   const topics = faqTopics(snapshot);
 
   const lists = crewLists(snapshot, today);
-  const listById = new Map(lists.map((l) => [l.id, l]));
 
-  const { groups, programs } = programPages(snapshot, today, topics, listById);
+  const { groups, programs } = programPages(snapshot, today, topics, groupCrew(snapshot, today));
   checkAddresses(snapshot.program_groups, snapshot.website_pages);
 
   const pages = snapshot.website_pages.map((p): Page => ({
