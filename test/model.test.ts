@@ -88,6 +88,7 @@ describe("registerHref", () => {
   const open = {
     camp: "2027 Spring",
     registerUrl: "https://theclubspot.com/register/camp/c1/class",
+    opensOn: undefined,
     ended: false,
     rows: [],
   };
@@ -120,10 +121,33 @@ describe("what's on sale", () => {
     ]);
   });
 
-  it("is coming before its camp takes registrations", () => {
+  it("says when registration opens, before a scheduled camp's window", () => {
     const camp = program("learn-to-sail");
     expect(camp.registration).toBe("coming");
-    expect(camp.dates[0]).toMatchObject({ registerUrl: undefined });
+    expect(camp.dates[0]).toMatchObject({ registerUrl: undefined, opensOn: "2027-02-22" });
+  });
+
+  it("follows a class's own window, and says when its registration has closed", () => {
+    const week = fixtures.offerings.find((o) => o.name === "Week 1")!;
+    const withClass = (open: boolean, closes: string | null) => ({
+      ...fixtures,
+      offerings: fixtures.offerings.map((o) => (o.id === week.id ? { ...o, clubspot_class_id: "guppies" } : o)),
+      clubspot_classes: [
+        { id: "guppies", registration_open: open, registration_opens_at: null, registration_closes_at: closes },
+      ],
+      clubspot_camps: fixtures.clubspot_camps.map((c) => (c.id === "summer2027" ? { ...c, public: true } : c)),
+    });
+    const rows = (snapshot: typeof fixtures) =>
+      buildContent(snapshot, today).programs.find((p) => p.slug === "learn-to-sail")!.dates[0]!.rows;
+    // Its own window is open while its camp's isn't yet.
+    expect(rows(withClass(true, null)).map((r) => [r.name, r.registerUrl !== undefined])).toEqual([
+      ["Week 1", true],
+      ["Week 2", false],
+    ]);
+    expect(rows(withClass(false, "2026-11-01T00:00:00.000Z"))[0]).toMatchObject({
+      spots: "Registration closed",
+      registerUrl: undefined,
+    });
   });
 
   it("takes no registrations, and shows no spots left, in a camp Clubspot doesn't list", () => {
@@ -210,10 +234,10 @@ describe("what's on sale", () => {
     expect(program("ilca-race-team")).toMatchObject({ dates: [], registration: "none", ages: "" });
   });
 
-  it("opens a page when something on it takes registrations, and is coming soon when the rest wait", () => {
+  it("opens a page when something on it takes registrations, and says when the rest open", () => {
     expect(program("race-teams").status).toBe("open");
-    expect(program("summer-camps")).toMatchObject({ status: "coming_soon" });
-    expect(program("doublehanded-race-team")).toMatchObject({ status: "coming_soon" });
+    expect(program("summer-camps")).toMatchObject({ status: "coming_soon", opensOn: "2027-02-22" });
+    expect(program("doublehanded-race-team")).toMatchObject({ status: "coming_soon", opensOn: "2027-01-10" });
     expect(pageStatus(["coming", "coming"])).toBe("coming_soon");
     expect(pageStatus(["coming", "none"])).toBe("open");
     expect(pageStatus([])).toBe("open");
@@ -568,6 +592,7 @@ describe("looseSeasons", () => {
     {
       camp: "2027 Winter Singlehanded Race Teams",
       registerUrl: undefined,
+      opensOn: undefined,
       ended: false,
       rows: [
         row("Opti Race Team", "Entire Program", [3, 6]),

@@ -14,7 +14,7 @@ const { program: p } = Astro.props as { program: Program };
 
 <Base title={p.title} description={p.summary} shareImage={p.cardImage}>
   <Banner title={p.title} image={p.banner ?? p.cardImage} />
-  <Notice status={p.status} past={pastYear(p.dates)} />
+  <Notice status={p.status} opensOn={p.opensOn} past={pastYear(p.dates)} />
   <ProgramDetails program={p} dates={p.dates} />
   <PageEnd page={p} />
 </Base>

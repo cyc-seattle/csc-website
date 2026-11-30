@@ -8,6 +8,7 @@ const offering: OfferingRow = {
   price_cents: 67_500,
   capacity: 12,
   confirmed_count: 0,
+  clubspot_class_id: null,
 };
 
 const week8: SessionRow = {

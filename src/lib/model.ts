@@ -56,7 +56,7 @@ export interface DateRow {
   startsOn: string | null;
   endsOn: string | null;
   priceCents: number | null;
-  /** Such as "3 spots left", or empty when Clubspot doesn't say. */
+  /** Such as "3 spots left", "Registration closed" once its window has shut, or empty when Clubspot doesn't say. */
   spots: string;
   /** How many spots are left, 0 when it's full, or null when Clubspot doesn't say. */
   left: number | null;
@@ -66,7 +66,7 @@ export interface DateRow {
   schedule: Meeting[];
   /** Whether it's over, shown because its program's next season isn't on sale yet. */
   ended: boolean;
-  /** Its Clubspot camp's sign-up page, while the camp takes registrations and it isn't over. */
+  /** Its Clubspot camp's sign-up page, while its class takes registrations and it isn't over. */
   registerUrl: string | undefined;
 }
 
@@ -83,8 +83,10 @@ export interface Meeting {
 export interface DateGroup {
   /** The camp's name. */
   camp: string;
-  /** Its Clubspot camp's sign-up page, while the camp takes registrations and something on it isn't over. */
+  /** Its Clubspot camp's sign-up page, while something on it takes registrations and isn't over. */
   registerUrl: string | undefined;
+  /** When registration opens, as `YYYY-MM-DD`, while a scheduled camp's window for it is ahead. */
+  opensOn: string | undefined;
   /** Whether all of it is over: a last season, shown until its program's next is on sale. */
   ended: boolean;
   rows: DateRow[];
@@ -123,6 +125,8 @@ export interface Program {
   registration: Registration;
   /** Its notice (`pageStatus`). */
   status: Status;
+  /** When registration opens, while it's coming soon and that's known. */
+  opensOn: string | undefined;
   gallery: Id[];
   faqTopics: FaqTopic[];
   profiles: Profile[];
@@ -414,7 +418,7 @@ const clubspot = (campId: string) => `https://theclubspot.com/register/camp/${ca
  * camp whose offerings of it ended last (cyc-seattle/csc-website#30).
  */
 export function programDates(
-  snapshot: Pick<Snapshot, "programs" | "offerings" | "offering_schedule" | "clubspot_camps">,
+  snapshot: Pick<Snapshot, "programs" | "offerings" | "offering_schedule" | "clubspot_camps" | "clubspot_classes">,
   programIds: Id[],
   today: string,
 ): DateGroup[] {
@@ -422,6 +426,7 @@ export function programDates(
   // An offering belongs to a product, and a product is one program at most.
   const programName = new Map(snapshot.programs.map((p) => [p.product_id, p.name]));
   const camps = new Map(snapshot.clubspot_camps.map((c) => [c.id, c]));
+  const classes = new Map(snapshot.clubspot_classes.map((c) => [c.id, c]));
   // One with no end date, such as an old season Clubspot never dated, can't be placed in time. The build also reads
   // offerings that aren't on sale, for the calendar (cyc-seattle/platform#124); one is on sale only in a camp it reads.
   const dated = snapshot.offerings.filter(
@@ -445,11 +450,19 @@ export function programDates(
     const camp = o.clubspot_camp_id ? camps.get(o.clubspot_camp_id) : undefined;
     if (camp === undefined) continue;
     const ended = o.ends_on! < today;
+    // A class with no window of its own follows its camp's (cyc-seattle/platform#430).
+    const own = o.clubspot_class_id ? classes.get(o.clubspot_class_id) : undefined;
+    const open = own?.registration_open ?? camp.registration_open;
+    const scheduled = camp.registration_status === "scheduled" && !open && !ended;
+    const opens = (own?.registration_opens_at ?? camp.registration_opens_at)?.slice(0, 10);
+    const closes = (own?.registration_closes_at ?? camp.registration_closes_at)?.slice(0, 10);
+    const opensOn = scheduled && opens !== undefined && opens >= today ? opens : undefined;
+    const shut = scheduled && closes !== undefined && closes <= today;
     // A camp can hold one program's last season beside another's current one.
-    const registerUrl = camp.public && !camp.registration_closed && !ended ? clubspot(camp.id) : undefined;
+    const registerUrl = camp.public && open && !ended ? clubspot(camp.id) : undefined;
     let group = groups.get(camp.id);
     if (group === undefined) {
-      group = { camp: camp.name, registerUrl, ended, rows: [] };
+      group = { camp: camp.name, registerUrl, opensOn, ended, rows: [] };
       groups.set(camp.id, group);
     }
     group.rows.push({
@@ -459,7 +472,12 @@ export function programDates(
       endsOn: o.ends_on,
       priceCents: o.price_cents,
       // Spots left mean nothing once it's over, or in a camp Clubspot doesn't list.
-      spots: camp.public && !ended ? spotsLeft(o.capacity, o.confirmed_count, camp.hide_spots_left) : "",
+      spots:
+        camp.public && !ended
+          ? shut
+            ? "Registration closed"
+            : spotsLeft(o.capacity, o.confirmed_count, camp.hide_spots_left)
+          : "",
       left: camp.public && !ended ? left(o.capacity, o.confirmed_count, camp.hide_spots_left) : null,
       product: o.product_id,
       schedule: snapshot.offering_schedule
@@ -470,6 +488,7 @@ export function programDates(
       registerUrl,
     });
     group.registerUrl ??= registerUrl;
+    if (opensOn !== undefined && (group.opensOn === undefined || opensOn < group.opensOn)) group.opensOn = opensOn;
     group.ended &&= ended;
   }
   return [...groups.values()];
@@ -905,6 +924,7 @@ export function programPages(
     | "offerings"
     | "offering_schedule"
     | "clubspot_camps"
+    | "clubspot_classes"
     | "website_program_gallery"
     | "website_program_faq_topics"
     | "website_program_group_gallery"
@@ -979,6 +999,7 @@ export function programPages(
       dates,
       registration: registration(dates, today),
       status: "open",
+      opensOn: undefined,
       gallery,
       faqTopics: faqs.map((id) => topics.get(id)).filter((t) => t !== undefined),
       profiles,
@@ -1088,6 +1109,7 @@ export function programPages(
         ...all.map((p) => p.registration),
         ...(looseDates.length > 0 ? [registration(looseDates, today)] : []),
       ]);
+      card.opensOn = card.status === "coming_soon" ? firstOpening(card.dates) : undefined;
       return Object.assign(card, {
         programs: all,
         groups: shown,
@@ -1106,9 +1128,17 @@ export function programPages(
         : program.registration === "coming"
           ? "coming_soon"
           : ((parent && cards.get(parent.id)?.status) ?? "open");
+    program.opensOn = program.status === "coming_soon" ? firstOpening(program.dates) : undefined;
   }
   return { groups, programs: [...programs.values()] };
 }
+
+/** The first day registration opens for any of `dates`, as `YYYY-MM-DD`. */
+const firstOpening = (dates: DateGroup[]) =>
+  dates
+    .map((g) => g.opensOn)
+    .filter((d) => d !== undefined)
+    .sort()[0];
 
 /** Where offerings' registration stands (`Registration`). */
 function registration(dates: DateGroup[], today: string): Registration {
