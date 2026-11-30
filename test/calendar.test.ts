@@ -2,9 +2,9 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { buildCalendar, monthWeeks, runs, runsByMonth, timeRange } from "../src/lib/calendar.ts";
 import { feed } from "../src/lib/feed.ts";
-import type { Snapshot } from "../src/lib/snapshot.ts";
+import { type PulledSnapshot, throughSessions } from "../src/lib/snapshot.ts";
 
-const fixtures = JSON.parse(readFileSync("test/fixtures/content.json", "utf8")) as Snapshot;
+const fixtures = throughSessions(JSON.parse(readFileSync("test/fixtures/content.json", "utf8")) as PulledSnapshot);
 const calendar = buildCalendar(fixtures, "2026-11-28");
 const titled = (title: string) => calendar.items.filter((i) => i.title === title);
 

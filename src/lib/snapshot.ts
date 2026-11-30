@@ -91,21 +91,24 @@ export interface RaceTeamRow {
 }
 
 /**
- * What CSC sells: one product for one dated period. The Website Build reads only those not archived, on a registration
- * form that isn't archived.
+ * What CSC sells: one product in one session, which gives it its name, dates and form (cyc-seattle/platform#430).
+ * The Website Build reads only those not archived, in a session on a registration form that isn't archived.
  */
 export interface OfferingRow {
   id: Id;
   product_id: Id;
+  session_id: Id;
+  price_cents: number | null;
+  capacity: number | null;
+  confirmed_count: number;
+}
+
+/** An offering with its session's name, dates and form, or none when the snapshot lacks its session. */
+export interface SessionOffering extends OfferingRow {
   name: string | null;
   registration_form_id: Id | null;
   starts_on: string | null;
   ends_on: string | null;
-  price_cents: number | null;
-  capacity: number | null;
-  confirmed_count: number;
-  /** What it's sold as: its session gives its name, dates and form (cyc-seattle/platform#430). */
-  session_id?: Id | null;
 }
 
 /** A session, such as Week 8 or Weekends only: what a family signs up for, with its dates, on one form. */
@@ -118,16 +121,20 @@ export interface SessionRow {
   sort: number | null;
 }
 
-/** The snapshot with each offering's name, dates and form its session's, for an offering that has one. */
-export function throughSessions<S extends Pick<Snapshot, "offerings" | "sessions">>(snapshot: S): S {
-  const sessions = new Map(snapshot.sessions.map((s) => [s.id, s]));
+/** The snapshot as the pull wrote it, with each offering's name, dates and form its session's. */
+export function throughSessions(pulled: PulledSnapshot): Snapshot {
+  const sessions = new Map(pulled.sessions.map((s) => [s.id, s]));
   return {
-    ...snapshot,
-    offerings: snapshot.offerings.map((o) => {
-      const session = o.session_id ? sessions.get(o.session_id) : undefined;
-      if (session === undefined) return o;
-      const { name, starts_on, ends_on, registration_form_id } = session;
-      return { ...o, name, starts_on, ends_on, registration_form_id };
+    ...pulled,
+    offerings: pulled.offerings.map((o) => {
+      const session = sessions.get(o.session_id);
+      return {
+        ...o,
+        name: session?.name ?? null,
+        starts_on: session?.starts_on ?? null,
+        ends_on: session?.ends_on ?? null,
+        registration_form_id: session?.registration_form_id ?? null,
+      };
     }),
   };
 }
@@ -302,6 +309,7 @@ export interface FileRow {
   description: string | null;
 }
 
+/** The content as the model reads it, each offering with its session's name, dates and form (`throughSessions`). */
 export interface Snapshot {
   website_settings: SettingsRow;
   website_pages: PageRow[];
@@ -328,7 +336,7 @@ export interface Snapshot {
   programs: ProgramRow[];
   program_groups: ProgramGroupRow[];
   race_teams: RaceTeamRow[];
-  offerings: OfferingRow[];
+  offerings: SessionOffering[];
   sessions: SessionRow[];
   offering_schedule: OfferingScheduleRow[];
   registration_forms: RegistrationFormRow[];
@@ -344,6 +352,9 @@ export interface Snapshot {
   boat_classes: NamedRow[];
   files: FileRow[];
 }
+
+/** The content as the pull writes it to content.json. */
+export type PulledSnapshot = Omit<Snapshot, "offerings"> & { offerings: OfferingRow[] };
 
 /** The collections the pull reads, in the snapshot's order. website_settings is a singleton. */
 export const collections = [
