@@ -101,6 +101,8 @@ export interface OfferingRow {
   price_cents: number | null;
   capacity: number | null;
   confirmed_count: number;
+  /** Its Clubspot class, which says whether it takes registrations now. */
+  clubspot_class_id: string | null;
 }
 
 /** An offering with its session's name, dates and Clubspot camp, or none when the snapshot lacks its session. */
@@ -161,6 +163,21 @@ export interface CampRow {
   public: boolean;
   registration_closed: boolean;
   hide_spots_left: boolean;
+  /** `open`, `closed`, or `scheduled`, which takes registrations only within its window; null on an older camp. */
+  registration_status: "open" | "closed" | "scheduled" | null;
+  /** A scheduled camp's window, as ISO timestamps. */
+  registration_opens_at: string | null;
+  registration_closes_at: string | null;
+  /** Whether it, or any of its classes, takes registrations now, as clubspot-sync worked out within the hour. */
+  registration_open: boolean;
+}
+
+/** A Clubspot class's own registration window, when it has one, and whether it takes registrations now. */
+export interface ClassRow {
+  id: string;
+  registration_opens_at: string | null;
+  registration_closes_at: string | null;
+  registration_open: boolean;
 }
 
 /** One day an offering meets (cyc-seattle/platform#124). The Website Build reads only upcoming ones that aren't cancelled. */
@@ -338,6 +355,7 @@ export interface Snapshot {
   sessions: SessionRow[];
   offering_schedule: OfferingScheduleRow[];
   clubspot_camps: CampRow[];
+  clubspot_classes: ClassRow[];
   activities: ActivityRow[];
   calendars: CalendarRow[];
   /** The program groups that follow each calendar. */
@@ -383,6 +401,7 @@ export const collections = [
   "sessions",
   "offering_schedule",
   "clubspot_camps",
+  "clubspot_classes",
   "activities",
   "calendars",
   "calendar_program_groups",

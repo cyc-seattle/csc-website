@@ -949,44 +949,69 @@
       "name": "2027 Spring Singlehanded Race Teams",
       "public": true,
       "registration_closed": false,
-      "hide_spots_left": false
+      "hide_spots_left": false,
+      "registration_status": null,
+      "registration_opens_at": null,
+      "registration_closes_at": null,
+      "registration_open": true
     },
     {
       "id": "summer2027",
       "name": "2027 Summer Sailing Camps",
       "public": true,
       "registration_closed": true,
-      "hide_spots_left": false
+      "hide_spots_left": false,
+      "registration_status": "scheduled",
+      "registration_opens_at": "2027-02-22T20:00:00.000Z",
+      "registration_closes_at": null,
+      "registration_open": false
     },
     {
       "id": "adults2027",
       "name": "2027 Adult Learn to Sail",
       "public": true,
       "registration_closed": true,
-      "hide_spots_left": false
+      "hide_spots_left": false,
+      "registration_status": "scheduled",
+      "registration_opens_at": "2027-02-22T20:00:00.000Z",
+      "registration_closes_at": null,
+      "registration_open": false
     },
     {
       "id": "clinics2026",
       "name": "2026 Summer Performance Clinics",
       "public": true,
       "registration_closed": false,
-      "hide_spots_left": false
+      "hide_spots_left": false,
+      "registration_status": null,
+      "registration_opens_at": null,
+      "registration_closes_at": null,
+      "registration_open": true
     },
     {
       "id": "summer2026",
       "name": "2026 Summer Sailing Camps",
       "public": false,
       "registration_closed": false,
-      "hide_spots_left": false
+      "hide_spots_left": false,
+      "registration_status": null,
+      "registration_opens_at": null,
+      "registration_closes_at": null,
+      "registration_open": true
     },
     {
       "id": "doublehanded2027",
       "name": "2027 Spring Doublehanded Race Team",
       "public": false,
       "registration_closed": false,
-      "hide_spots_left": false
+      "hide_spots_left": false,
+      "registration_status": "scheduled",
+      "registration_opens_at": "2027-01-10T20:00:00.000Z",
+      "registration_closes_at": null,
+      "registration_open": false
     }
   ],
+  "clubspot_classes": [],
   "offerings": [
     {
       "id": "00000000-0000-4000-8009-000000000301",
@@ -994,7 +1019,8 @@
       "price_cents": 67500,
       "capacity": 12,
       "confirmed_count": 9,
-      "session_id": "00000000-0000-4000-800b-000000000001"
+      "session_id": "00000000-0000-4000-800b-000000000001",
+      "clubspot_class_id": null
     },
     {
       "id": "00000000-0000-4000-8009-000000000302",
@@ -1002,7 +1028,8 @@
       "price_cents": 67500,
       "capacity": 12,
       "confirmed_count": 12,
-      "session_id": "00000000-0000-4000-800b-000000000002"
+      "session_id": "00000000-0000-4000-800b-000000000002",
+      "clubspot_class_id": null
     },
     {
       "id": "00000000-0000-4000-8009-000000000303",
@@ -1010,7 +1037,8 @@
       "price_cents": 85000,
       "capacity": 10,
       "confirmed_count": 4,
-      "session_id": "00000000-0000-4000-800b-000000000003"
+      "session_id": "00000000-0000-4000-800b-000000000003",
+      "clubspot_class_id": null
     },
     {
       "id": "00000000-0000-4000-8009-000000000304",
@@ -1018,7 +1046,8 @@
       "price_cents": 67500,
       "capacity": 10,
       "confirmed_count": 9,
-      "session_id": "00000000-0000-4000-800b-000000000004"
+      "session_id": "00000000-0000-4000-800b-000000000004",
+      "clubspot_class_id": null
     },
     {
       "id": "00000000-0000-4000-8009-000000000305",
@@ -1026,7 +1055,8 @@
       "price_cents": 75000,
       "capacity": 10,
       "confirmed_count": 10,
-      "session_id": "00000000-0000-4000-800b-000000000004"
+      "session_id": "00000000-0000-4000-800b-000000000004",
+      "clubspot_class_id": null
     },
     {
       "id": "00000000-0000-4000-8009-000000000306",
@@ -1034,7 +1064,8 @@
       "price_cents": 140000,
       "capacity": 10,
       "confirmed_count": 2,
-      "session_id": "00000000-0000-4000-800b-000000000004"
+      "session_id": "00000000-0000-4000-800b-000000000004",
+      "clubspot_class_id": null
     },
     {
       "id": "00000000-0000-4000-8009-000000000307",
@@ -1042,7 +1073,8 @@
       "price_cents": 65000,
       "capacity": 12,
       "confirmed_count": 12,
-      "session_id": "00000000-0000-4000-800b-000000000005"
+      "session_id": "00000000-0000-4000-800b-000000000005",
+      "clubspot_class_id": null
     },
     {
       "id": "00000000-0000-4000-8009-000000000401",
@@ -1050,7 +1082,8 @@
       "price_cents": 65000,
       "capacity": 8,
       "confirmed_count": 5,
-      "session_id": "00000000-0000-4000-800b-000000000006"
+      "session_id": "00000000-0000-4000-800b-000000000006",
+      "clubspot_class_id": null
     },
     {
       "id": "00000000-0000-4000-8009-000000000402",
@@ -1058,7 +1091,8 @@
       "price_cents": 65000,
       "capacity": 8,
       "confirmed_count": 8,
-      "session_id": "00000000-0000-4000-800b-000000000007"
+      "session_id": "00000000-0000-4000-800b-000000000007",
+      "clubspot_class_id": null
     },
     {
       "id": "00000000-0000-4000-8009-000000000403",
@@ -1066,7 +1100,8 @@
       "price_cents": 65000,
       "capacity": 8,
       "confirmed_count": 3,
-      "session_id": "00000000-0000-4000-800b-000000000008"
+      "session_id": "00000000-0000-4000-800b-000000000008",
+      "clubspot_class_id": null
     },
     {
       "id": "00000000-0000-4000-8009-000000000404",
@@ -1074,7 +1109,8 @@
       "price_cents": 65000,
       "capacity": 8,
       "confirmed_count": 1,
-      "session_id": "00000000-0000-4000-800b-000000000009"
+      "session_id": "00000000-0000-4000-800b-000000000009",
+      "clubspot_class_id": null
     },
     {
       "id": "00000000-0000-4000-8009-000000000405",
@@ -1082,7 +1118,8 @@
       "price_cents": 65000,
       "capacity": 8,
       "confirmed_count": 2,
-      "session_id": "00000000-0000-4000-800b-000000000010"
+      "session_id": "00000000-0000-4000-800b-000000000010",
+      "clubspot_class_id": null
     },
     {
       "id": "00000000-0000-4000-8009-000000000406",
@@ -1090,7 +1127,8 @@
       "price_cents": 65000,
       "capacity": 8,
       "confirmed_count": 0,
-      "session_id": "00000000-0000-4000-800b-000000000011"
+      "session_id": "00000000-0000-4000-800b-000000000011",
+      "clubspot_class_id": null
     },
     {
       "id": "00000000-0000-4000-8009-000000000407",
@@ -1098,7 +1136,8 @@
       "price_cents": 65000,
       "capacity": 8,
       "confirmed_count": 4,
-      "session_id": "00000000-0000-4000-800b-000000000012"
+      "session_id": "00000000-0000-4000-800b-000000000012",
+      "clubspot_class_id": null
     },
     {
       "id": "00000000-0000-4000-8009-000000000408",
@@ -1106,7 +1145,8 @@
       "price_cents": 45000,
       "capacity": 10,
       "confirmed_count": 6,
-      "session_id": "00000000-0000-4000-800b-000000000013"
+      "session_id": "00000000-0000-4000-800b-000000000013",
+      "clubspot_class_id": null
     },
     {
       "id": "00000000-0000-4000-8009-000000000409",
@@ -1114,7 +1154,8 @@
       "price_cents": 45000,
       "capacity": 10,
       "confirmed_count": 1,
-      "session_id": "00000000-0000-4000-800b-000000000014"
+      "session_id": "00000000-0000-4000-800b-000000000014",
+      "clubspot_class_id": null
     },
     {
       "id": "00000000-0000-4000-8009-000000000501",
@@ -1122,7 +1163,8 @@
       "price_cents": 72000,
       "capacity": 8,
       "confirmed_count": 3,
-      "session_id": "00000000-0000-4000-800b-000000000015"
+      "session_id": "00000000-0000-4000-800b-000000000015",
+      "clubspot_class_id": null
     },
     {
       "id": "00000000-0000-4000-8009-000000000502",
@@ -1130,7 +1172,8 @@
       "price_cents": 72000,
       "capacity": 8,
       "confirmed_count": 4,
-      "session_id": "00000000-0000-4000-800b-000000000015"
+      "session_id": "00000000-0000-4000-800b-000000000015",
+      "clubspot_class_id": null
     },
     {
       "id": "00000000-0000-4000-8009-000000000601",
@@ -1138,7 +1181,8 @@
       "price_cents": 45000,
       "capacity": 10,
       "confirmed_count": 4,
-      "session_id": "00000000-0000-4000-800b-000000000016"
+      "session_id": "00000000-0000-4000-800b-000000000016",
+      "clubspot_class_id": null
     },
     {
       "id": "00000000-0000-4000-8009-000000000602",
@@ -1146,7 +1190,8 @@
       "price_cents": 45000,
       "capacity": 10,
       "confirmed_count": 4,
-      "session_id": "00000000-0000-4000-800b-000000000017"
+      "session_id": "00000000-0000-4000-800b-000000000017",
+      "clubspot_class_id": null
     }
   ],
   "sessions": [

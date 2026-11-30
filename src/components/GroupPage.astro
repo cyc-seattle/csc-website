@@ -35,7 +35,7 @@ const board =
 
 <Base title={g.title} description={g.summary} shareImage={g.cardImage}>
   <Banner title={g.title} image={g.banner ?? g.cardImage} />
-  <Notice status={g.status} past={pastYear(g.dates)} />
+  <Notice status={g.status} opensOn={g.opensOn} past={pastYear(g.dates)} />
   {g.programs.length === 0 ? (
     <ProgramDetails program={g} dates={g.loose} />
   ) : (
