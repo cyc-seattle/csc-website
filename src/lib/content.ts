@@ -6,13 +6,13 @@ import { readFileSync } from "node:fs";
 import type { ImageMetadata } from "astro";
 import { getImage } from "astro:assets";
 import { buildContent, currentVersion, type Page, type Policy } from "./model.ts";
-import { fileKind, snapshotFilename, type Snapshot, throughSessions } from "./snapshot.ts";
+import { fileKind, snapshotFilename, type PulledSnapshot, throughSessions } from "./snapshot.ts";
 import { buildCalendar } from "./calendar.ts";
 
 export * from "./model.ts";
 export * from "./calendar.ts";
 
-const snapshot = throughSessions(JSON.parse(readFileSync(".content/content.json", "utf8")) as Snapshot);
+const snapshot = throughSessions(JSON.parse(readFileSync(".content/content.json", "utf8")) as PulledSnapshot);
 // Seattle's date, so a build just after midnight UTC still shows that evening's offerings.
 const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
 const content = buildContent(snapshot, today);

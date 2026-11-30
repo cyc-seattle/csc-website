@@ -41,9 +41,9 @@ import {
   type Policy,
   type Program,
 } from "../src/lib/model.ts";
-import { fileKind, referencedFiles, type Snapshot } from "../src/lib/snapshot.ts";
+import { fileKind, type PulledSnapshot, referencedFiles, throughSessions } from "../src/lib/snapshot.ts";
 
-const fixtures = JSON.parse(readFileSync("test/fixtures/content.json", "utf8")) as Snapshot;
+const fixtures = throughSessions(JSON.parse(readFileSync("test/fixtures/content.json", "utf8")) as PulledSnapshot);
 const content = buildContent(fixtures, "2026-11-21");
 /** A program's or group's page, by its address. */
 const card = (at: ReturnType<typeof buildContent>, slug: string): Program =>
