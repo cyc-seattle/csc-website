@@ -943,62 +943,46 @@
       "program_group_id": "00000000-0000-4000-8012-000000000005"
     }
   ],
-  "registration_forms": [
-    {
-      "id": "00000000-0000-4000-8009-000000000201",
-      "name": "2027 Summer Sailing Camps",
-      "opens_on": "2027-02-22",
-      "clubspot_camp_id": "summer2027"
-    },
-    {
-      "id": "00000000-0000-4000-8009-000000000202",
-      "name": "2027 Spring Singlehanded Race Teams",
-      "opens_on": "2026-11-01",
-      "clubspot_camp_id": "springOpti"
-    },
-    {
-      "id": "00000000-0000-4000-8009-000000000203",
-      "name": "2026 Summer Sailing Camps",
-      "opens_on": "2026-02-22",
-      "clubspot_camp_id": "summer2026"
-    },
-    {
-      "id": "00000000-0000-4000-8009-000000000204",
-      "name": "2027 Adult Learn to Sail",
-      "opens_on": "2027-02-22",
-      "clubspot_camp_id": "adults2027"
-    },
-    {
-      "id": "00000000-0000-4000-8009-000000000205",
-      "name": "2027 Spring Doublehanded Race Team",
-      "opens_on": "2027-01-10",
-      "clubspot_camp_id": null
-    },
-    {
-      "id": "00000000-0000-4000-8009-000000000206",
-      "name": "2026 Summer Performance Clinics",
-      "opens_on": "2026-02-01",
-      "clubspot_camp_id": "clinics2026"
-    }
-  ],
   "clubspot_camps": [
     {
       "id": "springOpti",
+      "name": "2027 Spring Singlehanded Race Teams",
+      "public": true,
       "registration_closed": false,
       "hide_spots_left": false
     },
     {
       "id": "summer2027",
+      "name": "2027 Summer Sailing Camps",
+      "public": true,
       "registration_closed": true,
       "hide_spots_left": false
     },
     {
       "id": "adults2027",
+      "name": "2027 Adult Learn to Sail",
+      "public": true,
       "registration_closed": true,
       "hide_spots_left": false
     },
     {
       "id": "clinics2026",
+      "name": "2026 Summer Performance Clinics",
+      "public": true,
+      "registration_closed": false,
+      "hide_spots_left": false
+    },
+    {
+      "id": "summer2026",
+      "name": "2026 Summer Sailing Camps",
+      "public": false,
+      "registration_closed": false,
+      "hide_spots_left": false
+    },
+    {
+      "id": "doublehanded2027",
+      "name": "2027 Spring Doublehanded Race Team",
+      "public": false,
       "registration_closed": false,
       "hide_spots_left": false
     }
@@ -1171,7 +1155,7 @@
       "name": "Week 1",
       "starts_on": "2027-06-21",
       "ends_on": "2027-06-25",
-      "registration_form_id": "00000000-0000-4000-8009-000000000201",
+      "clubspot_camp_id": "summer2027",
       "sort": 1
     },
     {
@@ -1179,7 +1163,7 @@
       "name": "Week 2",
       "starts_on": "2027-06-28",
       "ends_on": "2027-07-02",
-      "registration_form_id": "00000000-0000-4000-8009-000000000201",
+      "clubspot_camp_id": "summer2027",
       "sort": 2
     },
     {
@@ -1187,7 +1171,7 @@
       "name": "Week 4",
       "starts_on": "2027-07-12",
       "ends_on": "2027-07-16",
-      "registration_form_id": "00000000-0000-4000-8009-000000000201",
+      "clubspot_camp_id": "summer2027",
       "sort": 3
     },
     {
@@ -1195,7 +1179,7 @@
       "name": "Spring",
       "starts_on": "2027-03-01",
       "ends_on": "2027-05-23",
-      "registration_form_id": "00000000-0000-4000-8009-000000000202",
+      "clubspot_camp_id": "springOpti",
       "sort": 4
     },
     {
@@ -1203,7 +1187,7 @@
       "name": "Week 1",
       "starts_on": "2026-06-22",
       "ends_on": "2026-06-26",
-      "registration_form_id": "00000000-0000-4000-8009-000000000203",
+      "clubspot_camp_id": "summer2026",
       "sort": 5
     },
     {
@@ -1211,7 +1195,7 @@
       "name": "May class",
       "starts_on": "2027-05-11",
       "ends_on": "2027-05-27",
-      "registration_form_id": "00000000-0000-4000-8009-000000000204",
+      "clubspot_camp_id": "adults2027",
       "sort": 6
     },
     {
@@ -1219,7 +1203,7 @@
       "name": "June class",
       "starts_on": "2027-06-05",
       "ends_on": "2027-06-20",
-      "registration_form_id": "00000000-0000-4000-8009-000000000204",
+      "clubspot_camp_id": "adults2027",
       "sort": 7
     },
     {
@@ -1227,7 +1211,7 @@
       "name": "June class",
       "starts_on": "2027-06-08",
       "ends_on": "2027-06-24",
-      "registration_form_id": "00000000-0000-4000-8009-000000000204",
+      "clubspot_camp_id": "adults2027",
       "sort": 8
     },
     {
@@ -1235,7 +1219,7 @@
       "name": "August class",
       "starts_on": "2027-08-03",
       "ends_on": "2027-08-19",
-      "registration_form_id": "00000000-0000-4000-8009-000000000204",
+      "clubspot_camp_id": "adults2027",
       "sort": 9
     },
     {
@@ -1243,7 +1227,7 @@
       "name": "August class",
       "starts_on": "2027-08-07",
       "ends_on": "2027-08-22",
-      "registration_form_id": "00000000-0000-4000-8009-000000000204",
+      "clubspot_camp_id": "adults2027",
       "sort": 10
     },
     {
@@ -1251,7 +1235,7 @@
       "name": "September class",
       "starts_on": "2027-09-14",
       "ends_on": "2027-09-30",
-      "registration_form_id": "00000000-0000-4000-8009-000000000204",
+      "clubspot_camp_id": "adults2027",
       "sort": 11
     },
     {
@@ -1259,7 +1243,7 @@
       "name": "September class",
       "starts_on": "2027-09-18",
       "ends_on": "2027-10-03",
-      "registration_form_id": "00000000-0000-4000-8009-000000000204",
+      "clubspot_camp_id": "adults2027",
       "sort": 12
     },
     {
@@ -1267,7 +1251,7 @@
       "name": "June class",
       "starts_on": "2027-06-02",
       "ends_on": "2027-07-07",
-      "registration_form_id": "00000000-0000-4000-8009-000000000204",
+      "clubspot_camp_id": "adults2027",
       "sort": 13
     },
     {
@@ -1275,7 +1259,7 @@
       "name": "August class",
       "starts_on": "2027-08-04",
       "ends_on": "2027-09-08",
-      "registration_form_id": "00000000-0000-4000-8009-000000000204",
+      "clubspot_camp_id": "adults2027",
       "sort": 14
     },
     {
@@ -1283,7 +1267,7 @@
       "name": "Spring",
       "starts_on": "2027-03-01",
       "ends_on": "2027-05-23",
-      "registration_form_id": "00000000-0000-4000-8009-000000000205",
+      "clubspot_camp_id": "doublehanded2027",
       "sort": 15
     },
     {
@@ -1291,7 +1275,7 @@
       "name": "Week 1",
       "starts_on": "2026-08-03",
       "ends_on": "2026-08-07",
-      "registration_form_id": "00000000-0000-4000-8009-000000000206",
+      "clubspot_camp_id": "clinics2026",
       "sort": 16
     },
     {
@@ -1299,7 +1283,7 @@
       "name": "Week 2",
       "starts_on": "2026-08-10",
       "ends_on": "2026-08-14",
-      "registration_form_id": "00000000-0000-4000-8009-000000000206",
+      "clubspot_camp_id": "clinics2026",
       "sort": 17
     }
   ],
