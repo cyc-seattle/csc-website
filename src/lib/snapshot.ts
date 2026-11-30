@@ -104,6 +104,32 @@ export interface OfferingRow {
   price_cents: number | null;
   capacity: number | null;
   confirmed_count: number;
+  /** What it's sold as: its session gives its name, dates and form (cyc-seattle/platform#430). */
+  session_id?: Id | null;
+}
+
+/** A session, such as Week 8 or Weekends only: what a family signs up for, with its dates, on one form. */
+export interface SessionRow {
+  id: Id;
+  name: string;
+  starts_on: string;
+  ends_on: string;
+  registration_form_id: Id | null;
+  sort: number | null;
+}
+
+/** The snapshot with each offering's name, dates and form its session's, for an offering that has one. */
+export function throughSessions<S extends Pick<Snapshot, "offerings" | "sessions">>(snapshot: S): S {
+  const sessions = new Map(snapshot.sessions.map((s) => [s.id, s]));
+  return {
+    ...snapshot,
+    offerings: snapshot.offerings.map((o) => {
+      const session = o.session_id ? sessions.get(o.session_id) : undefined;
+      if (session === undefined) return o;
+      const { name, starts_on, ends_on, registration_form_id } = session;
+      return { ...o, name, starts_on, ends_on, registration_form_id };
+    }),
+  };
 }
 
 /** One weekday an offering meets, and its times: a row of the offering's schedule. */
@@ -303,6 +329,7 @@ export interface Snapshot {
   program_groups: ProgramGroupRow[];
   race_teams: RaceTeamRow[];
   offerings: OfferingRow[];
+  sessions: SessionRow[];
   offering_schedule: OfferingScheduleRow[];
   registration_forms: RegistrationFormRow[];
   clubspot_camps: CampRow[];
@@ -345,6 +372,7 @@ export const collections = [
   "program_groups",
   "race_teams",
   "offerings",
+  "sessions",
   "offering_schedule",
   "registration_forms",
   "clubspot_camps",
