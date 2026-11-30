@@ -91,8 +91,8 @@ export interface RaceTeamRow {
 }
 
 /**
- * What CSC sells: one product in one session, which gives it its name, dates and form (cyc-seattle/platform#430).
- * The Website Build reads only those not archived, in a session on a registration form that isn't archived.
+ * What CSC sells: one product in one session, which gives it its name, dates and Clubspot camp (cyc-seattle/platform#430).
+ * The Website Build reads only those not archived, in a session in a Clubspot camp that isn't archived.
  */
 export interface OfferingRow {
   id: Id;
@@ -103,25 +103,25 @@ export interface OfferingRow {
   confirmed_count: number;
 }
 
-/** An offering with its session's name, dates and form, or none when the snapshot lacks its session. */
+/** An offering with its session's name, dates and Clubspot camp, or none when the snapshot lacks its session. */
 export interface SessionOffering extends OfferingRow {
   name: string | null;
-  registration_form_id: Id | null;
+  clubspot_camp_id: string | null;
   starts_on: string | null;
   ends_on: string | null;
 }
 
-/** A session, such as Week 8 or Weekends only: what a family signs up for, with its dates, on one form. */
+/** A session, such as Week 8 or Weekends only: what a family signs up for, with its dates, in one Clubspot camp. */
 export interface SessionRow {
   id: Id;
   name: string;
   starts_on: string;
   ends_on: string;
-  registration_form_id: Id | null;
+  clubspot_camp_id: string | null;
   sort: number | null;
 }
 
-/** The snapshot as the pull wrote it, with each offering's name, dates and form its session's. */
+/** The snapshot as the pull wrote it, with each offering's name, dates and Clubspot camp its session's. */
 export function throughSessions(pulled: PulledSnapshot): Snapshot {
   const sessions = new Map(pulled.sessions.map((s) => [s.id, s]));
   return {
@@ -133,7 +133,7 @@ export function throughSessions(pulled: PulledSnapshot): Snapshot {
         name: session?.name ?? null,
         starts_on: session?.starts_on ?? null,
         ends_on: session?.ends_on ?? null,
-        registration_form_id: session?.registration_form_id ?? null,
+        clubspot_camp_id: session?.clubspot_camp_id ?? null,
       };
     }),
   };
@@ -150,17 +150,15 @@ export interface OfferingScheduleRow {
   end_time: string;
 }
 
-/** What families sign up on at once, such as 2027 Summer Sailing Camps: one Clubspot camp. */
-export interface RegistrationFormRow {
-  id: Id;
-  name: string;
-  opens_on: string | null;
-  clubspot_camp_id: string | null;
-}
-
-/** A Clubspot camp. The Website Build reads only public ones. */
+/**
+ * A Clubspot camp: what families sign up in at once, such as 2027 Summer Sailing Camps. The Website Build reads those
+ * that aren't archived.
+ */
 export interface CampRow {
   id: string;
+  name: string;
+  /** Whether Clubspot lists it. Only a public one takes registrations from the site. */
+  public: boolean;
   registration_closed: boolean;
   hide_spots_left: boolean;
 }
@@ -339,7 +337,6 @@ export interface Snapshot {
   offerings: SessionOffering[];
   sessions: SessionRow[];
   offering_schedule: OfferingScheduleRow[];
-  registration_forms: RegistrationFormRow[];
   clubspot_camps: CampRow[];
   activities: ActivityRow[];
   calendars: CalendarRow[];
@@ -385,7 +382,6 @@ export const collections = [
   "offerings",
   "sessions",
   "offering_schedule",
-  "registration_forms",
   "clubspot_camps",
   "activities",
   "calendars",

@@ -15,7 +15,7 @@ const own = (g: DateGroup) => groups.length > 1 || (g.registerUrl ?? null) !== r
 {groups.map((g) => (
   <section class="card my-6 p-4 sm:p-6">
     <div class="flex flex-wrap items-center justify-between gap-4">
-      <h2 class="text-2xl font-black text-navy">{g.form}</h2>
+      <h2 class="text-2xl font-black text-navy">{g.camp}</h2>
       {own(g) && <RegisterButton href={g.registerUrl ?? null} />}
     </div>
     <table class="mt-4 w-full text-left">
