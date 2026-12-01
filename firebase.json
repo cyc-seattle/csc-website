@@ -140,5 +140,13 @@
         ]
       }
     ]
+  },
+  "emulators": {
+    "hosting": {
+      "port": 4330
+    },
+    "ui": {
+      "enabled": false
+    }
   }
 }

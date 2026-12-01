@@ -335,7 +335,11 @@ describe("program groups", () => {
 
   it("shows a group in it with a page as a card, in order with its programs", () => {
     expect(sections("race-teams")).toEqual([
-      ["", "Ages 8–18", ["/opti-race-team", "/doublehanded-race-team", "/ilca-race-team", "/performance-clinics"]],
+      [
+        "",
+        "Ages 8–18",
+        ["/opti-race-team", "/doublehanded-race-team", "/ilca-race-team", "/performance-clinics", "/420-race-team"],
+      ],
     ]);
     expect(group("doublehanded-race-team")).toMatchObject({ ages: "Ages 12–18", parent: { href: "/race-teams" } });
     expect(sections("opti-race-team")).toEqual([
@@ -697,6 +701,7 @@ describe("buildContent", () => {
       "doublehanded-race-team",
       "ilca-race-team",
       "performance-clinics",
+      "420-race-team",
       "community-boating",
       "adventure-sailing",
       "adult-sailing",

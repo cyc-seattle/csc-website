@@ -851,6 +851,20 @@
       "website_testimonial": null
     },
     {
+      "id": "00000000-0000-4000-8012-000000000007",
+      "name": "420 Race Team",
+      "kind": "race_team",
+      "parent_id": "00000000-0000-4000-8003-000000000002",
+      "sort": 5,
+      "website_slug": "420-race-team",
+      "website_summary": "Racing two to a boat in 420s, for older sailors.",
+      "website_card_image": "00000000-0000-4000-8000-000000000006",
+      "website_banner": null,
+      "website_body": null,
+      "website_bottom": null,
+      "website_testimonial": null
+    },
+    {
       "id": "00000000-0000-4000-8012-000000000006",
       "name": "Performance Clinics",
       "kind": "group",
@@ -941,6 +955,10 @@
     {
       "id": "00000000-0000-4000-8013-000000000005",
       "program_group_id": "00000000-0000-4000-8012-000000000005"
+    },
+    {
+      "id": "00000000-0000-4000-8013-000000000006",
+      "program_group_id": "00000000-0000-4000-8012-000000000007"
     }
   ],
   "clubspot_camps": [

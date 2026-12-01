@@ -16,4 +16,6 @@ playwright-report/
 screenshots/
 firebase.deploy.json
 .firebase/
+# The Hosting emulator in the smoke test writes it.
+firebase-debug.log
 .review/
