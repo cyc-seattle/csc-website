@@ -50,7 +50,7 @@ Every word and picture on the site comes from Directus. Change content there, no
 - `CONTENT_SOURCE` picks where it comes from. `fixtures`, the default, copies `test/fixtures/`. `directus` reads
   `DIRECTUS_URL` (dev is `https://directus.dev.cycsail.team`, prod `https://directus.cycsail.team`) with
   `DIRECTUS_TOKEN`, the Website Build user's token, which can read only the `website_*` collections, the catalog's
-  programs and the program groups that aren't archived, with their pages, what's on sale from the catalog, crew on the website with their current terms and names and the groups they're picked for, upcoming activities, the calendars on the website with their events, and the Website folder's files. Its value is in Secret Manager as `dev-csc-website-directus-token` and `csc-website-directus-token`.
+  programs and the program groups that aren't archived, with their pages, what's on sale from the catalog, crew on the website with their current terms and names and the lists they're on, upcoming activities, the calendars on the website with their events, and the Website folder's files. Its value is in Secret Manager as `dev-csc-website-directus-token` and `csc-website-directus-token`.
   Never print it.
 - `src/lib/content.ts` is the only module pages import content from. It reads the snapshot and hands it to
   `src/lib/model.ts`, which turns the rows into what the pages show: program and group pages with their cards, FAQ
@@ -64,9 +64,11 @@ Every word and picture on the site comes from Directus. Change content there, no
   in it. What's on sale of the programs in it that no card covers, such as a race team's seasons, is listed as a
   program's page lists its own. A group's ages and notice come from its programs. A page says "Coming soon" when
   everything it covers waits for registration to open, and its Register buttons go to Clubspot while something takes
-  registrations. Meet Our Crew shows the crew picked on a group (`website_program_group_crew`), or on the nearest group
-  above it with any, and a program's page shows its group's. Crew show while they hold a position, by name, on group
-  pages and in each of Our Crew's lists alike.
+  registrations. Staff put each crew member on the lists that show them, in `website_crew`
+  ([cyc-seattle/platform#464](https://github.com/cyc-seattle/platform/issues/464)): a list on Our Crew, such as
+  Doublehanded Coaches, or a group's Meet Our Crew. A group with none shows the nearest group's above it with any, and
+  a program's page shows its group's. Crew show while they hold a position, by name, titled by every position they
+  hold, on group pages and in each of Our Crew's lists alike.
 - `test/fixtures/` is made-up content in the same shape, with drawn pictures. CI, the smoke test and screenshots use
   it. Never put real content or photos there: the repo is public.
 - Text fields are Markdown, rendered as trusted HTML (`src/components/Markdown.astro`, `src/lib/markdown.ts`). A quote
