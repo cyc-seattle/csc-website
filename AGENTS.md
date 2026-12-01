@@ -116,7 +116,9 @@ Every word and picture on the site comes from Directus. Change content there, no
 Firebase Hosting serves the site from the `csc-website` site in `cyc-admin-scripts`, which platform declares
 ([cyc-seattle/platform#189](https://github.com/cyc-seattle/platform/pull/189)). `firebase.json` holds its redirects,
 such as Wix's `/event-details/*` pages and the old `/program-category/*` addresses, each straight to the page it ends at
-(`test/redirects.test.ts`), its security headers, and its clean URLs. Every deploy goes through the org's
+(`test/redirects.test.ts`), its security headers, and its clean URLs. Every old address in Wix's redirect export,
+`test/wix-redirects.csv`, must redirect to a page that loads: `test/smoke/wix-redirects.spec.ts` asks Hosting's emulator,
+which serves `dist/` with `firebase.json`, and `REDIRECTS_BASE_URL=https://csc-website.web.app` asks the live site instead. Every deploy goes through the org's
 `deploy.yml`, which signs in as `deploy-website` without a key and runs `mise run deploy` (`scripts/deploy.sh`). It
 reads the Directus token from Secret Manager, builds with `CONTENT_SOURCE=directus`, and deploys.
 
