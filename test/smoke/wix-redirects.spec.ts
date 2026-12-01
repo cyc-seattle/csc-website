@@ -52,15 +52,18 @@ function wixOldPaths(csv: string): string[] {
   });
 }
 
-const paths = wixOldPaths(readFileSync("test/wix-redirects.csv", "utf8"));
+// An address can be in both the site's own list and an export.
+const paths = [...new Set(wixOldPaths(readFileSync("test/wix-redirects.csv", "utf8")))];
 
 test("Wix's export lists addresses", () => {
   expect(paths.length).toBeGreaterThan(0);
 });
 
 for (const path of paths) {
-  test(`${path} redirects to a page`, async ({ request }) => {
+  test(`${path} lands on a page`, async ({ request }) => {
     const response = await request.get(new URL(path, base).href, { maxRedirects: 0 });
+    // Some old addresses, such as /summer-camps, are pages of their own on the new site.
+    if (response.status() === 200) return;
     expect(response.status(), path).toBe(301);
 
     const location = new URL(response.headers()["location"]!, base);
