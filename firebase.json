@@ -75,6 +75,71 @@
         "type": 301
       },
       {
+        "source": "/after-school-adventure-sailing",
+        "destination": "/adventure-sailing",
+        "type": 301
+      },
+      {
+        "source": "/policies",
+        "destination": "/",
+        "type": 301
+      },
+      {
+        "source": "/high-school-fj-race-team",
+        "destination": "/race-teams",
+        "type": 301
+      },
+      {
+        "source": "/junior-race-team",
+        "destination": "/race-teams",
+        "type": 301
+      },
+      {
+        "source": "/sailfest",
+        "destination": "/summer-sailfest",
+        "type": 301
+      },
+      {
+        "source": "/sailing-school",
+        "destination": "/summer-camps",
+        "type": 301
+      },
+      {
+        "source": "/sailing-school-faqs",
+        "destination": "/summer-camps",
+        "type": 301
+      },
+      {
+        "source": "/summer-school-faqs",
+        "destination": "/summer-camps",
+        "type": 301
+      },
+      {
+        "source": "/crew",
+        "destination": "/our-crew",
+        "type": 301
+      },
+      {
+        "source": "/program/summer-sailing-teams",
+        "destination": "/race-teams",
+        "type": 301
+      },
+      {
+        "source": "/clinics",
+        "destination": "/performance-clinics",
+        "type": 301
+      },
+      {
+        "source": "/donations",
+        "destination": "/donate",
+        "type": 301
+      },
+      {
+        "source": "/about-us",
+        "destination": "/",
+        "type": 301
+      },
+      {
         "source": "/event-details/opti-green-team-practice-**",
         "destination": "/opti-race-team",
         "type": 301
