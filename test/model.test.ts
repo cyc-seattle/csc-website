@@ -727,12 +727,22 @@ describe("buildContent", () => {
     expect(card(then, "summer-camps").profiles.map((p) => p.name)).toContain("Avery Former");
   });
 
-  it("builds Our Crew's lists in order, each by name, with the list's positions each holds", () => {
+  it("builds Our Crew's lists in order, each of the crew on it by name, with every position each holds", () => {
     expect(content.crewLists.map((l) => [l.title, l.profiles.map((p) => `${p.name}: ${p.title}`)])).toEqual([
-      ["Staff", ["Casey Example: Program Director", "Riley Placeholder: Head Coach"]],
-      ["Coaches & Instructors", ["Morgan: Sailing Instructor", "Riley Placeholder: Sailing Instructor, Head Coach"]],
+      ["Staff", ["Casey Example: Program Director", "Riley Placeholder: Head Coach, Sailing Instructor"]],
+      ["Doublehanded Coaches", ["Quinn: Coach"]],
+      ["Singlehanded Coaches", ["Riley Placeholder: Head Coach, Sailing Instructor"]],
+      ["Instructors", ["Morgan: Sailing Instructor"]],
       ["Volunteers", ["Jordan Sample: Board Chair"]],
     ]);
+  });
+
+  it("shows a crew member only on the lists they're on, whatever their position", () => {
+    const quinn = "00000000-0000-4000-8007-000000000006";
+    const off = { ...fixtures, website_crew: fixtures.website_crew.filter((r) => r.crew_member_id !== quinn) };
+    const lists = buildContent(off, "2026-11-21").crewLists;
+    expect(lists.find((l) => l.title === "Doublehanded Coaches")!.profiles).toEqual([]);
+    expect(lists.flatMap((l) => l.profiles.map((p) => p.name))).not.toContain("Quinn");
   });
 
   it("shows the first name alone, unless staff chose the full name", () => {

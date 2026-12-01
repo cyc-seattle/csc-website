@@ -273,11 +273,19 @@ export interface PersonRow {
   last_name: string | null;
 }
 
-/** A list on Our Crew, such as Instructors, of positions in order. */
+/** A list on Our Crew, such as Instructors. */
 export interface CrewSectionRow {
   id: Id;
   title: string;
   sort: number | null;
+}
+
+/** One crew member on one list: an Our Crew list or a group's page, never both. */
+export interface WebsiteCrewRow {
+  id: Id;
+  crew_member_id: Id;
+  section_id: Id | null;
+  program_group_id: Id | null;
 }
 
 export interface PolicyRow {
@@ -337,9 +345,8 @@ export interface Snapshot {
   website_faq_topics: FaqTopicRow[];
   website_faqs: FaqRow[];
   website_crew_sections: CrewSectionRow[];
-  website_crew_sections_positions: Link<"section_id", "position_id">[];
-  /** The crew picked for a group's Meet Our Crew, only those on the website. Listed by name, so unsorted. */
-  website_program_group_crew: { id: Id; program_group_id: Id; crew_member_id: Id }[];
+  /** Who's on each list: an Our Crew list, or a group's Meet Our Crew. Listed by name, so unsorted. */
+  website_crew: WebsiteCrewRow[];
   crew_members: CrewMemberRow[];
   crew_terms: CrewTermRow[];
   crew_positions: CrewPositionRow[];
@@ -384,8 +391,7 @@ export const collections = [
   "website_faq_topics",
   "website_faqs",
   "website_crew_sections",
-  "website_crew_sections_positions",
-  "website_program_group_crew",
+  "website_crew",
   "crew_members",
   "crew_terms",
   "crew_positions",

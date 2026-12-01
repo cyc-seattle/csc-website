@@ -1,6 +1,6 @@
 // Turns the snapshot's Directus rows into what the pages show. Pure, so the tests run it on the fixtures.
 
-import type { CrewMemberRow, Id, Link, ProgramGroupRow, ProgramRow, Snapshot } from "./snapshot.ts";
+import type { CrewMemberRow, Id, Link, ProgramGroupRow, ProgramRow, Snapshot, WebsiteCrewRow } from "./snapshot.ts";
 
 /** A page's registration notice: none while it's open, or coming soon, with a link to the newsletter. */
 export type Status = "open" | "coming_soon";
@@ -31,7 +31,7 @@ export interface FaqTopic {
   questions: { question: string; answer: string }[];
 }
 
-/** One crew member's card in one list: their name, and the positions they hold that the list shows. */
+/** One crew member's card in one list: their name, and the positions they hold. */
 export interface Profile {
   id: Id;
   name: string;
@@ -249,7 +249,7 @@ export function crewName(person: { first_name: string | null; last_name: string 
   return full && last ? `${first} ${last}` : first;
 }
 
-type CrewSnapshot = Pick<Snapshot, "crew_members" | "crew_terms" | "crew_positions" | "people">;
+type CrewSnapshot = Pick<Snapshot, "crew_members" | "crew_terms" | "crew_positions" | "people" | "website_crew">;
 
 /** The crew on the website who hold a position on `today`, each with the positions they hold, by the name shown. */
 function currentCrew(snapshot: CrewSnapshot, today: string) {
@@ -283,41 +283,20 @@ function profile(c: { member: CrewMemberRow; name: string }, titles: string[]): 
 }
 
 /**
- * Each list on Our Crew, in order: the crew members in any of its positions on `today`, by the name shown, each with
- * the list's positions they hold, in the list's order.
+ * The crew on each list, keyed by the list `on` names, who hold a position on `today`, by the name shown, each with
+ * every position they hold.
  */
-export function crewLists(
-  snapshot: Pick<Snapshot, "website_crew_sections" | "website_crew_sections_positions"> & CrewSnapshot,
-  today: string,
-): CrewList[] {
-  const positions = new Map(snapshot.crew_positions.map((p) => [p.id, p.name]));
-  const crew = [...currentCrew(snapshot, today).values()];
-  return snapshot.website_crew_sections.toSorted(bySort).map((section): CrewList => {
-    const listed = snapshot.website_crew_sections_positions
-      .filter((l) => l.section_id === section.id && positions.has(l.position_id))
-      .toSorted(bySort)
-      .map((l) => l.position_id);
-    const profiles = crew.flatMap((c) => {
-      const titles = listed.filter((id) => c.positions.has(id)).map((id) => positions.get(id)!);
-      return titles.length > 0 ? [profile(c, titles)] : [];
-    });
-    return { id: section.id, title: section.title, profiles };
-  });
-}
-
-/** The crew picked for each group who hold a position on `today`, by the name shown, with every position they hold. */
-export function groupCrew(
-  snapshot: Pick<Snapshot, "website_program_group_crew"> & CrewSnapshot,
-  today: string,
-): Map<Id, Profile[]> {
+function listedCrew(snapshot: CrewSnapshot, today: string, on: (row: WebsiteCrewRow) => Id | null): Map<Id, Profile[]> {
   const positions = new Map(snapshot.crew_positions.map((p) => [p.id, p.name]));
   const crew = currentCrew(snapshot, today);
-  const picked = new Map<Id, Set<Id>>();
-  for (const l of snapshot.website_program_group_crew)
-    picked.set(l.program_group_id, (picked.get(l.program_group_id) ?? new Set()).add(l.crew_member_id));
+  const listed = new Map<Id, Set<Id>>();
+  for (const row of snapshot.website_crew) {
+    const list = on(row);
+    if (list) listed.set(list, (listed.get(list) ?? new Set()).add(row.crew_member_id));
+  }
   return new Map(
-    [...picked].map(([group, members]) => [
-      group,
+    [...listed].map(([list, members]) => [
+      list,
       [...crew.values()]
         .filter((c) => members.has(c.member.id))
         .map((c) =>
@@ -331,6 +310,19 @@ export function groupCrew(
         ),
     ]),
   );
+}
+
+/** Each list on Our Crew, in order, with its crew who hold a position on `today`. */
+export function crewLists(snapshot: Pick<Snapshot, "website_crew_sections"> & CrewSnapshot, today: string): CrewList[] {
+  const listed = listedCrew(snapshot, today, (row) => row.section_id);
+  return snapshot.website_crew_sections
+    .toSorted(bySort)
+    .map((section): CrewList => ({ id: section.id, title: section.title, profiles: listed.get(section.id) ?? [] }));
+}
+
+/** The crew on each group's page who hold a position on `today`. */
+export function groupCrew(snapshot: CrewSnapshot, today: string): Map<Id, Profile[]> {
+  return listedCrew(snapshot, today, (row) => row.program_group_id);
 }
 
 function action(label: string | null, url: string | null): Action | undefined {
