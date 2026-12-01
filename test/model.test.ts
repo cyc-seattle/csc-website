@@ -755,7 +755,11 @@ describe("buildContent", () => {
 
   it("makes an action only when it has both a label and a link", () => {
     const donate = content.pages.find((p) => p.slug === "donate")!;
-    expect(donate.sections.map((s) => s.action?.href)).toEqual(["https://give.example.org", "/contact-us", undefined]);
+    expect(donate.sections.map((s) => s.action?.href)).toEqual([
+      "https://give.example.org",
+      expect.stringMatching(/^https:\/\/www\.every\.org\//),
+      undefined,
+    ]);
   });
 });
 

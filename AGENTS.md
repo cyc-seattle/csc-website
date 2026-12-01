@@ -100,6 +100,8 @@ Every word and picture on the site comes from Directus. Change content there, no
   Listmonk's signup form, which sends a confirmation email. Each sends the visitor back to a page here, such as
   `/contact-us/sent`, which search engines and the sitemap leave out. A change to `src/scripts/join-name.js` changes
   its hash in `firebase.json` too; `test/forms.test.ts` checks the two match.
+- Donate's "Donate stock" button is a plain link to every.org, set in Directus, with no every.org script. Its
+  `success_url` brings the donor back to `/donate/thank-you`, which search engines and the sitemap leave out too.
 - Contact Us shows OpenStreetMap's own map (`MapEmbed.astro`), the one frame the security header allows. Its pin and
   the notes on the Call and Visit cards (`ContactCards.astro`) are in the code, not Directus.
 - `src/components/` holds the parts pages share, such as `Header.astro` with the menu, `Footer.astro`,

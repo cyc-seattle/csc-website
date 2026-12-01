@@ -52,6 +52,7 @@ test("the pages a form sends a visitor to load, and stay out of search", async (
     ["/contact-us/sent", "Message Sent"],
     ["/contact-us/not-sent", "Message Not Sent"],
     ["/newsletter/check-your-email", "Check Your Email"],
+    ["/donate/thank-you", "Thank You for Your Gift"],
   ] as const) {
     const response = await page.goto(path);
     expect(response?.status(), path).toBe(200);
@@ -61,4 +62,5 @@ test("the pages a form sends a visitor to load, and stay out of search", async (
   const sitemap = await (await page.request.get("/sitemap-0.xml")).text();
   expect(sitemap).not.toContain("/contact-us/");
   expect(sitemap).not.toContain("/newsletter/");
+  expect(sitemap).not.toContain("/donate/");
 });

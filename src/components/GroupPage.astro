@@ -9,7 +9,6 @@ import ProgramGroup from "./ProgramGroup.astro";
 import ProgramDates from "./ProgramDates.astro";
 import ProgramDetails from "./ProgramDetails.astro";
 import Notice from "./Notice.astro";
-import Location from "./Location.astro";
 import Panel from "./Panel.astro";
 import Scholarships from "./Scholarships.astro";
 import SummaryBoard from "./SummaryBoard.astro";
@@ -45,26 +44,29 @@ const board =
           <Breadcrumb parent={g.parent} />
         </div>
       )}
-      <section class="mx-auto max-w-6xl space-y-6 px-4 pt-8">
-        {g.body &&
-          (isLead(g.body) ? (
-            <Markdown source={g.body} class="mx-auto text-center" />
-          ) : (
-            <Panel>
-              <Markdown source={g.body} />
-            </Panel>
-          ))}
-        <p class="text-center text-[17px] text-navy">
-          {[g.ages && <b>{g.ages}</b>, facts.hours, facts.price && <b>{facts.price}</b>].filter(Boolean).map((fact) => (
-            <>
-              {fact}
-              <span class="mx-1.5 text-slate-400">·</span>
-            </>
-          ))}
-          <Location />
-        </p>
-        <Scholarships />
-      </section>
+      {(g.body || facts.hours || facts.price) && (
+        <section class="mx-auto max-w-6xl space-y-6 px-4 pt-8">
+          {g.body &&
+            (isLead(g.body) ? (
+              <Markdown source={g.body} class="mx-auto text-center" />
+            ) : (
+              <Panel>
+                <Markdown source={g.body} />
+              </Panel>
+            ))}
+          {/* Each card says its ages and the footer the address, so the strip only says what they can't. */}
+          {(facts.hours || facts.price) && (
+            <p class="text-center text-[17px] text-navy">
+              {[facts.hours, facts.price && <b>{facts.price}</b>].filter(Boolean).map((fact, i) => (
+                <>
+                  {i > 0 && <span class="mx-1.5 text-slate-400">·</span>}
+                  {fact}
+                </>
+              ))}
+            </p>
+          )}
+        </section>
+      )}
       <section class="mx-auto max-w-6xl space-y-14 px-4 py-10">
         {g.groups.map((s) => (
           <ProgramGroup title={s.title} ages={s.ages} programs={s.programs} weeks={weeks} />
@@ -76,6 +78,9 @@ const board =
           <ProgramDates groups={g.loose} register={registerHref(g.loose)} />
         </section>
       )}
+      <section class="mx-auto max-w-6xl px-4 pb-10">
+        <Scholarships />
+      </section>
     </>
   )}
   <PageEnd page={g} />
