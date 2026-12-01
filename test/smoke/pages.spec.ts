@@ -65,6 +65,11 @@ test("a page that doesn't exist says so", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Page Not Found" })).toBeVisible();
 });
 
+test("only prod's build counts visits in Google Analytics", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("script[src*='googletagmanager']")).toHaveCount(0);
+});
+
 test("the phone menu opens without JavaScript", async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false });
   const page = await context.newPage();

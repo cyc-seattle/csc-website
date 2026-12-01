@@ -18,7 +18,22 @@ describe("the site's security header", () => {
   it("runs the newsletter form's script by its hash, and no other inline script", () => {
     const script = readFileSync("src/scripts/join-name.js", "utf8");
     const hash = `'sha256-${createHash("sha256").update(script).digest("base64")}'`;
-    expect(directive("script-src")).toEqual(["'self'", hash]);
+    expect(directive("script-src")).toEqual(["'self'", hash, "https://*.googletagmanager.com"]);
+  });
+
+  it("lets Google Analytics' tag load and report visits, and nothing else of Google's", () => {
+    expect(directive("img-src")).toEqual([
+      "'self'",
+      "data:",
+      "https://*.google-analytics.com",
+      "https://*.googletagmanager.com",
+    ]);
+    expect(directive("connect-src")).toEqual([
+      "'self'",
+      "https://*.google-analytics.com",
+      "https://*.analytics.google.com",
+      "https://*.googletagmanager.com",
+    ]);
   });
 
   it("lets the forms post to mail.cyccommunitysailing.org, and come back to the site", () => {

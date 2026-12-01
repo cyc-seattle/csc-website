@@ -16,6 +16,12 @@ allows by their hash. The photo albums' script, `src/scripts/album.js`, and the 
 are files of their own (Astro would inline a small one, and the header would block it). All are extras: the form, the
 albums and the calendar work without them.
 
+The live site counts visits in the club's Google Analytics property
+([cyc-seattle/csc-website#10](https://github.com/cyc-seattle/csc-website/issues/10)): `Base.astro` loads Google's
+`gtag.js` and `src/scripts/analytics.js` when `PUBLIC_GA_MEASUREMENT_ID` is set, which `mise.toml` does only on prod, so
+previews, tests and local builds count nothing. The security header allows Google's tag domains, and no other third
+party's script. The tag sets Google's first-party cookies, with no consent banner.
+
 Staff don't edit the site. Coding agents change its content in Directus and its code here.
 
 This repo held the Wix site's synced code until the move. It's in the git history.
