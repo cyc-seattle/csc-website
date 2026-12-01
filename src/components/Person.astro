@@ -14,7 +14,7 @@ const { person: p, album, index } = Astro.props;
 const first = p.name.split(" ")[0];
 ---
 
-<article class="card group relative">
+<article class="card group relative cursor-pointer transition hover:border-navy">
   {/* The hover zoom stays inside the photo's square, not over the name. */}
   <div class="overflow-hidden">
     {p.photo ? (
@@ -38,7 +38,7 @@ const first = p.name.split(" ")[0];
     {/* The whole card is the button. */}
     <button
       type="button"
-      class="mt-2 text-[13px] text-navy underline after:absolute after:inset-0 after:content-['']"
+      class="mt-2 cursor-pointer text-[13px] text-navy underline after:absolute after:inset-0 after:content-['']"
       commandfor={album}
       command="show-modal"
       data-album-open={index}

@@ -11,7 +11,7 @@ interface Props {
 const { months, rows } = Astro.props;
 ---
 
-<div class="grid grid-cols-3 gap-x-1 gap-y-3 [&_.schedule-cell]:text-[11px]">
+<div class="grid grid-cols-3 gap-1 [&_.schedule-cell]:text-[11px]">
   {months.map((m, i) => (
     <div class="flex flex-col gap-1">
       <p class="month-heading">{monthName(m)}</p>

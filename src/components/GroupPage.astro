@@ -9,12 +9,11 @@ import ProgramGroup from "./ProgramGroup.astro";
 import ProgramDates from "./ProgramDates.astro";
 import ProgramDetails from "./ProgramDetails.astro";
 import Notice from "./Notice.astro";
-import Location from "./Location.astro";
 import Panel from "./Panel.astro";
 import Scholarships from "./Scholarships.astro";
 import SummaryBoard from "./SummaryBoard.astro";
 import PageEnd from "./PageEnd.astro";
-import { groupFacts, pastYear, registerHref, scheduleWeeks, weekSchedule, type Group } from "../lib/content.ts";
+import { pastYear, registerHref, scheduleWeeks, weekSchedule, type Group } from "../lib/content.ts";
 import { isLead } from "../lib/markdown.ts";
 
 interface Props {
@@ -22,7 +21,6 @@ interface Props {
 }
 const { group: g } = Astro.props;
 const weeks = scheduleWeeks(g.programs);
-const facts = groupFacts(g.programs);
 // The summary board puts every group's camps in one place, in the page's order, so it's for a page with several groups.
 const board =
   g.groups.length > 1
@@ -45,26 +43,17 @@ const board =
           <Breadcrumb parent={g.parent} />
         </div>
       )}
-      <section class="mx-auto max-w-6xl space-y-6 px-4 pt-8">
-        {g.body &&
-          (isLead(g.body) ? (
+      {g.body && (
+        <section class="mx-auto max-w-6xl px-4 pt-8">
+          {isLead(g.body) ? (
             <Markdown source={g.body} class="mx-auto text-center" />
           ) : (
             <Panel>
               <Markdown source={g.body} />
             </Panel>
-          ))}
-        <p class="text-center text-[17px] text-navy">
-          {[g.ages && <b>{g.ages}</b>, facts.hours, facts.price && <b>{facts.price}</b>].filter(Boolean).map((fact) => (
-            <>
-              {fact}
-              <span class="mx-1.5 text-slate-400">·</span>
-            </>
-          ))}
-          <Location />
-        </p>
-        <Scholarships />
-      </section>
+          )}
+        </section>
+      )}
       <section class="mx-auto max-w-6xl space-y-14 px-4 py-10">
         {g.groups.map((s) => (
           <ProgramGroup title={s.title} ages={s.ages} programs={s.programs} weeks={weeks} />
@@ -76,6 +65,9 @@ const board =
           <ProgramDates groups={g.loose} register={registerHref(g.loose)} />
         </section>
       )}
+      <section class="mx-auto max-w-6xl px-4 pb-10">
+        <Scholarships />
+      </section>
     </>
   )}
   <PageEnd page={g} />

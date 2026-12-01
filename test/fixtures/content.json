@@ -222,11 +222,11 @@
       "id": "00000000-0000-4000-8002-000000000002",
       "page_id": "00000000-0000-4000-8001-000000000005",
       "sort": 2,
-      "title": "Give a Boat",
+      "title": "Donate assets",
       "image": "00000000-0000-4000-8000-000000000006",
-      "body": "We take dinghies in good shape. Write to us first.",
-      "action_label": "Contact Us",
-      "action_url": "/contact-us"
+      "body": "Give stock or cryptocurrency through every.org, which handles the transfer and emails your tax receipt.",
+      "action_label": "Donate Assets",
+      "action_url": "https://www.every.org/example-sailing-center?method=stocks,crypto&theme_color=d42a2f&success_url=https%3A%2F%2Fexample.org%2Fdonate%2Fthank-you#donate"
     },
     {
       "id": "00000000-0000-4000-8002-000000000003",
