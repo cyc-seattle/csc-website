@@ -19,7 +19,7 @@ const ages = (p: Program) => p.ages;
     <div class="hidden lg:block">
       <WeekSchedule schedule={schedule} detail={ages} />
     </div>
-    <div class="space-y-4 lg:hidden [&_.schedule-cell]:text-[11px]">
+    <div class="space-y-1 lg:hidden [&_.schedule-cell]:text-[11px]">
       {weeksByMonth(schedule.weeks).map((m) => (
         <WeekSchedule schedule={schedule} weeks={m.weeks} detail={ages} />
       ))}

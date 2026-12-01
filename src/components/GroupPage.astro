@@ -13,7 +13,7 @@ import Panel from "./Panel.astro";
 import Scholarships from "./Scholarships.astro";
 import SummaryBoard from "./SummaryBoard.astro";
 import PageEnd from "./PageEnd.astro";
-import { groupFacts, pastYear, registerHref, scheduleWeeks, weekSchedule, type Group } from "../lib/content.ts";
+import { pastYear, registerHref, scheduleWeeks, weekSchedule, type Group } from "../lib/content.ts";
 import { isLead } from "../lib/markdown.ts";
 
 interface Props {
@@ -21,7 +21,6 @@ interface Props {
 }
 const { group: g } = Astro.props;
 const weeks = scheduleWeeks(g.programs);
-const facts = groupFacts(g.programs);
 // The summary board puts every group's camps in one place, in the page's order, so it's for a page with several groups.
 const board =
   g.groups.length > 1
@@ -44,26 +43,14 @@ const board =
           <Breadcrumb parent={g.parent} />
         </div>
       )}
-      {(g.body || facts.hours || facts.price) && (
-        <section class="mx-auto max-w-6xl space-y-6 px-4 pt-8">
-          {g.body &&
-            (isLead(g.body) ? (
-              <Markdown source={g.body} class="mx-auto text-center" />
-            ) : (
-              <Panel>
-                <Markdown source={g.body} />
-              </Panel>
-            ))}
-          {/* Each card says its ages and the footer the address, so the strip only says what they can't. */}
-          {(facts.hours || facts.price) && (
-            <p class="text-center text-[17px] text-navy">
-              {[facts.hours, facts.price && <b>{facts.price}</b>].filter(Boolean).map((fact, i) => (
-                <>
-                  {i > 0 && <span class="mx-1.5 text-slate-400">·</span>}
-                  {fact}
-                </>
-              ))}
-            </p>
+      {g.body && (
+        <section class="mx-auto max-w-6xl px-4 pt-8">
+          {isLead(g.body) ? (
+            <Markdown source={g.body} class="mx-auto text-center" />
+          ) : (
+            <Panel>
+              <Markdown source={g.body} />
+            </Panel>
           )}
         </section>
       )}
