@@ -12,6 +12,8 @@ PULUMI_STACK = "{{ get_env(name='PULUMI_STACK', default='dev') }}"
 FIREBASE_PROJECT = "cyc-admin-scripts"
 FIREBASE_SITE = "csc-website"
 DIRECTUS_URL = "{% if env.PULUMI_STACK == 'dev' %}https://directus.dev.cycsail.team{% else %}https://directus.cycsail.team{% endif %}"
+# The Google Analytics tag goes only on prod's build, so previews and tests don't count as visits (csc-website#10).
+PUBLIC_GA_MEASUREMENT_ID = "{% if env.PULUMI_STACK == 'prod' %}G-VTFR9GEF62{% endif %}"
 # Only deploy reads it, and deploy runs only on prod.
 DIRECTUS_TOKEN_SECRET = "csc-website-directus-token"
 # fixtures copies test/fixtures/. directus reads DIRECTUS_URL with DIRECTUS_TOKEN (AGENTS.md).
