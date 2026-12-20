@@ -150,6 +150,36 @@ describe("what's on sale", () => {
     });
   });
 
+  it("shows a season in no Clubspot camp yet, coming soon, by its year", () => {
+    // Sync from plan made the sessions before anyone made their camp in Clubspot.
+    const planned = {
+      ...fixtures,
+      offerings: fixtures.offerings.map((o) =>
+        o.clubspot_camp_id === "summer2027" ? { ...o, clubspot_camp_id: null } : o,
+      ),
+    };
+    const camp = card(buildContent(planned, today), "learn-to-sail");
+    expect(camp.registration).toBe("coming");
+    expect(camp.status).toBe("coming_soon");
+    expect(camp.dates.map((g) => [g.camp, g.registerUrl, g.opensOn])).toEqual([["2027 season", undefined, undefined]]);
+    expect(camp.dates[0]!.rows.map((r) => [r.label, r.startsOn, r.priceCents, r.spots, r.left])).toEqual([
+      ["Week 1", "2027-06-21", 67500, "", null],
+      ["Week 2", "2027-06-28", 67500, "", null],
+    ]);
+    expect(camp.dates[0]!.rows[0]!.schedule.length).toBeGreaterThan(0);
+  });
+
+  it("drops a season in no Clubspot camp once it's over", () => {
+    const old = {
+      ...fixtures,
+      offerings: fixtures.offerings.map((o) =>
+        o.clubspot_camp_id === "summer2027" ? { ...o, clubspot_camp_id: null } : o,
+      ),
+    };
+    const camp = card(buildContent(old, "2027-09-01"), "learn-to-sail");
+    expect(camp.dates.map((g) => g.camp)).toEqual(["2026 Summer Sailing Camps"]);
+  });
+
   it("takes no registrations, and shows no spots left, in a camp Clubspot doesn't list", () => {
     const listed = fixtures.clubspot_camps.find((c) => c.id === "springOpti")!;
     const unlisted = {
