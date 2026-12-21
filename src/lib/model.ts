@@ -421,8 +421,9 @@ export function programDates(
   const classes = new Map(snapshot.clubspot_classes.map((c) => [c.id, c]));
   // One with no end date, such as an old season Clubspot never dated, can't be placed in time. The build also reads
   // offerings that aren't on sale, for the calendar (cyc-seattle/platform#124); one is on sale only in a camp it reads.
+  // One in no camp yet, such as a season Sync from plan made before its camp is in Clubspot, shows until it's over.
   const dated = snapshot.offerings.filter(
-    (o) => o.ends_on !== null && o.clubspot_camp_id !== null && camps.has(o.clubspot_camp_id),
+    (o) => o.ends_on !== null && (o.clubspot_camp_id === null ? o.ends_on >= today : camps.has(o.clubspot_camp_id)),
   );
   const offerings = snapshot.programs
     .filter((p) => programIds.includes(p.id))
@@ -439,7 +440,11 @@ export function programDates(
     .toSorted((a, b) => (a.starts_on ?? "").localeCompare(b.starts_on ?? ""));
   const groups = new Map<string, DateGroup>();
   for (const o of offerings) {
-    const camp = o.clubspot_camp_id ? camps.get(o.clubspot_camp_id) : undefined;
+    if (o.clubspot_camp_id === null) {
+      plannedRow(groups, o, snapshot.offering_schedule, several ? programName.get(o.product_id) : undefined);
+      continue;
+    }
+    const camp = camps.get(o.clubspot_camp_id);
     if (camp === undefined) continue;
     const ended = o.ends_on! < today;
     // A class with no window of its own follows its camp's (cyc-seattle/platform#430).
@@ -472,10 +477,7 @@ export function programDates(
           : "",
       left: camp.public && !ended ? left(o.capacity, o.confirmed_count, camp.hide_spots_left) : null,
       product: o.product_id,
-      schedule: snapshot.offering_schedule
-        .filter((m) => m.offering_id === o.id)
-        .map((m) => ({ weekday: m.weekday, startTime: m.start_time.slice(0, 5), endTime: m.end_time.slice(0, 5) }))
-        .toSorted((a, b) => a.weekday - b.weekday),
+      schedule: meetings(snapshot.offering_schedule, o.id),
       ended,
       registerUrl,
     });
@@ -484,6 +486,45 @@ export function programDates(
     group.ended &&= ended;
   }
   return [...groups.values()];
+}
+
+/** An offering's weekdays and times, Monday first. */
+const meetings = (schedule: Snapshot["offering_schedule"], offeringId: Id): Meeting[] =>
+  schedule
+    .filter((m) => m.offering_id === offeringId)
+    .map((m) => ({ weekday: m.weekday, startTime: m.start_time.slice(0, 5), endTime: m.end_time.slice(0, 5) }))
+    .toSorted((a, b) => a.weekday - b.weekday);
+
+/**
+ * Adds an offering in no Clubspot camp yet to its year's group, such as "2027 season": its dates and price are set, but
+ * it takes no registrations until its camp is made in Clubspot, so it has no Register and no spots.
+ */
+function plannedRow(
+  groups: Map<string, DateGroup>,
+  o: Snapshot["offerings"][number],
+  schedule: Snapshot["offering_schedule"],
+  program: string | undefined,
+) {
+  const year = (o.starts_on ?? o.ends_on!).slice(0, 4);
+  const key = `planned:${year}`;
+  let group = groups.get(key);
+  if (group === undefined) {
+    group = { camp: `${year} season`, registerUrl: undefined, opensOn: undefined, ended: false, rows: [] };
+    groups.set(key, group);
+  }
+  group.rows.push({
+    label: program ?? o.name ?? "",
+    name: o.name ?? "",
+    startsOn: o.starts_on,
+    endsOn: o.ends_on,
+    priceCents: o.price_cents,
+    spots: "",
+    left: null,
+    product: o.product_id,
+    schedule: meetings(schedule, o.id),
+    ended: false,
+    registerUrl: undefined,
+  });
 }
 
 const shortDay = (date: string, withYear: boolean) =>
