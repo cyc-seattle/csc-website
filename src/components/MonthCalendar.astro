@@ -11,6 +11,9 @@ interface Props {
   register: (program: Program) => string | null | undefined;
 }
 const { calendar, detail, register } = Astro.props;
+// Each row's cells are as tall as its fullest month's. Firefox gives a percentage height in a cell no room, so rows
+// that stretch by percentage overlap there.
+const most = (cells: unknown[][]) => Math.max(1, ...cells.map((c) => c.length));
 const span = (p: Program) => calendar.rows.filter((r) => r.program === p).length;
 ---
 
@@ -40,9 +43,9 @@ const span = (p: Program) => calendar.rows.filter((r) => r.program === p).length
             {r.kind}
           </th>
           {r.cells.map((classes) => (
-            // A height lets each cell stretch to its row; a month with two classes of a kind stacks them.
-            <td class="h-px align-top">
-              <div class="flex h-full flex-col gap-1">
+            // A month with two classes of a kind stacks them.
+            <td class="align-top">
+              <div class="flex flex-col gap-1 *:grow" style={`min-height: calc(${most(r.cells)} * 4.25rem - 0.25rem)`}>
                 {classes.length > 0 ? (
                   classes.map((c) => <ScheduleCell classRow={c} />)
                 ) : (

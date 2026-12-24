@@ -4,7 +4,7 @@
 import ScheduleBox from "./ScheduleBox.astro";
 import SectionHeading from "./SectionHeading.astro";
 import WeekSchedule from "./WeekSchedule.astro";
-import { weeksByMonth, type Program, type WeekSchedule as Schedule } from "../lib/content.ts";
+import { scheduleYear, weeksByMonth, type Program, type WeekSchedule as Schedule } from "../lib/content.ts";
 
 interface Props {
   schedule: Schedule;
@@ -14,7 +14,7 @@ const ages = (p: Program) => p.ages;
 ---
 
 <section id="summary-board" class="mx-auto max-w-6xl px-4 py-12">
-  <SectionHeading>Schedule</SectionHeading>
+  <SectionHeading>{scheduleYear(schedule.weeks)} Schedule</SectionHeading>
   <ScheduleBox>
     <div class="hidden lg:block">
       <WeekSchedule schedule={schedule} detail={ages} />

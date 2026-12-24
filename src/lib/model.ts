@@ -640,6 +640,13 @@ export function weekSchedule(programs: Program[], weeks = scheduleWeeks(programs
   };
 }
 
+/** The year or years a schedule's rows or weeks start in, such as "2027" or "2026–2027", or empty with no dates. */
+export function scheduleYear(dated: { startsOn: string | null }[]): string {
+  const years = dated.flatMap((d) => (d.startsOn ? [d.startsOn.slice(0, 4)] : [])).sort();
+  if (years.length === 0) return "";
+  return years[0] === years.at(-1) ? years[0]! : `${years[0]}–${years.at(-1)}`;
+}
+
 /** The weeks in each month, by the month each week starts in, such as June's two weeks. */
 export function weeksByMonth(weeks: Week[]): { month: string; weeks: Week[] }[] {
   const months: { month: string; weeks: Week[] }[] = [];
@@ -663,24 +670,32 @@ export function weekSpots(row: DateRow): string {
   return row.left === 0 ? "Full" : `${row.left} left`;
 }
 
-/** What a program's weeks cost, such as "$675 a week", or "from $650 a week" when they differ. */
+/** What a program's weeks cost, such as "$675 a week" (`price`). */
 export function weekPrice(program: Program): string {
   return price([program], "a week");
 }
 
-/** The lowest price of the programs' offerings, such as "$650 a week" or "from $600 a week", or empty with none. */
+/**
+ * What the programs' offerings cost, or empty with no prices: "$675 a week", "$675 a week, $540 for Jun 22–25" when
+ * only one differs from the usual, as a short week does, or "$450–$650 a class". Never "from" the lowest, which reads
+ * as the usual price when it's only the short week's.
+ */
 function price(programs: Pick<Program, "dates">[], unit: string): string {
-  const prices = [
-    ...new Set(
-      programs
-        .flatMap((p) => p.dates)
-        .flatMap((g) => g.rows)
-        .map((r) => r.priceCents)
-        .filter((c) => c !== null),
-    ),
-  ].sort((a, b) => a - b);
-  if (prices.length === 0) return "";
-  return `${prices.length > 1 ? "from " : ""}${dollars(prices[0]!)} ${unit}`;
+  const rows = programs
+    .flatMap((p) => p.dates)
+    .flatMap((g) => g.rows)
+    .flatMap((r) => (r.priceCents === null ? [] : [{ ...r, priceCents: r.priceCents }]));
+  if (rows.length === 0) return "";
+  const count = (cents: number) => rows.filter((r) => r.priceCents === cents).length;
+  const prices = [...new Set(rows.map((r) => r.priceCents))].sort((a, b) => a - b);
+  // On a tie, the higher.
+  const usual = prices.reduce((a, b) => (count(b) >= count(a) ? b : a));
+  const others = rows.filter((r) => r.priceCents !== usual);
+  if (others.length === 0) return `${dollars(usual)} ${unit}`;
+  const [other] = others;
+  if (others.length === 1 && other!.startsOn !== null)
+    return `${dollars(usual)} ${unit}, ${dollars(other!.priceCents)} for ${dayRange(other!.startsOn, other!.endsOn)}`;
+  return `${dollars(prices[0]!)}–${dollars(prices.at(-1)!)} ${unit}`;
 }
 
 export const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
@@ -850,7 +865,7 @@ export function classCalendar(programs: Program[], within?: Month[]): ClassCalen
   };
 }
 
-/** What a program's classes cost, such as "$650 a class", or "from $450 a class" when they differ. */
+/** What a program's classes cost, such as "$650 a class" (`price`). */
 export function classPrice(program: Program): string {
   return price([program], "a class");
 }
@@ -896,6 +911,14 @@ export function hasSchedule(program: Program): boolean {
 /** A month's short name, such as "May", for a calendar's columns. */
 export const monthName = (month: Month) =>
   new Date(`${month}-01T00:00:00Z`).toLocaleDateString("en-US", { month: "short", timeZone: "UTC" });
+
+/** A class calendar's months, such as "Apr – Sep 2027", or "Nov 2026 – Feb 2027" when it crosses a year. */
+export function monthSpan(months: Month[]): string {
+  const [first, last] = [months[0]!, months.at(-1)!];
+  const year = (m: Month) => m.slice(0, 4);
+  if (first === last) return `${monthName(first)} ${year(first)}`;
+  return `${monthName(first)}${year(first) === year(last) ? "" : ` ${year(first)}`} – ${monthName(last)} ${year(last)}`;
+}
 
 /** A group's ages: from its youngest program's youngest to its oldest program's oldest. */
 export function groupAges(programs: Pick<Program, "minAge" | "maxAge">[]): string {
