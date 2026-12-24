@@ -64,7 +64,8 @@ Every word and picture on the site comes from Directus. Change content there, no
   the policy version in effect, and where each Register button goes. `src/lib/snapshot.ts` types the rows.
 - Programs and program groups carry their own pages
   ([platform's docs](https://cyc-seattle.github.io/platform/website/#program-and-group-pages)): a page exists when its
-  `website_slug` is set, and its title is the row's name. Groups form a tree. Home shows a card for each top-level
+  `website_slug` is set, and its title is the row's name. A program with a `website_summary` and no address has a card
+  in its group and no page. Groups form a tree. Home shows a card for each top-level
   group with a page and a program somewhere in it. A group's page shows what's directly in it, in `sort` order: a
   program or group with a page as its card, and a group with no page, such as Youth Sailing, as a section of the cards
   in it. What's on sale of the programs in it that no card covers, such as a race team's seasons, is listed as a

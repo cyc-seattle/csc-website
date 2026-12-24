@@ -103,9 +103,10 @@ export type Registration = "open" | "coming" | "none";
  * group's card stands for everything in it, so its ages and dates are its programs'.
  */
 export interface Program {
+  /** Its page's address, or empty for a program with a card and no page. */
   slug: string;
-  /** Its page: `/program/<slug>` for a program, `/<slug>` for a group. */
-  href: string;
+  /** Its page: `/program/<slug>` for a program, `/<slug>` for a group. None for a program with a card and no page. */
+  href: string | undefined;
   /** Whether it's a group's card, which stands for several programs and so has no schedule of its own. */
   isGroup: boolean;
   title: string;
@@ -1052,7 +1053,8 @@ export function programPages(
 
   const page = (
     row: ProgramRow | ProgramGroupRow,
-    href: string,
+    href: string | undefined,
+    isGroup: boolean,
     covered: ProgramRow[],
     gallery: Id[],
     faqs: Id[],
@@ -1069,9 +1071,9 @@ export function programPages(
       today,
     );
     return {
-      slug: row.website_slug!,
+      slug: row.website_slug ?? "",
       href,
-      isGroup: !href.startsWith("/program/"),
+      isGroup,
       title: row.name,
       ages: ages(minAge, maxAge),
       minAge,
@@ -1096,13 +1098,15 @@ export function programPages(
 
   const programs = new Map(
     snapshot.programs
-      .filter((p) => p.website_slug)
+      // One with card text and no address has a card in its group, and no page.
+      .filter((p) => p.website_slug || p.website_summary)
       .toSorted(byOrder)
       .map((p) => [
         p.id,
         page(
           p,
-          `/program/${p.website_slug}`,
+          p.website_slug ? `/program/${p.website_slug}` : undefined,
+          false,
           [p],
           sorted(
             snapshot.website_program_gallery.filter((l) => l.program_id === p.id),
@@ -1124,6 +1128,7 @@ export function programPages(
       page(
         g,
         `/${g.website_slug}`,
+        true,
         below(g.id),
         sorted(
           snapshot.website_program_group_gallery.filter((l) => l.program_group_id === g.id),
@@ -1216,7 +1221,7 @@ export function programPages(
           : ((parent && cards.get(parent.id)?.status) ?? "open");
     program.opensOn = program.status === "coming_soon" ? firstOpening(program.dates) : undefined;
   }
-  return { groups, programs: [...programs.values()] };
+  return { groups, programs: [...programs.values()].filter((p) => p.href) };
 }
 
 /** The first day registration opens for any of `dates`, as `YYYY-MM-DD`. */

@@ -361,6 +361,20 @@ describe("program groups", () => {
     expect(group("community-boating")).toMatchObject({ home: false, programs: [], loose: [] });
   });
 
+  it("shows a card with no link for a program with card text and no address, and makes it no page", () => {
+    const clinic = fixtures.programs.find((p) => p.website_slug === "adult-racing-clinic")!;
+    const at = buildContent(
+      { ...fixtures, programs: fixtures.programs.map((p) => (p === clinic ? { ...p, website_slug: null } : p)) },
+      "2026-11-09",
+    );
+    const shown = at.groups.find((g) => g.slug === "adult-sailing")!;
+    const card = shown.programs.find((p) => p.title === clinic.name)!;
+    expect(card).toMatchObject({ href: undefined, isGroup: false, summary: clinic.website_summary });
+    expect(card.dates.length).toBeGreaterThan(0);
+    expect(shown.loose).toEqual([]);
+    expect(at.programs.map((p) => p.title)).not.toContain(clinic.name);
+  });
+
   it("makes a section of each group in it with no page, with ages from its programs", () => {
     expect(sections("summer-camps")).toEqual([
       ["Youth Sailing", "Ages 8–12", ["/program/learn-to-sail"]],
