@@ -14,6 +14,7 @@ import {
   classPrice,
   datesSummary,
   daySchedule,
+  seasonTitle,
   sharedSeason,
   monthSpan,
   registerHref,
@@ -71,6 +72,11 @@ const one = programs.length === 1;
             <div class="mt-2 border-t border-line pt-3 lg:hidden">
               <CardSchedule program={p} register={register(p)} weeks={weeks} months={calendar?.months} />
             </div>
+          ) : p.isGroup ? (
+            // A group's page says which of its programs and seasons take registrations.
+            <a href={p.href} class="button self-start">
+              Learn more<span class="sr-only"> about {p.title}</span>
+            </a>
           ) : (
             <RegisterButton href={register(p)} class="self-start" />
           )}
@@ -89,7 +95,7 @@ const one = programs.length === 1;
     </ScheduleBox>
   )}
   {days && (
-    <ScheduleBox title={season ? `Practice days · ${season}` : "Practice days"} class="mt-5 hidden lg:block">
+    <ScheduleBox title={`Practice days · ${seasonTitle(days)}`} class="mt-5 hidden lg:block">
       <DaySchedule rows={days} withDates={!season} register={(d) => d.program && register(d.program)} />
     </ScheduleBox>
   )}

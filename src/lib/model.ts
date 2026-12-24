@@ -406,8 +406,8 @@ const clubspot = (campId: string) => `https://theclubspot.com/register/camp/${ca
 
 /**
  * The offerings a page covering `programIds` shows, grouped by their Clubspot camp in the order they start, each row
- * by the day it starts. A program shows those not over by `today`, or, when none are, its last season's: those in the
- * camp whose offerings of it ended last (cyc-seattle/csc-website#30).
+ * by the day it starts. A program shows those not over by `today`. When no program the page covers has any, each shows
+ * its last season's: those in the camp whose offerings of it ended last (cyc-seattle/csc-website#30).
  */
 export function programDates(
   snapshot: Pick<Snapshot, "programs" | "offerings" | "offering_schedule" | "clubspot_camps" | "clubspot_classes">,
@@ -425,12 +425,13 @@ export function programDates(
   const dated = snapshot.offerings.filter(
     (o) => o.ends_on !== null && (o.clubspot_camp_id === null ? o.ends_on >= today : camps.has(o.clubspot_camp_id)),
   );
-  const offerings = snapshot.programs
-    .filter((p) => programIds.includes(p.id))
+  const covered = snapshot.programs.filter((p) => programIds.includes(p.id));
+  const isCurrent = (o: (typeof dated)[number]) => o.ends_on! >= today;
+  const anyCurrent = dated.some((o) => isCurrent(o) && covered.some((p) => p.product_id === o.product_id));
+  const offerings = covered
     .flatMap((p) => {
       const mine = dated.filter((o) => o.product_id === p.product_id);
-      const current = mine.filter((o) => o.ends_on! >= today);
-      if (current.length > 0) return current;
+      if (anyCurrent) return mine.filter(isCurrent);
       const latest = mine.reduce<(typeof mine)[number] | undefined>(
         (a, o) => (a === undefined || o.ends_on! > a.ends_on! ? o : a),
         undefined,
@@ -553,12 +554,33 @@ export const longDay = (date: string) =>
     timeZone: "UTC",
   });
 
+/** The longest a class or camp runs, in days. Anything longer is a season, as a race team's is. */
+const LONGEST_CLASS = 42;
+
+/** Rows by season, in order: those whose dates overlap are in one season, such as a race team's spring. */
+export function bySeason<T>(rows: T[], dates: (row: T) => Pick<DateRow, "startsOn" | "endsOn">): T[][] {
+  const seasons: { endsOn: string; rows: T[] }[] = [];
+  const start = (r: T) => dates(r).startsOn ?? dates(r).endsOn ?? "";
+  for (const row of rows.toSorted((a, b) => start(a).localeCompare(start(b)))) {
+    const endsOn = dates(row).endsOn ?? start(row);
+    const season = seasons.at(-1);
+    if (season && start(row) <= season.endsOn) {
+      season.rows.push(row);
+      if (endsOn > season.endsOn) season.endsOn = endsOn;
+    } else seasons.push({ endsOn, rows: [row] });
+  }
+  return seasons.map((s) => s.rows);
+}
+
 /**
- * A card's line: the first and last day of what's coming, and the price, "from" the lowest when they differ. A season
- * that's over says its year, so it isn't read as the next one.
+ * A card's line: the first and last day of what's coming, and the price, "from" the lowest when they differ. A race
+ * team sells several seasons at once, so its card gives only the first, now or next. It says its year, so one that's
+ * over isn't read as the next.
  */
 export function datesSummary(program: Program): string {
-  const rows = program.dates.flatMap((g) => g.rows);
+  const all = program.dates.flatMap((g) => g.rows);
+  const seasonal = all.some((r) => r.startsOn && r.endsOn && days(r.startsOn, r.endsOn) > LONGEST_CLASS);
+  const rows = seasonal ? bySeason(all, (r) => r)[0]! : all;
   if (rows.length === 0) return "";
   const starts = rows
     .map((r) => r.startsOn)
@@ -569,8 +591,8 @@ export function datesSummary(program: Program): string {
     .filter((d) => d !== null)
     .sort();
   const prices = [...new Set(rows.map((r) => r.priceCents).filter((c) => c !== null))].sort((a, b) => a - b);
-  const year = pastYear(program.dates);
   const span = dayRange(starts[0] ?? null, ends.at(-1) ?? null);
+  const year = (starts[0] ?? ends.at(-1))?.slice(0, 4);
   const dated = year && !span.includes(year) ? `${span}, ${year}` : span;
   const price = prices.length === 0 ? "" : prices.length === 1 ? dollars(prices[0]!) : `from ${dollars(prices[0]!)}`;
   return [dated, price].filter(Boolean).join(" · ");
@@ -729,7 +751,7 @@ const scheduled = (program: Program) =>
  */
 export function sellsClasses(program: Program): boolean {
   const rows = scheduled(program);
-  if (rows.length === 0 || rows.some((r) => days(r.startsOn!, r.endsOn!) > 42)) return false;
+  if (rows.length === 0 || rows.some((r) => days(r.startsOn!, r.endsOn!) > LONGEST_CLASS)) return false;
   return !rows.some((a, i) =>
     rows
       .slice(i + 1)
@@ -753,7 +775,7 @@ export interface SeasonRow {
 const meets = (r: DateRow) => r.schedule.length > 0 && r.startsOn !== null && r.endsOn !== null;
 
 /** Names each row's offering where another row has the same title. */
-function nameOfferings(rows: Omit<SeasonRow, "offering">[]): SeasonRow[] {
+export function nameOfferings(rows: Omit<SeasonRow, "offering">[]): SeasonRow[] {
   return rows.map((r) => ({
     ...r,
     offering: rows.filter((o) => o.title === r.title).length > 1 ? r.row.name : "",
@@ -788,6 +810,14 @@ export const unscheduled = (dates: DateGroup[]): DateGroup[] =>
 export function sharedSeason(rows: SeasonRow[]): string | undefined {
   const spans = new Set(rows.map(({ row }) => dayRange(row.startsOn, row.endsOn)));
   return spans.size === 1 ? [...spans][0] : undefined;
+}
+
+/** A season's dates and year, such as "Mar 1 – May 23, 2027", or only its year when its rows' dates differ. */
+export function seasonTitle(rows: SeasonRow[]): string {
+  const years = [...new Set(rows.flatMap(({ row }) => [row.startsOn!, row.endsOn!]).map((d) => d.slice(0, 4)))].sort();
+  const shared = sharedSeason(rows);
+  if (shared === undefined) return years.join("–");
+  return years.length > 1 ? shared : `${shared}, ${years[0]}`;
 }
 
 /** A season's line: its price, its dates where nothing above says them, and its spots, such as "$750 · Full". */

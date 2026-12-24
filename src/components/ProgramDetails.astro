@@ -15,10 +15,13 @@ import RegisterButton from "./RegisterButton.astro";
 import ScheduleBox from "./ScheduleBox.astro";
 import Scholarships from "./Scholarships.astro";
 import {
+  bySeason,
   groupFacts,
   hasSchedule,
   looseSeasons,
+  nameOfferings,
   registerHref,
+  seasonTitle,
   sharedSeason,
   unscheduled,
   type DateGroup,
@@ -34,7 +37,11 @@ const { program: p, dates } = Astro.props;
 const register = registerHref(dates);
 const schedule = hasSchedule(p);
 const days = schedule ? undefined : looseSeasons(dates);
-const season = days && sharedSeason(days);
+// A box per season, as a race team sells its spring, summer and fall at once.
+const seasons = bySeason(days ?? [], (d) => d.row).map((rows) => {
+  const shared = sharedSeason(rows);
+  return { rows: nameOfferings(rows), shared, title: `Practice days · ${seasonTitle(rows)}` };
+});
 // Where some seasons take registrations and some don't, each row says which; otherwise the page's Register does.
 const mixed = days && new Set(days.map((d) => d.row.registerUrl === undefined)).size > 1;
 ---
@@ -53,20 +60,20 @@ const mixed = days && new Set(days.map((d) => d.row.registerUrl === undefined)).
     </ScheduleBox>
   ) : (
     <>
-      {days && (
+      {seasons.map(({ rows, title, shared }) => (
         <>
-          <ScheduleBox title={season ? `Practice days · ${season}` : "Practice days"} class="mb-6 hidden lg:block">
+          <ScheduleBox title={title} class="mb-6 hidden lg:block">
             <DaySchedule
-              rows={days}
-              withDates={!season}
+              rows={rows}
+              withDates={!shared}
               register={(s) => (mixed ? (s.row.registerUrl ?? null) : undefined)}
             />
           </ScheduleBox>
-          <ScheduleBox title={season ? `Practice days · ${season}` : "Practice days"} class="mb-6 lg:hidden">
-            <DayRows rows={days} withDates={!season} titled />
+          <ScheduleBox title={title} class="mb-6 lg:hidden">
+            <DayRows rows={rows} withDates={!shared} titled />
           </ScheduleBox>
         </>
-      )}
+      ))}
       <ProgramDates groups={days ? unscheduled(dates) : dates} register={register} />
     </>
   )}

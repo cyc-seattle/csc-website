@@ -11,6 +11,7 @@ import {
   classPrice,
   daySchedule,
   scheduleYear,
+  seasonTitle,
   sharedSeason,
   weekPrice,
   weekSchedule,
@@ -38,7 +39,9 @@ const top = week
   ? [`${year} weeks`, weekPrice(program)].filter(Boolean).join(" · ")
   : classes
     ? [`${year} classes`, classPrice(program)].filter(Boolean).join(" · ")
-    : (season ?? "");
+    : seasons
+      ? seasonTitle(seasons)
+      : "";
 ---
 
 {(week || classes || seasons) && (

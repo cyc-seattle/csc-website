@@ -19,6 +19,8 @@ import {
   seasonDetail,
   sellsClasses,
   sharedSeason,
+  bySeason,
+  seasonTitle,
   classKind,
   clock,
   monthName,
@@ -40,6 +42,7 @@ import {
   resolveFileReferences,
   type DateGroup,
   type DateRow,
+  type SeasonRow,
   type Policy,
   type Program,
 } from "../src/lib/model.ts";
@@ -697,11 +700,76 @@ describe("dayRange", () => {
   });
 });
 
+/** The fixtures with the ILCA Race Team's seasons: two programs with no page, sold together from 2026 to 2027. */
+function withSeasons(seasons: { program: "dev" | "regional"; name: string; startsOn: string; endsOn: string }[]) {
+  const program = fixtures.programs[0]!;
+  const offering = fixtures.offerings[0]!;
+  const ilca = fixtures.program_groups.find((g) => g.website_slug === "ilca-race-team")!;
+  return {
+    ...fixtures,
+    programs: [
+      ...fixtures.programs,
+      ...["dev", "regional"].map((id) => ({
+        ...program,
+        id,
+        product_id: id,
+        name: id,
+        program_group_id: ilca.id,
+        website_slug: null,
+      })),
+    ],
+    offerings: [
+      ...fixtures.offerings,
+      ...seasons.map((s, i) => ({
+        ...offering,
+        id: `season-${i}`,
+        product_id: s.program,
+        name: s.name,
+        starts_on: s.startsOn,
+        ends_on: s.endsOn,
+        clubspot_camp_id: s.startsOn < "2027" ? fixtures.clubspot_camps[0]!.id : null,
+      })),
+    ],
+  };
+}
+
+describe("a race team's seasons", () => {
+  const fall = { program: "dev", name: "Fall", startsOn: "2026-09-07", endsOn: "2026-11-22" } as const;
+  const winter = { program: "regional", name: "Winter", startsOn: "2026-12-01", endsOn: "2027-02-28" } as const;
+  const spring = { program: "dev", name: "Spring", startsOn: "2027-03-01", endsOn: "2027-05-28" } as const;
+  const names = (content: ReturnType<typeof buildContent>) =>
+    card(content, "ilca-race-team").dates.flatMap((g) => g.rows.map((r) => r.name));
+
+  it("leaves out a program's last season while another program in the group has a current one", () => {
+    const at = buildContent(withSeasons([fall, winter]), "2026-12-24");
+    expect(names(at)).toEqual(["Winter"]);
+    expect(datesSummary(card(at, "ilca-race-team"))).toMatch(/^Dec 1, 2026 – Feb 28, 2027/);
+    expect(names(buildContent(withSeasons([fall]), "2026-12-24"))).toEqual(["Fall"]);
+  });
+
+  it("gives a card only the season now or next, not the span of them all", () => {
+    const seasons = withSeasons([winter, spring, { ...spring, program: "regional", endsOn: "2027-05-30" }]);
+    expect(datesSummary(card(buildContent(seasons, "2026-12-24"), "ilca-race-team"))).toMatch(
+      /^Dec 1, 2026 – Feb 28, 2027/,
+    );
+    expect(datesSummary(card(buildContent(seasons, "2027-03-05"), "ilca-race-team"))).toMatch(/^Mar 1 – May 30, 2027/);
+  });
+
+  it("splits seasons where the dates don't overlap, and titles each with its year", () => {
+    const split = bySeason([spring, winter, { ...winter, startsOn: "2027-01-10" }], (r) => r);
+    expect(split.map((s) => s.map((r) => r.name))).toEqual([["Winter", "Winter"], ["Spring"]]);
+    const row = (r: { startsOn: string; endsOn: string }) => ({ row: r }) as SeasonRow;
+    expect(seasonTitle([row(spring)])).toBe("Mar 1 – May 28, 2027");
+    expect(seasonTitle([row(winter)])).toBe("Dec 1, 2026 – Feb 28, 2027");
+    expect(seasonTitle([row(spring), row({ ...spring, endsOn: "2027-05-30" })])).toBe("2027");
+  });
+});
+
 describe("datesSummary", () => {
   it("gives the first and last day, and the price, from the lowest when they differ", () => {
     const at = buildContent(fixtures, "2026-11-21");
-    expect(datesSummary(at.programs.find((p) => p.slug === "learn-to-sail")!)).toBe("Jun 21 – Jul 2 · $675");
-    expect(datesSummary(card(at, "opti-race-team"))).toBe("Mar 1 – May 23 · from $675");
+    expect(datesSummary(at.programs.find((p) => p.slug === "learn-to-sail")!)).toBe("Jun 21 – Jul 2, 2027 · $675");
+    expect(datesSummary(card(at, "opti-race-team"))).toBe("Mar 1 – May 23, 2027 · from $675");
   });
 });
 
