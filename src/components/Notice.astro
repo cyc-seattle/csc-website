@@ -2,23 +2,27 @@
 // A group's or program's notice, full width: coming soon while registration hasn't opened, or docked for the season
 // while it shows only a last season that's over.
 import NoticeCard from "./NoticeCard.astro";
-import { longDay, type Status } from "../lib/content.ts";
+import { PRICES_SHOWN, longDay, type Status } from "../lib/content.ts";
 
 interface Props {
+  /** What registration is for: the page's title, such as Summer Camps. */
+  title: string;
+  /** The year of the dates it shows (`scheduleYear`), or empty with none. */
+  year: string;
   status: Status;
   /** When registration opens, as `YYYY-MM-DD`, from a scheduled camp's window in Clubspot. */
   opensOn?: string | undefined;
   /** The year of the last season it shows, when everything on it is over (`pastYear`). */
   past?: string | undefined;
 }
-const { status, opensOn, past } = Astro.props;
+const { title, year, status, opensOn, past } = Astro.props;
 const notice =
   status !== "open"
     ? {
         title: "Coming soon",
         text: opensOn
-          ? `Registration opens ${longDay(opensOn)}. Sign up for our newsletter, and we'll remind you.`
-          : "Registration for this program opens soon. Sign up for our newsletter to be the first to know when registration opens.",
+          ? `Registration for ${title} opens ${longDay(opensOn)}. Sign up for our newsletter, and we'll remind you.`
+          : `${year ? `${year} registration` : "Registration"} for ${title} opens soon. Sign up for our newsletter to be the first to know when registration opens${PRICES_SHOWN ? "" : " and prices are set"}.`,
         tone: "signal" as const,
       }
     : past

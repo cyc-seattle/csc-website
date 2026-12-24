@@ -13,7 +13,7 @@ import Panel from "./Panel.astro";
 import Scholarships from "./Scholarships.astro";
 import SummaryBoard from "./SummaryBoard.astro";
 import PageEnd from "./PageEnd.astro";
-import { pastYear, registerHref, scheduleWeeks, weekSchedule, type Group } from "../lib/content.ts";
+import { pastYear, registerHref, scheduleWeeks, scheduleYear, weekSchedule, type Group } from "../lib/content.ts";
 import { isLead } from "../lib/markdown.ts";
 
 interface Props {
@@ -33,7 +33,13 @@ const board =
 
 <Base title={g.title} description={g.summary} shareImage={g.cardImage}>
   <Banner title={g.title} image={g.banner ?? g.cardImage} />
-  <Notice status={g.status} opensOn={g.opensOn} past={pastYear(g.dates)} />
+  <Notice
+    title={g.title}
+    year={scheduleYear(g.dates.flatMap((d) => d.rows))}
+    status={g.status}
+    opensOn={g.opensOn}
+    past={pastYear(g.dates)}
+  />
   {g.programs.length === 0 ? (
     <ProgramDetails program={g} dates={g.loose} />
   ) : (

@@ -77,6 +77,8 @@ Every word and picture on the site comes from Directus. Change content there, no
   hold, on group pages and in each of Our Crew's lists alike.
 - `test/fixtures/` is made-up content in the same shape, with drawn pictures. CI, the smoke test and screenshots use
   it. Never put real content or photos there: the repo is public.
+- Prices are hidden while `PRICES_SHOWN` in `src/lib/content.ts` is false, as until a season's are final. It hides only
+  the catalog's prices, not any written in a program's text.
 - Text fields are Markdown, rendered as trusted HTML (`src/components/Markdown.astro`, `src/lib/markdown.ts`). A quote
   is a notice, its first line in bold its title: `> **Spring registration is open**`. Markdown names a picture or
   video in the Website folder by its file ID: `![A boat](<id>)`, or

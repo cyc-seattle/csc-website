@@ -15,12 +15,14 @@ import {
   hasSchedule,
   looseSeasons,
   unscheduled,
+  scheduleYear,
   seasonDetail,
   sellsClasses,
   sharedSeason,
   classKind,
   clock,
   monthName,
+  monthSpan,
   meetingTimes,
   weekDays,
   weekPrice,
@@ -489,6 +491,27 @@ describe("weekSchedule", () => {
     expect(weekSpots({ ...row, left: null })).toBe("");
     expect(weekPrice(program("learn-to-sail"))).toBe("$675 a week");
   });
+
+  it("says the usual price, and a short week's beside it", () => {
+    const camp = program("learn-to-sail");
+    const week = camp.dates[0]!.rows[0]!;
+    const priced = (...cents: (number | null)[]) =>
+      weekPrice({ ...camp, dates: [{ ...camp.dates[0]!, rows: cents.map((c) => ({ ...week, priceCents: c })) }] });
+    expect(priced(50000, 60000, 60000)).toBe("$600 a week, $500 for Jun 21–25");
+    expect(priced(50000, 60000)).toBe("$600 a week, $500 for Jun 21–25");
+    expect(priced(50000, 55000, 60000)).toBe("$500–$600 a week");
+    expect(priced(null, null)).toBe("");
+  });
+
+  it("says the year its weeks and months are in", () => {
+    const at = (startsOn: string | null) => ({ startsOn });
+    expect(scheduleYear([at("2027-06-21"), at("2027-06-28"), at(null)])).toBe("2027");
+    expect(scheduleYear([at("2027-01-05"), at("2026-12-01")])).toBe("2026–2027");
+    expect(scheduleYear([])).toBe("");
+    expect(monthSpan(["2027-04", "2027-05"])).toBe("Apr – May 2027");
+    expect(monthSpan(["2026-12", "2027-01"])).toBe("Dec 2026 – Jan 2027");
+    expect(monthSpan(["2027-04"])).toBe("Apr 2027");
+  });
 });
 
 describe("weekHours", () => {
@@ -507,12 +530,15 @@ describe("weekHours", () => {
 describe("groupFacts", () => {
   const group = (slug: string) => content.groups.find((g) => g.slug === slug)!;
 
-  it("gives a group of camps their hours and lowest price", () => {
-    expect(groupFacts(group("summer-camps").programs)).toEqual({ hours: "Mon–Fri, 9–4", price: "from $675 a week" });
+  it("gives a group of camps their hours and prices", () => {
+    expect(groupFacts(group("summer-camps").programs)).toEqual({
+      hours: "Mon–Fri, 9–4",
+      price: "$675 a week, $850 for Jul 12–16",
+    });
   });
 
-  it("gives a group of classes its lowest price", () => {
-    expect(groupFacts(group("adult-sailing").programs)).toEqual({ hours: "", price: "from $450 a class" });
+  it("gives a group of classes its prices", () => {
+    expect(groupFacts(group("adult-sailing").programs)).toEqual({ hours: "", price: "$450–$650 a class" });
   });
 
   it("says nothing for race teams, whose seasons differ", () => {
