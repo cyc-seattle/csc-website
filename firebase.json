@@ -66,8 +66,13 @@
       },
       {
         "source": "/program/420-race-team",
-        "destination": "/420-race-team",
+        "destination": "/race-teams",
         "type": 301
+      },
+      {
+        "source": "/420-race-team",
+        "destination": "/race-teams",
+        "type": 302
       },
       {
         "source": "/program/sailfest",
