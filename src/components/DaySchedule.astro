@@ -33,7 +33,12 @@ const buttons = rows.some((r) => register(r) !== undefined);
           <span class="block text-[15px] font-black text-navy">{season.title}</span>
           {/* One line under the title, as on a phone, so a row stays as short as its cells. */}
           <span class="block text-xs font-bold text-signal">
-            {season.offering && <span class="text-[13px] text-navy">{season.offering} · </span>}
+            {season.offering && (
+              <span class="text-[13px] text-navy">
+                {season.offering}
+                {seasonDetail(season.row, withDates) && " · "}
+              </span>
+            )}
             {seasonDetail(season.row, withDates)}
           </span>
         </th>

@@ -10,6 +10,7 @@ import {
   classCalendar,
   classPrice,
   daySchedule,
+  seasonTitle,
   sharedSeason,
   weekPrice,
   weekSchedule,
@@ -32,7 +33,7 @@ const week = byWeek?.rows[0];
 const classes = week ? undefined : classCalendar([program], months);
 const seasons = week || classes ? undefined : daySchedule([program]);
 const season = seasons && sharedSeason(seasons);
-const top = week ? weekPrice(program) : classes ? classPrice(program) : (season ?? "");
+const top = week ? weekPrice(program) : classes ? classPrice(program) : seasons ? seasonTitle(seasons) : "";
 ---
 
 {(week || classes || seasons) && (

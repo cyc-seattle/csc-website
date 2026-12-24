@@ -188,3 +188,10 @@ test("each calendar's Subscribe offers its own feed", async ({ page }) => {
   expect(ics.ok()).toBe(true);
   expect(await ics.text()).toMatch(/^BEGIN:VCALENDAR/);
 });
+
+test("a team's card goes to the team's page, not to Clubspot", async ({ page }) => {
+  await page.goto("/race-teams");
+  await expect(page.locator('article a[href*="theclubspot.com"]')).toHaveCount(0);
+  await page.getByRole("link", { name: "Learn more about Opti Race Team" }).click();
+  await expect(page).toHaveURL(/\/opti-race-team$/);
+});
