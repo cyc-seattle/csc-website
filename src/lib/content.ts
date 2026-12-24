@@ -12,7 +12,13 @@ import { buildCalendar } from "./calendar.ts";
 export * from "./model.ts";
 export * from "./calendar.ts";
 
-const snapshot = throughSessions(JSON.parse(readFileSync(".content/content.json", "utf8")) as PulledSnapshot);
+/** Whether the site shows prices. Off until 2027's are final. */
+export const PRICES_SHOWN: boolean = false;
+
+const pulled = throughSessions(JSON.parse(readFileSync(".content/content.json", "utf8")) as PulledSnapshot);
+const snapshot = PRICES_SHOWN
+  ? pulled
+  : { ...pulled, offerings: pulled.offerings.map((o) => ({ ...o, price_cents: null })) };
 // Seattle's date, so a build just after midnight UTC still shows that evening's offerings.
 const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
 const content = buildContent(snapshot, today);

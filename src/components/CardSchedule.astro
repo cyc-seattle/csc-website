@@ -1,7 +1,7 @@
 ---
 // One program's own schedule, as its card shows it on a phone and its page shows it at every size: its weeks for a camp
-// sold by the week, its classes by month, or its seasons' practice days. Its price or season and its one Register sit
-// on top.
+// sold by the week, its classes by month, or its seasons' practice days. Its year and price, or its season, and its
+// one Register sit on top.
 import DayRows from "./DayRows.astro";
 import MonthBoxes from "./MonthBoxes.astro";
 import RegisterButton from "./RegisterButton.astro";
@@ -10,6 +10,7 @@ import {
   classCalendar,
   classPrice,
   daySchedule,
+  scheduleYear,
   sharedSeason,
   weekPrice,
   weekSchedule,
@@ -32,7 +33,12 @@ const week = byWeek?.rows[0];
 const classes = week ? undefined : classCalendar([program], months);
 const seasons = week || classes ? undefined : daySchedule([program]);
 const season = seasons && sharedSeason(seasons);
-const top = week ? weekPrice(program) : classes ? classPrice(program) : (season ?? "");
+const year = scheduleYear(program.dates.flatMap((g) => g.rows));
+const top = week
+  ? [`${year} weeks`, weekPrice(program)].filter(Boolean).join(" · ")
+  : classes
+    ? [`${year} classes`, classPrice(program)].filter(Boolean).join(" · ")
+    : (season ?? "");
 ---
 
 {(week || classes || seasons) && (
