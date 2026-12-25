@@ -32,6 +32,10 @@
   .card {
     @apply overflow-hidden rounded-card border border-line bg-white shadow-card;
   }
+  /* A card's label, such as "Registration open": solid, so it reads on any picture. */
+  .card-tag {
+    @apply rounded bg-signal px-2.5 py-1 text-xs font-black uppercase tracking-wider text-white;
+  }
   .button {
     @apply inline-flex items-center justify-center rounded-card bg-signal px-5 py-2 font-bold text-white transition hover:bg-red-700;
   }
