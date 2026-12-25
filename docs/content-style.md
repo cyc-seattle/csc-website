@@ -24,6 +24,7 @@ from the catalog, which comes from Sail Team and Clubspot, so typed copies go ou
 ## Wording
 
 - Say who the program is for, then what they learn, then what they need first.
+- Describe summer camps by the skills sailors learn, not the boats they sail. Camps use a variety of boats.
 - Write plainly. Cut brochure phrases, such as "embark on a nautical journey", "elevate your skills" and "delves into",
   and exclamation points.
 - Don't open a page's body with a heading that repeats its title.
