@@ -8,7 +8,7 @@ interface Props {
   image: string | undefined;
   /** Where the title goes, such as the program's page. */
   href?: string | undefined;
-  /** A small outlined label above the title, such as "Registration open". */
+  /** A small label on the picture's lower right corner, such as "Registration open"; above the title with no picture. */
   tag?: string | undefined;
   /** The red line under the title, such as "Ages 8–12". */
   kicker?: string | undefined;
@@ -32,20 +32,19 @@ const {
 
 <article class:list={["card flex w-full flex-col", wide && "md:flex-row"]}>
   {image && (
-    <Img
-      id={image}
-      alt=""
-      widths={[480, 800]}
-      sizes={sizes}
-      class:list={["aspect-[16/10] w-full object-cover", wide && "md:aspect-auto md:w-2/5 md:self-stretch"]}
-    />
+    <div class:list={["relative", wide && "md:w-2/5 md:flex-none"]}>
+      <Img
+        id={image}
+        alt=""
+        widths={[480, 800]}
+        sizes={sizes}
+        class:list={["aspect-[16/10] w-full object-cover", wide && "md:aspect-auto md:h-full"]}
+      />
+      {tag && <span class="card-tag absolute bottom-3 right-3 shadow-card">{tag}</span>}
+    </div>
   )}
   <div class="flex flex-1 flex-col gap-1.5 p-5">
-    {tag && (
-      <span class="self-start rounded border border-signal px-2 py-0.5 text-[11px] font-black uppercase tracking-wider text-signal">
-        {tag}
-      </span>
-    )}
+    {tag && !image && <span class="card-tag self-start">{tag}</span>}
     <Heading class="text-xl font-black text-navy">
       {href ? (
         <a href={href} class="hover:underline">
