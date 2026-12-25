@@ -392,8 +392,20 @@ describe("program groups", () => {
     ]);
   });
 
-  it("lists what's on sale of the programs in it with no card, such as a race team's pods", () => {
+  it("puts a race team's pods side by side, though each is a group with no page", () => {
     const pods = group("doublehanded-race-team");
+    expect(pods.groups.map((s) => [s.title, s.programs.map((p) => p.title)])).toEqual([
+      ["", ["Doublehanded J Pod", "Doublehanded K Pod"]],
+    ]);
+    expect(pods.loose).toEqual([]);
+  });
+
+  it("lists what's on sale of the programs in it with no card", () => {
+    const cardless = {
+      ...fixtures,
+      programs: fixtures.programs.map((p) => (p.website_slug ? p : { ...p, website_summary: null })),
+    };
+    const pods = buildContent(cardless, "2026-11-21").groups.find((g) => g.slug === "doublehanded-race-team")!;
     expect(pods.programs).toEqual([]);
     expect(pods.loose.flatMap((g) => g.rows.map((r) => r.label))).toEqual(["Doublehanded J Pod", "Doublehanded K Pod"]);
     expect(group("summer-camps").loose).toEqual([]);
@@ -757,6 +769,27 @@ describe("a race team's seasons", () => {
     expect(names(buildContent(withSeasons([fall]), "2026-12-24"))).toEqual(["Fall"]);
   });
 
+  it("drops a card's last season once another card on the page has a current one", () => {
+    const cards = (seasons: Parameters<typeof withSeasons>[0]) => {
+      const content = withSeasons(seasons);
+      const programs = content.programs.map((p) =>
+        p.name === "dev" || p.name === "regional" ? { ...p, website_summary: "Race." } : p,
+      );
+      const ilca = buildContent({ ...content, programs }, "2026-12-24").groups.find(
+        (g) => g.slug === "ilca-race-team",
+      )!;
+      return ilca.programs.map((p) => [p.title, p.dates.flatMap((g) => g.rows.map((r) => r.name))]);
+    };
+    expect(cards([fall, winter])).toEqual([
+      ["dev", []],
+      ["regional", ["Winter"]],
+    ]);
+    expect(cards([fall])).toEqual([
+      ["dev", ["Fall"]],
+      ["regional", []],
+    ]);
+  });
+
   it("gives a card only the season now or next, not the span of them all", () => {
     const seasons = withSeasons([winter, spring, { ...spring, program: "regional", endsOn: "2027-05-30" }]);
     expect(datesSummary(card(buildContent(seasons, "2026-12-24"), "ilca-race-team"))).toMatch(
@@ -772,6 +805,8 @@ describe("a race team's seasons", () => {
     expect(seasonTitle([row(spring)])).toBe("Mar 1 – May 28, 2027");
     expect(seasonTitle([row(winter)])).toBe("Dec 1, 2026 – Feb 28, 2027");
     expect(seasonTitle([row(spring), row({ ...spring, endsOn: "2027-05-30" })])).toBe("2027");
+    const next = { ...winter, startsOn: "2027-12-01", endsOn: "2028-02-28" };
+    expect(seasonTitle([row(winter), row(spring), row(next)])).toBe("2026–2028");
   });
 });
 
