@@ -197,6 +197,19 @@
         ]
       },
       {
+        "source": "/client-error.txt",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-store"
+          },
+          {
+            "key": "X-Robots-Tag",
+            "value": "noindex"
+          }
+        ]
+      },
+      {
         "source": "**/*.ics",
         "headers": [
           {
