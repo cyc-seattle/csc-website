@@ -407,7 +407,7 @@ const clubspot = (campId: string) => `https://theclubspot.com/register/camp/${ca
 
 /**
  * The offerings a page covering `programIds` shows, grouped by their Clubspot camp in the order they start, each row
- * by the day it starts. A program shows those not over by `today`. When no program the page covers has any, each shows
+ * by the day it starts, then its name. A program shows those not over by `today`. When no program the page covers has any, each shows
  * its last season's: those in the camp whose offerings of it ended last (cyc-seattle/csc-website#30).
  */
 export function programDates(
@@ -439,7 +439,10 @@ export function programDates(
       );
       return latest ? mine.filter((o) => o.clubspot_camp_id === latest.clubspot_camp_id) : [];
     })
-    .toSorted((a, b) => (a.starts_on ?? "").localeCompare(b.starts_on ?? ""));
+    // Then by name, so a program that sells the same days each season lists them in one order.
+    .toSorted(
+      (a, b) => (a.starts_on ?? "").localeCompare(b.starts_on ?? "") || (a.name ?? "").localeCompare(b.name ?? ""),
+    );
   const groups = new Map<string, DateGroup>();
   for (const o of offerings) {
     if (o.clubspot_camp_id === null) {
@@ -817,7 +820,7 @@ export function sharedSeason(rows: SeasonRow[]): string | undefined {
 export function seasonTitle(rows: SeasonRow[]): string {
   const years = [...new Set(rows.flatMap(({ row }) => [row.startsOn!, row.endsOn!]).map((d) => d.slice(0, 4)))].sort();
   const shared = sharedSeason(rows);
-  if (shared === undefined) return years.join("–");
+  if (shared === undefined) return [...new Set([years[0], years.at(-1)])].join("–");
   return years.length > 1 ? shared : `${shared}, ${years[0]}`;
 }
 
@@ -1173,17 +1176,21 @@ export function programPages(
       const sections: ProgramGroup[] = [];
       for (const item of contents(g.id)) {
         const card = cardOf(item);
-        if (card) {
-          if (sections.at(-1)?.title === "") sections.at(-1)!.programs.push(card);
-          else sections.push({ title: "", ages: "", programs: [card] });
-        } else if (item.group) {
+        if (!card && !item.group) {
+          loose.push(item.row as ProgramRow);
+          continue;
+        }
+        const cardsIn = card ? [card] : collect(item.row.id);
+        // A race team's pods are its programs, so their cards sit side by side, not in a section each.
+        if (card || (item.row as ProgramGroupRow).kind === "race_team") {
+          if (sections.at(-1)?.title === "") sections.at(-1)!.programs.push(...cardsIn);
+          else sections.push({ title: "", ages: "", programs: cardsIn });
+        } else {
           sections.push({
             title: item.row.name,
             ages: groupAges(below(item.row.id).map((r) => ({ minAge: r.min_age, maxAge: r.max_age }))),
-            programs: collect(item.row.id),
+            programs: cardsIn,
           });
-        } else {
-          loose.push(item.row as ProgramRow);
         }
       }
       const shown = sections
@@ -1196,6 +1203,11 @@ export function programPages(
       );
       const card = cards.get(g.id)!;
       const all = shown.flatMap((s) => s.programs);
+      // As `programDates` does for a group: a card with no page drops its last season once another has a current one.
+      const over = (p: Program) => p.dates.length > 0 && p.dates.every((d) => d.ended);
+      if (all.some((p) => p.dates.length > 0 && !over(p))) {
+        for (const p of all.filter((p) => !p.href && over(p))) Object.assign(p, { dates: [], registration: "none" });
+      }
       card.status = pageStatus([
         ...all.map((p) => p.registration),
         ...(looseDates.length > 0 ? [registration(looseDates, today)] : []),

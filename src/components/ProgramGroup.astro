@@ -10,6 +10,7 @@ import DaySchedule from "./DaySchedule.astro";
 import MonthCalendar from "./MonthCalendar.astro";
 import WeekSchedule from "./WeekSchedule.astro";
 import {
+  bySeason,
   classCalendar,
   classPrice,
   datesSummary,
@@ -17,6 +18,7 @@ import {
   seasonTitle,
   sharedSeason,
   monthSpan,
+  nameOfferings,
   registerHref,
   scheduleYear,
   weekPrice,
@@ -39,7 +41,12 @@ const schedule = weekSchedule(programs, weeks);
 // A page whose camps go by the week has no classes or seasons.
 const calendar = weeks ? undefined : classCalendar(programs);
 const days = weeks ? undefined : daySchedule(programs);
-const season = days && sharedSeason(days);
+// A box per season, as a race team sells its spring, summer and fall at once.
+const seasons = bySeason(days ?? [], (d) => d.row).map((rows) => ({
+  rows: nameOfferings(rows),
+  shared: sharedSeason(rows),
+  title: `Practice days · ${seasonTitle(rows)}`,
+}));
 const register = (p: Program) => registerHref(p.dates);
 const one = programs.length === 1;
 ---
@@ -94,9 +101,9 @@ const one = programs.length === 1;
       <MonthCalendar calendar={calendar} detail={classPrice} register={register} />
     </ScheduleBox>
   )}
-  {days && (
-    <ScheduleBox title={`Practice days · ${seasonTitle(days)}`} class="mt-5 hidden lg:block">
-      <DaySchedule rows={days} withDates={!season} register={(d) => d.program && register(d.program)} />
+  {seasons.map(({ rows, title, shared }) => (
+    <ScheduleBox title={title} class="mt-5 hidden lg:block">
+      <DaySchedule rows={rows} withDates={!shared} register={(s) => s.row.registerUrl ?? null} />
     </ScheduleBox>
-  )}
+  ))}
 </div>

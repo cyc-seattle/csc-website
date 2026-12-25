@@ -71,8 +71,9 @@ never type a date, time or price into text: the site shows them from the catalog
   in its group and no page. Groups form a tree. Home shows a card for each top-level
   group with a page and a program somewhere in it. A group's page shows what's directly in it, in `sort` order: a
   program or group with a page as its card, and a group with no page, such as Youth Sailing, as a section of the cards
-  in it. What's on sale of the programs in it that no card covers, such as a race team's seasons, is listed as a
-  program's page lists its own, a box per season. A group's card links to its page, never to Clubspot, and gives the
+  in it. A race team's programs, and the pods it groups them in, have cards and no pages, all in one section, with a
+  practice schedule per season below. What's on sale of the programs in it that no card covers is listed as a
+  program's page lists its own. A group's card links to its page, never to Clubspot, and gives the
   dates of the season now or next. A group's ages and notice come from its programs. A page says "Coming soon" when
   everything it covers waits for registration to open, and its Register buttons go to Clubspot while something takes
   registrations. Staff put each crew member on the lists that show them, in `website_crew`

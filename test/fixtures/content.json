@@ -667,8 +667,8 @@
       "sort": 1,
       "program_group_id": "00000000-0000-4000-8012-000000000003",
       "website_slug": null,
-      "website_summary": null,
-      "website_card_image": null,
+      "website_summary": "For experienced sailors who race at the highest level.",
+      "website_card_image": "00000000-0000-4000-8000-000000000004",
       "website_banner": null,
       "website_body": null,
       "website_bottom": null,
@@ -683,8 +683,8 @@
       "sort": 1,
       "program_group_id": "00000000-0000-4000-8012-000000000004",
       "website_slug": null,
-      "website_summary": null,
-      "website_card_image": null,
+      "website_summary": "For sailors with a season or two of racing.",
+      "website_card_image": "00000000-0000-4000-8000-000000000004",
       "website_banner": null,
       "website_body": null,
       "website_bottom": null,
@@ -1612,6 +1612,34 @@
       "weekday": 3,
       "start_time": "18:00:00",
       "end_time": "20:00:00"
+    },
+    {
+      "id": "00000000-0000-4000-8012-000000000141",
+      "offering_id": "00000000-0000-4000-8009-000000000501",
+      "weekday": 1,
+      "start_time": "16:30:00",
+      "end_time": "19:30:00"
+    },
+    {
+      "id": "00000000-0000-4000-8012-000000000142",
+      "offering_id": "00000000-0000-4000-8009-000000000501",
+      "weekday": 3,
+      "start_time": "16:30:00",
+      "end_time": "19:30:00"
+    },
+    {
+      "id": "00000000-0000-4000-8012-000000000143",
+      "offering_id": "00000000-0000-4000-8009-000000000502",
+      "weekday": 2,
+      "start_time": "16:30:00",
+      "end_time": "19:30:00"
+    },
+    {
+      "id": "00000000-0000-4000-8012-000000000144",
+      "offering_id": "00000000-0000-4000-8009-000000000502",
+      "weekday": 4,
+      "start_time": "16:30:00",
+      "end_time": "19:30:00"
     }
   ],
   "people": [
