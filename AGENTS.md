@@ -50,6 +50,9 @@ point `PLAYWRIGHT_BROWSERS_PATH` at a matching set of browsers in a git-ignored 
 
 Every word and picture on the site comes from Directus. Change content there, not here.
 
+**Before you write or change any text visitors read, follow [docs/content-style.md](docs/content-style.md).** Above all,
+never type a date, time or price into text: the site shows them from the catalog.
+
 - `scripts/pull-content.ts` writes a snapshot to `.content/` before every build: `content.json`, the rows of each
   collection it reads as Directus returns them, and `files/`, the pictures. Astro has to find the pictures on disk to
   resize them, so the pull runs first, not during the build.
