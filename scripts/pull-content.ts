@@ -60,7 +60,7 @@ async function pullDirectus() {
   const files = await getData<(FileRow & { filesize: number | string | null })[]>(
     url,
     token,
-    "files?limit=-1&fields=id,filename_download,type,title,description,filesize",
+    "files?limit=-1&fields=id,filename_download,type,title,description,filesize,width,height,focal_point_x,focal_point_y",
   );
   const types = Object.entries(Object.groupBy(files, (f) => f.type ?? "unknown")).map(
     ([t, fs]) => `${fs?.length} ${t}`,
@@ -74,12 +74,16 @@ async function pullDirectus() {
   }
   const pictures = files.filter((f) => fileKind(f) === "picture");
   const videos = files.filter((f) => fileKind(f) === "video");
-  snapshot["files"] = [...pictures, ...videos].map(({ id, filename_download, type, title, description }) => ({
-    id,
-    filename_download,
-    type,
-    title,
-    description,
+  snapshot["files"] = [...pictures, ...videos].map((f): FileRow => ({
+    id: f.id,
+    filename_download: f.filename_download,
+    type: f.type,
+    title: f.title,
+    description: f.description,
+    width: f.width,
+    height: f.height,
+    focal_point_x: f.focal_point_x,
+    focal_point_y: f.focal_point_y,
   }));
   await mkdir(out, { recursive: true });
   await writeFile(join(out, "content.json"), JSON.stringify(snapshot, null, 2));

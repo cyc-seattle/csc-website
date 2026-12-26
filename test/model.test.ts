@@ -36,6 +36,7 @@ import {
   weekSpots,
   currentVersion,
   dollars,
+  focus,
   faqTopics,
   registerHref,
   pastYear,
@@ -992,6 +993,18 @@ describe("referencedFiles", () => {
     expect(ids.size).toBeGreaterThan(5);
     const files = new Set(fixtures.files.map((f) => f.id));
     expect([...ids].filter((id) => !files.has(id))).toEqual([]);
+  });
+});
+
+describe("focus", () => {
+  const size = { width: 2000, height: 1000 };
+  it("is the focal point as a share of the picture", () => {
+    expect(focus({ ...size, focal_point_x: 960, focal_point_y: 270 })).toBe("48% 27%");
+    expect(focus({ ...size, focal_point_x: 0, focal_point_y: 0 })).toBe("0% 0%");
+  });
+  it("is the middle without one, or without the picture's size", () => {
+    expect(focus({ ...size, focal_point_x: null, focal_point_y: null })).toBeUndefined();
+    expect(focus({ width: null, height: null, focal_point_x: 960, focal_point_y: 270 })).toBeUndefined();
   });
 });
 

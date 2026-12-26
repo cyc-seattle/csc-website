@@ -70,6 +70,14 @@ test("only prod's build counts visits in Google Analytics", async ({ page }) => 
   await expect(page.locator("script[src*='googletagmanager']")).toHaveCount(0);
 });
 
+test("a banner grows on a wide screen and keeps its picture's focal point in view", async ({ page }) => {
+  await page.setViewportSize({ width: 2560, height: 1440 });
+  await page.goto("/calendar");
+  const banner = page.locator("[data-banner]");
+  expect((await banner.boundingBox())!.height).toBe(448);
+  await expect(banner.locator("img")).toHaveCSS("object-position", "50% 30%");
+});
+
 test("the phone menu opens without JavaScript", async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false });
   const page = await context.newPage();

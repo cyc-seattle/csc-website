@@ -90,6 +90,8 @@ never type a date, time or price into text: the site shows them from the catalog
   it. Never put real content or photos there: the repo is public.
 - Prices are hidden while `PRICES_SHOWN` in `src/lib/content.ts` is false, as until a season's are final. It hides only
   the catalog's prices, not any written in a program's text.
+- A banner crops its picture around the file's focal point in Directus, or its middle when it has none. Set one on any
+  picture whose subject isn't in the middle, such as a face near the top, or a wide screen cuts it off.
 - Text fields are Markdown, rendered as trusted HTML (`src/components/Markdown.astro`, `src/lib/markdown.ts`). A quote
   is a notice, its first line in bold its title: `> **Spring registration is open**`. Markdown names a picture or
   video in the Website folder by its file ID: `![A boat](<id>)`, or

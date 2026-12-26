@@ -9,6 +9,7 @@ interface Props {
   widths?: number[];
   sizes?: string;
   class?: string;
+  style?: string | undefined;
   loading?: "eager" | "lazy";
 }
 const {
@@ -17,6 +18,7 @@ const {
   widths = [480, 800, 1200],
   sizes = "(min-width: 1024px) 50vw, 100vw",
   class: className,
+  style,
   loading = "lazy",
 } = Astro.props;
 const picture = image(id);
@@ -29,6 +31,7 @@ const picture = image(id);
     widths={widths}
     sizes={sizes}
     class={className}
+    style={style}
     loading={loading}
     format="webp"
     quality={75}

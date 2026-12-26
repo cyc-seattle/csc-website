@@ -1,6 +1,15 @@
 // Turns the snapshot's Directus rows into what the pages show. Pure, so the tests run it on the fixtures.
 
-import type { CrewMemberRow, Id, Link, ProgramGroupRow, ProgramRow, Snapshot, WebsiteCrewRow } from "./snapshot.ts";
+import type {
+  CrewMemberRow,
+  FileRow,
+  Id,
+  Link,
+  ProgramGroupRow,
+  ProgramRow,
+  Snapshot,
+  WebsiteCrewRow,
+} from "./snapshot.ts";
 
 /** A page's registration notice: none while it's open, or coming soon, with a link to the newsletter. */
 export type Status = "open" | "coming_soon";
@@ -209,6 +218,8 @@ export interface File {
   /** Its MIME type, such as image/jpeg or video/mp4. */
   type: string;
   alt: string;
+  /** Where a cropped picture's subject is, as CSS's object-position. Undefined is the middle. */
+  focus: string | undefined;
 }
 
 export interface Content {
@@ -223,6 +234,12 @@ export interface Content {
   sponsorLevels: SponsorLevel[];
   sponsors: Sponsor[];
   files: File[];
+}
+
+/** A file's focal point as CSS's object-position, which keeps that point in view however the picture is cropped. */
+export function focus(f: Pick<FileRow, "width" | "height" | "focal_point_x" | "focal_point_y">): string | undefined {
+  if (!f.width || !f.height || f.focal_point_x === null || f.focal_point_y === null) return undefined;
+  return `${Math.round((f.focal_point_x / f.width) * 100)}% ${Math.round((f.focal_point_y / f.height) * 100)}%`;
 }
 
 const last = Number.MAX_SAFE_INTEGER;
@@ -1319,6 +1336,7 @@ export function buildContent(snapshot: Snapshot, today: string): Content {
     filename: f.filename_download,
     type: f.type ?? "",
     alt: f.description ?? "",
+    focus: focus(f),
   }));
 
   return {

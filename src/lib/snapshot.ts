@@ -330,6 +330,11 @@ export interface FileRow {
   type: string | null;
   title: string | null;
   description: string | null;
+  width: number | null;
+  height: number | null;
+  /** The part of a picture to keep in view when it's cropped, in pixels from its top left corner. */
+  focal_point_x: number | null;
+  focal_point_y: number | null;
 }
 
 /** The content as the model reads it, each offering with its session's name, dates and form (`throughSessions`). */
