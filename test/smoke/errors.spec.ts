@@ -77,6 +77,26 @@ test("what the security header blocks is reported, and another site's failure is
   ]);
 });
 
+test("a picture Google Ads' tag asks for is blocked, and not reported", async ({ page }) => {
+  const reports = reportsFrom(page);
+  await page.goto(`${hosting}/donate`);
+  const blocked = await page.evaluate(async () => {
+    const seen: string[] = [];
+    document.addEventListener("securitypolicyviolation", (event) => seen.push(new URL(event.blockedURI).host));
+    for (const src of [
+      "https://www.google.com/ccm/collect?a=1",
+      "https://ad.doubleclick.net/ccm/s/collect",
+      "https://www.google.co.uk/ads/ga-audiences",
+    ]) {
+      new Image().src = src;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    return seen;
+  });
+  expect(blocked).toEqual(["www.google.com", "ad.doubleclick.net", "www.google.co.uk"]);
+  expect(reports).toEqual([]);
+});
+
 test("the address reports go to answers, and is never cached", async ({ page }) => {
   const response = await page.request.get(`${hosting}/client-error.txt?kind=script`);
   expect(response.status()).toBe(200);

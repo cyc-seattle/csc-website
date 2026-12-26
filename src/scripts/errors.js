@@ -55,11 +55,18 @@
     if (stack.indexOf(location.origin + "/") !== -1) report("script", (reason && reason.message) || reason, "promise");
   });
 
+  // Google Analytics' tag also tries to tell Google Ads about each visit, which the security header blocks on purpose.
+  var ads = /^https:\/\/([^/]+\.)?(google|doubleclick|googleadservices|googlesyndication)(\.[a-z]{2,3}){1,2}(\/|$)/;
+
   // Only what the page itself asked for: an extension's request is blocked under its own address or file.
   window.addEventListener("securitypolicyviolation", function (event) {
     var blocked = event.blockedURI;
     var web = /^https?:/.test(blocked) || blocked === "inline" || blocked === "eval";
-    if (web && (event.sourceFile === "" || own(event.sourceFile) || event.sourceFile === location.origin))
+    if (
+      web &&
+      !ads.test(blocked) &&
+      (event.sourceFile === "" || own(event.sourceFile) || event.sourceFile === location.origin)
+    )
       report("blocked", event.effectiveDirective, blocked.split(/[?#]/)[0]);
   });
 })();
