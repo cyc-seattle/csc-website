@@ -42,11 +42,13 @@ const modules = import.meta.glob<{ default: ImageMetadata }>("../../.content/fil
 const metadata = new Map(Object.entries(modules).map(([path, m]) => [path.split("/").pop()!, m.default]));
 const files = new Map(content.files.map((f) => [f.id, f]));
 
-/** A picture's metadata for Astro's <Image>, and its description as alt text. */
-export function image(id: string | undefined): { src: ImageMetadata; alt: string } | undefined {
+/** A picture's metadata for Astro's <Image>, its description as alt text, and the part of it to keep in view. */
+export function image(
+  id: string | undefined,
+): { src: ImageMetadata; alt: string; focus: string | undefined } | undefined {
   const file = id ? files.get(id) : undefined;
   const src = file && metadata.get(snapshotFilename(file.id, file.filename));
-  return file && src ? { src, alt: file.alt } : undefined;
+  return file && src ? { src, alt: file.alt, focus: file.focus } : undefined;
 }
 
 /**

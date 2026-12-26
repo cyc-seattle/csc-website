@@ -472,77 +472,121 @@
       "filename_download": "fixture-1.png",
       "type": "image/png",
       "title": "Fixture 1",
-      "description": "Sailing Center"
+      "description": "Sailing Center",
+      "width": 520,
+      "height": 160,
+      "focal_point_x": null,
+      "focal_point_y": null
     },
     {
       "id": "00000000-0000-4000-8000-000000000002",
       "filename_download": "fixture-2.png",
       "type": "image/png",
       "title": "Fixture 2",
-      "description": ""
+      "description": "",
+      "width": 240,
+      "height": 240,
+      "focal_point_x": null,
+      "focal_point_y": null
     },
     {
       "id": "00000000-0000-4000-8000-000000000003",
       "filename_download": "fixture-3.jpg",
       "type": "image/jpeg",
       "title": "Fixture 3",
-      "description": "A drawn sailboat on blue water"
+      "description": "A drawn sailboat on blue water",
+      "width": 1920,
+      "height": 1080,
+      "focal_point_x": 960,
+      "focal_point_y": 324
     },
     {
       "id": "00000000-0000-4000-8000-000000000004",
       "filename_download": "fixture-4.jpg",
       "type": "image/jpeg",
       "title": "Fixture 4",
-      "description": "A drawn sailboat at sunset"
+      "description": "A drawn sailboat at sunset",
+      "width": 1920,
+      "height": 1080,
+      "focal_point_x": null,
+      "focal_point_y": null
     },
     {
       "id": "00000000-0000-4000-8000-000000000005",
       "filename_download": "fixture-5.jpg",
       "type": "image/jpeg",
       "title": "Fixture 5",
-      "description": "A drawn dinghy"
+      "description": "A drawn dinghy",
+      "width": 1200,
+      "height": 900,
+      "focal_point_x": null,
+      "focal_point_y": null
     },
     {
       "id": "00000000-0000-4000-8000-000000000006",
       "filename_download": "fixture-6.jpg",
       "type": "image/jpeg",
       "title": "Fixture 6",
-      "description": "A drawn dinghy on purple water"
+      "description": "A drawn dinghy on purple water",
+      "width": 1200,
+      "height": 900,
+      "focal_point_x": null,
+      "focal_point_y": null
     },
     {
       "id": "00000000-0000-4000-8000-000000000007",
       "filename_download": "fixture-7.jpg",
       "type": "image/jpeg",
       "title": "Fixture 7",
-      "description": "A drawn dinghy on green water"
+      "description": "A drawn dinghy on green water",
+      "width": 1200,
+      "height": 900,
+      "focal_point_x": null,
+      "focal_point_y": null
     },
     {
       "id": "00000000-0000-4000-8000-000000000008",
       "filename_download": "fixture-8.jpg",
       "type": "image/jpeg",
       "title": "Fixture 8",
-      "description": ""
+      "description": "",
+      "width": 600,
+      "height": 600,
+      "focal_point_x": null,
+      "focal_point_y": null
     },
     {
       "id": "00000000-0000-4000-8000-000000000009",
       "filename_download": "fixture-9.jpg",
       "type": "image/jpeg",
       "title": "Fixture 9",
-      "description": ""
+      "description": "",
+      "width": 600,
+      "height": 600,
+      "focal_point_x": null,
+      "focal_point_y": null
     },
     {
       "id": "00000000-0000-4000-8000-000000000010",
       "filename_download": "fixture-10.png",
       "type": "image/png",
       "title": "Fixture 10",
-      "description": "Example Co."
+      "description": "Example Co.",
+      "width": 480,
+      "height": 160,
+      "focal_point_x": null,
+      "focal_point_y": null
     },
     {
       "id": "00000000-0000-4000-8000-000000000011",
       "filename_download": "fixture-11.mp4",
       "type": "application/octet-stream",
       "title": "Fixture 11",
-      "description": "A short drawn clip"
+      "description": "A short drawn clip",
+      "width": null,
+      "height": null,
+      "focal_point_x": null,
+      "focal_point_y": null
     }
   ],
   "programs": [

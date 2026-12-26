@@ -1,5 +1,6 @@
 ---
 import Img from "./Img.astro";
+import { image as picture } from "../lib/content.ts";
 
 interface Props {
   title: string;
@@ -7,13 +8,15 @@ interface Props {
   tall?: boolean;
 }
 const { title, image, tall = false } = Astro.props;
+const focus = picture(image)?.focus;
 ---
 
 <section
   data-banner
   class:list={[
     "relative isolate flex items-center justify-center overflow-hidden bg-navy",
-    tall ? "h-72 sm:h-[28rem]" : "h-44 sm:h-64",
+    // Taller on a wide screen, or the banner is a thin strip of its picture.
+    tall ? "h-72 sm:h-[clamp(28rem,30vw,44rem)]" : "h-44 sm:h-[clamp(16rem,20vw,28rem)]",
   ]}
 >
   <Img
@@ -23,6 +26,7 @@ const { title, image, tall = false } = Astro.props;
     sizes="100vw"
     loading="eager"
     class="absolute inset-0 -z-10 h-full w-full object-cover opacity-60"
+    style={focus && `object-position:${focus}`}
   />
   <h1 class="px-4 text-center text-4xl font-black text-white drop-shadow-lg sm:text-6xl">{title}</h1>
 </section>
