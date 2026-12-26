@@ -31,6 +31,8 @@ describe("the site's security header", () => {
     expect(directive("connect-src")).toEqual([
       "'self'",
       "https://*.google-analytics.com",
+      // Where the tag sends visits. The wildcard doesn't cover it.
+      "https://analytics.google.com",
       "https://*.analytics.google.com",
       "https://*.googletagmanager.com",
     ]);
