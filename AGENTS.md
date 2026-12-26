@@ -133,6 +133,8 @@ never type a date, time or price into text: the site shows them from the catalog
   ([cyc-seattle/csc-website#18](https://github.com/cyc-seattle/csc-website/issues/18)). `src/layouts/Base.astro` holds
   each page's frame and its search and link-preview tags. `src/styles/global.css` holds the colors and the card and
   button styles.
+- `public/` holds the site's icons. Browsers and phones ask for `/favicon.ico` and `/apple-touch-icon.png` whether or not
+  a page names them, so each has to be there or it's a 404 on platform's Monitoring page.
 - `test/` holds the unit tests, `*.test.ts`, and `test/smoke/` the Playwright tests, run against `dist/`.
 
 ## Deploys
