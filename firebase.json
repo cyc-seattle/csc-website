@@ -163,6 +163,16 @@
         "source": "/event-details/**",
         "destination": "/calendar",
         "type": 301
+      },
+      {
+        "source": "/sitemap.xml",
+        "destination": "/sitemap-index.xml",
+        "type": 301
+      },
+      {
+        "source": "/pages-sitemap.xml",
+        "destination": "/sitemap-index.xml",
+        "type": 301
       }
     ],
     "headers": [
