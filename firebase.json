@@ -5,6 +5,11 @@
     "trailingSlash": false,
     "redirects": [
       {
+        "source": "/apple-touch-icon-precomposed.png",
+        "destination": "/apple-touch-icon.png",
+        "type": 301
+      },
+      {
         "source": "/program-category/summer-camp",
         "destination": "/summer-camps",
         "type": 301
