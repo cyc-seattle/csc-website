@@ -1,8 +1,9 @@
 /* global window, location */
-// Reports what breaks in a visitor's browser: a script that fails, a file of the site's that won't load, or something
-// the security header blocks. Each report is a request for /client-error.txt, so it lands in Hosting's request log, where
-// platform's `website-browser-errors` counts it and sends the alert (cyc-seattle/platform's docs/website.md).
-// Base.astro runs it first on every page, so it sees the other scripts and the pictures fail.
+// Reports what breaks in a visitor's browser: a script that fails, or something the security header blocks. It leaves out
+// a file that won't load, because bots skip a page's pictures on purpose and every one would be a false report. Each
+// report is a request for /client-error.txt, so it lands in Hosting's request log, where platform's
+// `website-browser-errors` counts it and sends the alert (cyc-seattle/platform's docs/website.md).
+// Base.astro runs it first on every page, so it sees the other scripts fail.
 (function () {
   // A page that fails in a loop still sends only a few.
   var left = 5;
@@ -33,20 +34,10 @@
     return String(url).slice(location.origin.length).split(/[?#]/)[0];
   }
 
-  // A file that won't load doesn't bubble, so this listens on the way down.
-  window.addEventListener(
-    "error",
-    function (event) {
-      var target = event.target;
-      if (target && target !== window) {
-        var url = target.currentSrc || target.src || target.href;
-        if (url && own(url)) report("file", "didn't load", path(url));
-      } else if (own(event.filename)) {
-        report("script", event.message, path(event.filename) + ":" + event.lineno + ":" + event.colno);
-      }
-    },
-    true,
-  );
+  window.addEventListener("error", function (event) {
+    if (own(event.filename))
+      report("script", event.message, path(event.filename) + ":" + event.lineno + ":" + event.colno);
+  });
 
   window.addEventListener("unhandledrejection", function (event) {
     var reason = event.reason;
