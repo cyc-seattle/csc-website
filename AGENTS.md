@@ -25,7 +25,7 @@ party's script. The tag sets Google's first-party cookies, with no consent banne
 Every page also reports what breaks in the visitor's browser, with no other service: `src/scripts/errors.js` requests
 `/client-error.txt` with the error in its query, which Hosting logs and platform's `infra` stack alerts on
 ([platform's docs](https://cyc-seattle.github.io/platform/website/#errors)). It reports only the site's own scripts and
-files, and what the security header blocks, never a page's query.
+what the security header blocks, never a page's query. It leaves out files that don't load, because bots skip them.
 
 Staff don't edit the site. Coding agents change its content in Directus and its code here.
 

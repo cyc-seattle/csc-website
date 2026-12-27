@@ -48,15 +48,16 @@ test("a rejected promise in the site's script is reported", async ({ page }) => 
     .toEqual([{ kind: "script", page: "/donate", message: "Refused", source: "promise" }]);
 });
 
-test("a picture on the page that won't load is reported", async ({ page }) => {
+test("files that won't load aren't reported, since bots skip them on purpose", async ({ page }) => {
   const reports = reportsFrom(page);
-  await page.route(/\/_astro\/.*\.(webp|jpg|jpeg|png|avif)$/, (route) => route.fulfill({ status: 404 }));
-  await page.goto(hosting);
-  await expect.poll(() => reports.length).toBeGreaterThan(0);
-  expect(reports[0]).toMatchObject({ kind: "file", page: "/" });
-  expect(reports[0]!["source"]).toMatch(/^\/_astro\//);
-  await page.waitForTimeout(500);
-  expect(reports.length).toBeLessThanOrEqual(5);
+  let missing = 0;
+  await page.route(/\/_astro\/.*\.(webp|jpg|jpeg|png|avif|css)$/, (route) => {
+    missing += 1;
+    return route.fulfill({ status: 404 });
+  });
+  await page.goto(hosting, { waitUntil: "networkidle" });
+  expect(missing).toBeGreaterThan(1);
+  expect(reports).toEqual([]);
 });
 
 test("what the security header blocks is reported, and another site's failure isn't", async ({ page }) => {
