@@ -1,6 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import NoticeCard from "../components/NoticeCard.astro";
+import notFoundScript from "../scripts/not-found.js?url";
 import { homeGroups } from "../lib/content.ts";
 ---
 
@@ -25,4 +26,5 @@ import { homeGroups } from "../lib/content.ts";
       </ul>
     </NoticeCard>
   </section>
+  <script is:inline src={notFoundScript} />
 </Base>
