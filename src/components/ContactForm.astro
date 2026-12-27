@@ -1,10 +1,16 @@
 ---
 // Contact Us's form. Directus emails it to info@ and keeps nothing (src/lib/forms.ts).
 import Honeypot from "./Honeypot.astro";
-import { contactAction } from "../lib/forms.ts";
+import Puzzle from "./Puzzle.astro";
+import { contactAction, contactPuzzle } from "../lib/forms.ts";
 ---
 
-<form class="card grid content-start gap-4 p-6 sm:grid-cols-2" method="post" action={contactAction}>
+<form
+  class="card grid content-start gap-4 p-6 sm:grid-cols-2"
+  method="post"
+  action={contactAction}
+  data-puzzle={contactPuzzle}
+>
   <Honeypot name="website" />
   <label class="grid gap-1 text-sm font-bold text-navy">
     First name
@@ -49,6 +55,7 @@ import { contactAction } from "../lib/forms.ts";
       required
     ></textarea>
   </label>
+  <Puzzle />
   <button class="button sm:col-span-2 sm:justify-self-start" type="submit">
     Send
   </button>

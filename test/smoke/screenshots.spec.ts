@@ -16,6 +16,7 @@ const pages = [
   ["crew", "/our-crew"],
   ["donate", "/donate"],
   ["contact", "/contact-us"],
+  ["newsletter", "/newsletter"],
   ["sponsorships", "/sponsorships"],
   ["policy", "/policy/cancellation-policy"],
   ["calendar", "/calendar"],
