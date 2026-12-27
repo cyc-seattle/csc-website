@@ -1,0 +1,17 @@
+---
+// What a form needs to show it isn't a bot's: the field its answer goes in, the script that fills it, and what to do
+// without JavaScript. The form names where its puzzle comes from in data-puzzle (src/lib/forms.ts).
+import { settings } from "../lib/content.ts";
+---
+
+<input type="hidden" name="altcha" value="" />
+<noscript class="sm:col-span-2">
+  <p class="text-sm">
+    This form needs JavaScript. You can email us at{" "}
+    <a class="font-bold text-navy underline" href={`mailto:${settings.email}`}>
+      {settings.email}
+    </a>{" "}
+    instead.
+  </p>
+</noscript>
+<script src="../scripts/puzzle.js"></script>

@@ -13,8 +13,8 @@ Tailwind: the build reads the `website_*` collections and the catalog's programs
 Firebase Hosting serves. Visitors never call Directus, and the pages run next to no JavaScript: the menus open with
 `<details>` and CSS. The newsletter form's few lines, `src/scripts/join-name.js`, run inline, which the security header
 allows by their hash. The photo albums' script, `src/scripts/album.js`, and the calendar's, `src/scripts/calendar.js`,
-are files of their own (Astro would inline a small one, and the header would block it). All are extras: the form, the
-albums and the calendar work without them.
+are files of their own (Astro would inline a small one, and the header would block it). The albums and the
+calendar work without them. The two forms need `src/scripts/puzzle.js`, and without it they say to email instead.
 
 The live site counts visits in the club's Google Analytics property
 ([cyc-seattle/csc-website#10](https://github.com/cyc-seattle/csc-website/issues/10)): `Base.astro` loads Google's
@@ -121,7 +121,9 @@ never type a date, time or price into text: the site shows them from the catalog
   ([cyc-seattle/csc-website#9](https://github.com/cyc-seattle/csc-website/issues/9)). Contact Us posts to the
   platform's Directus at `/forms/contact`, which emails info@ and keeps nothing. The newsletter form posts to
   Listmonk's signup form, which sends a confirmation email. Each sends the visitor back to a page here, such as
-  `/contact-us/sent`, which search engines and the sitemap leave out. A change to `src/scripts/join-name.js` changes
+  `/contact-us/sent`, which search engines and the sitemap leave out. To keep bots out, both servers take a form only
+  with an ALTCHA puzzle solved, which `src/scripts/puzzle.js` does in the visitor's browser with nothing for them to do
+  ([platform's docs](https://cyc-seattle.github.io/platform/newsletter/)). A change to `src/scripts/join-name.js` changes
   its hash in `firebase.json` too; `test/forms.test.ts` checks the two match.
 - Donate's "Donate Assets" button, for stock or crypto, is a plain link to every.org, set in Directus, with no
   every.org script. Its `success_url` brings the donor back to `/donate/thank-you`, which search engines and the
