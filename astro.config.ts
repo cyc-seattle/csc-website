@@ -1,11 +1,12 @@
 import { createReadStream, existsSync } from "node:fs";
-import { cp, readdir, readFile } from "node:fs/promises";
+import { cp, readdir, readFile, writeFile } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 import type { AstroIntegration } from "astro";
 import { defineConfig } from "astro/config";
+import { addressList, oldPaths } from "./src/lib/addresses.ts";
 import { redirectFor } from "./src/lib/redirects.ts";
 import { resultPages } from "./src/lib/result-pages.ts";
 
@@ -55,13 +56,35 @@ const directLinks: AstroIntegration = {
   },
 };
 
+const site = "https://cyccommunitysailing.org";
+
+/** Publishes the site's addresses at /addresses.json. platform's Directus keeps them, and checks that each still works. */
+const addresses: AstroIntegration = {
+  name: "addresses",
+  hooks: {
+    "astro:build:done": async ({ dir }) => {
+      const root = fileURLToPath(dir);
+      const files = ["test/wix-redirects.csv", "test/old-addresses.csv"];
+      const old = (await Promise.all(files.map((file) => readFile(file, "utf8")))).flatMap((csv) =>
+        oldPaths(csv, site),
+      );
+      await writeFile(join(root, "addresses.json"), JSON.stringify(await addressList(root, site, old, new Date())));
+    },
+  },
+};
+
 export default defineConfig({
-  site: "https://cyccommunitysailing.org",
+  site,
   output: "static",
   // Every page is a file, such as /donate.html, so Firebase Hosting's clean URLs keep Wix's paths: /donate.
   trailingSlash: "never",
   build: { format: "file" },
-  integrations: [sitemap({ filter: (page) => !resultPages.includes(new URL(page).pathname) }), media, directLinks],
+  integrations: [
+    sitemap({ filter: (page) => !resultPages.includes(new URL(page).pathname) }),
+    media,
+    directLinks,
+    addresses,
+  ],
   // A script or font stays a file, which the security headers allow from 'self', not inlined, which they would block.
   vite: { plugins: [tailwindcss()], build: { assetsInlineLimit: 0 } },
 });

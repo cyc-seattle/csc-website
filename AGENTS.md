@@ -170,6 +170,11 @@ Every deploy ends by checking the live site with Linkinator (`scripts/check-live
 stylesheet, script or font, and a mistyped link to the site's own pages. It skips links to other sites, and opens no
 browser. A failed check fails the run, but the new version stays live: fix what it names and publish again.
 
+Each build also publishes the site's pages, calendar feeds and redirects at `/addresses.json` (`src/lib/addresses.ts`).
+Prod's Directus keeps every address it has ever listed, and emails an alert when one stops working
+([platform's docs](https://cyc-seattle.github.io/platform/website/#known-addresses)). So a page that goes needs a redirect
+in `firebase.json`, and an old address that only a pattern there covers goes in `test/old-addresses.csv`.
+
 `PULUMI_STACK` picks the Directus (`mise.toml`). `deploy.yml` sets `prod`. Locally it defaults to `dev`, and
 `mise run deploy` refuses to run unless it's `prod`.
 
