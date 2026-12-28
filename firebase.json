@@ -135,6 +135,46 @@
         "type": 301
       },
       {
+        "source": "/program/adult-intro-to-racing",
+        "destination": "/adult-sailing",
+        "type": 301
+      },
+      {
+        "source": "/program/junior-adventure-sailing",
+        "destination": "/adventure-sailing",
+        "type": 301
+      },
+      {
+        "source": "/program/open-boating",
+        "destination": "/community-boating",
+        "type": 301
+      },
+      {
+        "source": "/program/summer-race-teams",
+        "destination": "/race-teams",
+        "type": 301
+      },
+      {
+        "source": "/event-list",
+        "destination": "/calendar",
+        "type": 301
+      },
+      {
+        "source": "/resources",
+        "destination": "https://cycsail.team",
+        "type": 302
+      },
+      {
+        "source": "/program",
+        "destination": "/",
+        "type": 301
+      },
+      {
+        "source": "/program-category/summer",
+        "destination": "/summer-camps",
+        "type": 301
+      },
+      {
         "source": "/clinics",
         "destination": "/performance-clinics",
         "type": 301
