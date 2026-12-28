@@ -52,8 +52,9 @@ function wixOldPaths(csv: string): string[] {
   });
 }
 
-// An address can be in both the site's own list and an export.
-const paths = [...new Set(wixOldPaths(readFileSync("test/wix-redirects.csv", "utf8")))];
+// Old addresses Wix's export left out, in a file of their own so a new export doesn't drop them.
+const files = ["test/wix-redirects.csv", "test/old-addresses.csv"];
+const paths = [...new Set(files.flatMap((file) => wixOldPaths(readFileSync(file, "utf8"))))];
 
 test("Wix's export lists addresses", () => {
   expect(paths.length).toBeGreaterThan(0);
