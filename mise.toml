@@ -47,6 +47,10 @@ run = "pnpm exec astro preview"
 description = "Build from prod's Directus and deploy the live site"
 run = "./scripts/deploy.sh"
 
+[tasks.check-live]
+description = "Check that every page and file of the live site answers"
+run = "./scripts/check-live.sh"
+
 [tasks.format]
 description = "Format and fix all files"
 run = ["pnpm exec prettier --write .", "pnpm exec eslint --fix ."]
