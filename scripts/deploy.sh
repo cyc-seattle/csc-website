@@ -21,3 +21,6 @@ jq --arg site "$FIREBASE_SITE" '.hosting.site = $site' firebase.json > "$config"
 firebase=(pnpm exec firebase --config "$config" --project "$FIREBASE_PROJECT" --non-interactive)
 
 "${firebase[@]}" deploy --only hosting --message "${GITHUB_SHA:-local}"
+
+# A broken page or file fails the run, though the site is already live, so that someone hears of it.
+mise run check-live

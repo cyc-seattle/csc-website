@@ -46,7 +46,9 @@ mise provides the tools. Run `mise trust`, then `mise run install`.
 - `mise run test`: run the unit tests with Vitest
 - `mise run smoke`: `build`, then visit every page in the sitemap in Chromium: each loads with a heading and its
   pictures, and every link on the site works
-- `mise run deploy`: build from prod's Directus and deploy the live site (below)
+- `mise run deploy`: build from prod's Directus and deploy the live site, then `check-live` (below)
+- `mise run check-live`: request every page in the live site's sitemap, and every file and address of the site's they
+  name, and fail if any doesn't answer
 - `mise run screenshots`: save the main pages at laptop and phone sizes to `screenshots/`, from `dist/`
 
 Playwright downloads a Chromium that runs on most Linux, macOS, and Windows machines. Where it can't, such as on NixOS,
@@ -163,6 +165,10 @@ reads the Directus token from Secret Manager, builds with `CONTENT_SOURCE=direct
   ([platform's docs](https://cyc-seattle.github.io/platform/website/#publishing)), and a nightly run catches anything
   it missed. Both build `main` from prod's Directus and deploy live with no reviewer. `gh workflow run publish.yml`
   publishes by hand.
+
+Every deploy ends by checking the live site with Linkinator (`scripts/check-live.sh`). It finds a missing page, picture,
+stylesheet, script or font, and a mistyped link to the site's own pages. It skips links to other sites, and opens no
+browser. A failed check fails the run, but the new version stays live: fix what it names and publish again.
 
 `PULUMI_STACK` picks the Directus (`mise.toml`). `deploy.yml` sets `prod`. Locally it defaults to `dev`, and
 `mise run deploy` refuses to run unless it's `prod`.
