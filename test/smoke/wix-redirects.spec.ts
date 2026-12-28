@@ -65,9 +65,15 @@ for (const path of paths) {
     const response = await request.get(new URL(path, base).href, { maxRedirects: 0 });
     // Some old addresses, such as /summer-camps, are pages of their own on the new site.
     if (response.status() === 200) return;
+    const location = new URL(response.headers()["location"]!, base);
+    // The old page of links goes to Sail Team for now, so its redirect is temporary and leaves the site.
+    if (path === "/resources") {
+      expect(response.status(), path).toBe(302);
+      expect(location.origin, path).toBe("https://cycsail.team");
+      return;
+    }
     expect(response.status(), path).toBe(301);
 
-    const location = new URL(response.headers()["location"]!, base);
     expect(location.origin, path).toBe(new URL(base).origin);
     // Straight to the page: a second redirect is a slower hop for visitors and search engines.
     const page = await request.get(location.href, { maxRedirects: 0 });

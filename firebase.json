@@ -161,8 +161,8 @@
       },
       {
         "source": "/resources",
-        "destination": "/",
-        "type": 301
+        "destination": "https://cycsail.team",
+        "type": 302
       },
       {
         "source": "/program",
